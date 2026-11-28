@@ -250,6 +250,59 @@ test("menus flags a menu that clips, or isn't a bottom sheet under 420px", async
   expect(await checks.menus(page, SCOPE)).toEqual([]);
 });
 
+test("atoms flags overlapping electrons, a covered label, a stray label and overlapping labels", async ({
+  page,
+}) => {
+  // Labels are centred on their point, as the app places them (.dr-atoms__label).
+  const drawing = (discs: [number, number][], labels: [number, number, string][]) =>
+    `<div class="dr-atoms" style="position: relative; width: 358px; height: 272px">
+       <svg viewBox="0 0 358 272" style="position: absolute; inset: 0; width: 358px; height: 272px">${discs
+         .map(([x, y]) => `<circle class="dr-atom-electron__disc" cx="${x}" cy="${y}" r="13" />`)
+         .join("")}</svg>
+       ${labels
+         .map(
+           ([x, y, text]) =>
+             `<span class="dr-atoms__label" style="left: ${x}px; top: ${y}px">${text}</span>`,
+         )
+         .join("")}</div>`;
+  await plant(
+    page,
+    drawing(
+      [
+        [100, 100],
+        [110, 100],
+        [200, 20],
+      ],
+      [
+        [200, 20, "Cats"],
+        [345, 200, "A very long Side name here"],
+        [60, 240, "Dogs"],
+        [70, 242, "Birds"],
+      ],
+    ),
+  );
+  expect(await checks.atoms(page, SCOPE)).toEqual([
+    expect.stringContaining("two electrons overlap"),
+    expect.stringContaining("an electron covers"),
+    expect.stringContaining("sticks out of the drawing"),
+    expect.stringContaining("overlaps"),
+  ]);
+  await plant(
+    page,
+    drawing(
+      [
+        [100, 100],
+        [140, 100],
+      ],
+      [
+        [92, 18, "Cats"],
+        [266, 18, "Dogs"],
+      ],
+    ),
+  );
+  expect(await checks.atoms(page, SCOPE)).toEqual([]);
+});
+
 test("names flags names that wrap, break, lack a title or overlap", async ({ page }) => {
   const name = "Supercalifragilistic";
   await plant(

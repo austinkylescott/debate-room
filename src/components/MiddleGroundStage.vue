@@ -4,6 +4,7 @@ import { floorMarks } from "../lib/electron";
 import type { SideIndex } from "../room/middle-ground";
 import type { FloorView, Intent, StageView } from "../room/room";
 import Electron from "./Electron.vue";
+import MiddleGroundAtoms from "./MiddleGroundAtoms.vue";
 import MoodPanel from "./MoodPanel.vue";
 import Notice from "./Notice.vue";
 
@@ -87,7 +88,16 @@ const advanceLabel = computed(() => {
       <b>Only you can see this.</b> You aren't Playing, so choices show before the reveal.
     </Notice>
 
-    <!-- The Sides and the middle -->
+    <!-- The Sides as two atoms, and the middle as the bowl between them -->
+    <MiddleGroundAtoms
+      v-if="middle.step !== 'summary'"
+      :middle="middle"
+      :moods="stage.moods"
+      :marks="marks"
+      :peeking="peeking"
+    />
+
+    <!-- The Sides and the middle, by name -->
     <div v-if="middle.step !== 'summary'" class="middle-ground">
       <div v-for="side in [0, 1] as const" :key="side" class="side" :class="`side-${side}`">
         <h2>{{ middle.sides[side] }}</h2>

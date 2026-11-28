@@ -6,6 +6,7 @@ import type { ExchangeEnd, Yielder } from "../room/surrounded";
 import Electron from "./Electron.vue";
 import MoodPanel from "./MoodPanel.vue";
 import SelectField from "./SelectField.vue";
+import SurroundedAtom from "./SurroundedAtom.vue";
 import Timer from "./Timer.vue";
 
 const props = defineProps<{
@@ -90,7 +91,10 @@ const advanceLabel = computed(() => {
     <h1>{{ stage.prompt.text }}</h1>
 
     <template v-if="!over">
-      <!-- The Center and the chair -->
+      <!-- The Center as the nucleus, the chair on its bond, the Challengers on the shell -->
+      <SurroundedAtom :surrounded="surrounded" :moods="stage.moods" :marks="marks" />
+
+      <!-- The Center and the chair, by name, with the exchange timer and the votes -->
       <div class="pair surrounded">
         <div class="seat">
           <p class="eyebrow">Center</p>

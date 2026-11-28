@@ -19,6 +19,7 @@ export const CHECKS = {
   moods: (page, scope) => checks.moods(page, scope),
   orbits: (page, scope) => checks.orbits(page, scope),
   menus: (page, scope) => checks.menus(page, scope),
+  atoms: (page, scope) => checks.atoms(page, scope),
 } satisfies Record<string, (page: Page, scope: Scope, names: string[]) => Promise<Violations>>;
 
 export type CheckName = keyof typeof CHECKS;

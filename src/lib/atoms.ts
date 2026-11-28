@@ -1,0 +1,88 @@
+// Seating people as electrons in the orbit language (docs/design/components/AtomicOrbitLanguage.md):
+// evenly along an orbit (a circle or an ellipse), or in rows inside Middle Ground's bowl.
+// When there's no room for everyone, the last seat is a "+N" electron standing in for the rest.
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface Seating {
+  /** One seat per person shown, in the order given. */
+  seats: Point[];
+  /** How many people have no seat, shown as one "+N" electron. */
+  overflow: number;
+  /** Where the "+N" electron sits, when there is one. */
+  extra: Point | null;
+}
+
+/** Electrons are drawn with an ink outline: seats keep this much clear between their edges. */
+const GAP = 3;
+
+/** Fits `count` people into `capacity` seats, the last one becoming "+N" when they don't fit. */
+function fit(points: Point[], count: number): Seating {
+  if (count <= points.length) return { seats: points.slice(0, count), overflow: 0, extra: null };
+  const shown = points.length - 1;
+  return { seats: points.slice(0, shown), overflow: count - shown, extra: points[shown] };
+}
+
+/**
+ * Seats on an ellipse centred on `center`, spaced evenly by distance along it (so an
+ * ellipse's flat sides aren't crowded), starting at `start` radians (0 is to the right,
+ * angles turn clockwise as SVG's y points down) and going all the way round.
+ */
+export function seatsOnOrbit(
+  center: Point,
+  rx: number,
+  ry: number,
+  count: number,
+  radius: number,
+  start = Math.PI / 2,
+): Seating {
+  if (count === 0) return { seats: [], overflow: 0, extra: null };
+  const STEPS = 720;
+  const at = (i: number) => {
+    const a = start + (i / STEPS) * 2 * Math.PI;
+    return { x: center.x + Math.cos(a) * rx, y: center.y + Math.sin(a) * ry };
+  };
+  const lengths = [0];
+  for (let i = 1; i <= STEPS; i++) {
+    const a = at(i - 1);
+    const b = at(i);
+    lengths.push(lengths[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
+  }
+  const total = lengths[STEPS];
+  // Arc length overstates the straight-line gap a little: aim wider than the chord needs.
+  const capacity = Math.max(1, Math.floor(total / (2 * radius + GAP + 2)));
+  const n = Math.min(count, capacity);
+  const points: Point[] = [];
+  let i = 0;
+  for (let k = 0; k < n; k++) {
+    const target = (k / n) * total;
+    while (lengths[i] < target) i++;
+    points.push(at(i));
+  }
+  return fit(points, count);
+}
+
+/**
+ * Seats in rows, each row centred on `centerX`: `rows` gives each row's y and how wide
+ * it is, top first. Fills a row before starting the next.
+ */
+export function seatsInRows(
+  centerX: number,
+  rows: { y: number; width: number }[],
+  count: number,
+  radius: number,
+): Seating {
+  const step = 2 * radius + GAP;
+  const points: Point[] = [];
+  for (const row of rows) {
+    const fits = Math.max(0, Math.floor((row.width - 2 * radius) / step) + 1);
+    const n = Math.min(fits, count - points.length);
+    if (n <= 0) break;
+    const span = (n - 1) * step;
+    for (let k = 0; k < n; k++) points.push({ x: centerX - span / 2 + k * step, y: row.y });
+  }
+  return fit(points, count);
+}
