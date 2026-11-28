@@ -1,0 +1,259 @@
+{
+  "home": {
+    "file": "shots/home.png",
+    "boxes": {
+      "create": {
+        "x": 32,
+        "y": 508,
+        "width": 326,
+        "height": 52
+      }
+    }
+  },
+  "planning": {
+    "file": "shots/planning.png",
+    "boxes": {
+      "format": {
+        "x": 48,
+        "y": 92,
+        "width": 294,
+        "height": 48
+      },
+      "packs": {
+        "x": 48,
+        "y": 398,
+        "width": 294,
+        "height": 48
+      },
+      "pack": {
+        "x": 48,
+        "y": 541,
+        "width": 294,
+        "height": 109
+      }
+    }
+  },
+  "invite": {
+    "file": "shots/invite.png",
+    "boxes": {
+      "qr": {
+        "x": 75,
+        "y": 259,
+        "width": 240,
+        "height": 240
+      },
+      "live": {
+        "x": 32,
+        "y": 173,
+        "width": 63,
+        "height": 28
+      }
+    }
+  },
+  "join": {
+    "file": "shots/join.png",
+    "boxes": {
+      "nickname": {
+        "x": 32,
+        "y": 154,
+        "width": 326,
+        "height": 48
+      },
+      "join": {
+        "x": 32,
+        "y": 427,
+        "width": 326,
+        "height": 52
+      }
+    }
+  },
+  "spectrum-hidden": {
+    "file": "shots/spectrum-hidden.png",
+    "boxes": {
+      "slider": {
+        "x": 186,
+        "y": 179,
+        "width": 18,
+        "height": 18
+      },
+      "lock": {
+        "x": 32,
+        "y": 270,
+        "width": 326,
+        "height": 52
+      },
+      "count": {
+        "x": 265,
+        "y": 475,
+        "width": 81,
+        "height": 28
+      }
+    }
+  },
+  "spectrum-revealed": {
+    "file": "shots/spectrum-revealed.png",
+    "boxes": {
+      "prompt": {
+        "x": 32,
+        "y": 0,
+        "width": 326,
+        "height": 189
+      },
+      "revealed": {
+        "x": 32,
+        "y": 201,
+        "width": 93,
+        "height": 28
+      },
+      "orbit": {
+        "x": 32,
+        "y": 258,
+        "width": 326,
+        "height": 259
+      },
+      "yours": {
+        "x": 225,
+        "y": 327,
+        "width": 43,
+        "height": 20
+      }
+    }
+  },
+  "floor": {
+    "file": "shots/floor.png",
+    "boxes": {
+      "timer": {
+        "x": 34,
+        "y": 379,
+        "width": 86,
+        "height": 86
+      },
+      "speaker": {
+        "x": 128,
+        "y": 393,
+        "width": 125,
+        "height": 58
+      },
+      "raise": {
+        "x": 261,
+        "y": 400,
+        "width": 91,
+        "height": 44
+      },
+      "moods": {
+        "x": 32,
+        "y": 234,
+        "width": 326,
+        "height": 44
+      }
+    }
+  },
+  "check-in": {
+    "file": "shots/check-in.png",
+    "boxes": {
+      "card": {
+        "x": 32,
+        "y": 161,
+        "width": 326,
+        "height": 275
+      },
+      "timer": {
+        "x": 48,
+        "y": 217,
+        "width": 308,
+        "height": 18
+      },
+      "keep": {
+        "x": 48,
+        "y": 375,
+        "width": 308,
+        "height": 44
+      }
+    }
+  },
+  "middle-ground": {
+    "file": "shots/middle-ground.png",
+    "boxes": {
+      "sides": {
+        "x": 32,
+        "y": 0,
+        "width": 326,
+        "height": 247
+      },
+      "bowl": {
+        "x": 129,
+        "y": 156,
+        "width": 131,
+        "height": 66
+      },
+      "lists": {
+        "x": 32,
+        "y": 259,
+        "width": 326,
+        "height": 219
+      }
+    }
+  },
+  "surrounded": {
+    "file": "shots/surrounded.png",
+    "boxes": {
+      "atom": {
+        "x": 32,
+        "y": 0,
+        "width": 326,
+        "height": 215
+      },
+      "timer": {
+        "x": 235,
+        "y": 412,
+        "width": 86,
+        "height": 86
+      },
+      "seats": {
+        "x": 32,
+        "y": 227,
+        "width": 326,
+        "height": 331
+      }
+    }
+  },
+  "host-menu": {
+    "file": "shots/host-menu.png",
+    "boxes": {
+      "menu": {
+        "x": 0,
+        "y": 679,
+        "width": 390,
+        "height": 165
+      }
+    }
+  },
+  "recap": {
+    "file": "shots/recap.png",
+    "boxes": {
+      "moods": {
+        "x": 32,
+        "y": 235,
+        "width": 326,
+        "height": 24
+      },
+      "download": {
+        "x": 197,
+        "y": 107,
+        "width": 161,
+        "height": 44
+      }
+    }
+  },
+  "dark": {
+    "file": "shots/dark.png",
+    "boxes": {
+      "theme": {
+        "x": 180,
+        "y": 16,
+        "width": 195,
+        "height": 52
+      }
+    }
+  }
+}
