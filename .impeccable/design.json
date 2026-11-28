@@ -1,85 +1,773 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T00:00:00Z",
+  "generatedAt": "2026-11-28T20:26:40.319Z",
   "title": "Design System: Debate Room",
   "extensions": {
     "colorMeta": {
-      "primary": {
-        "role": "primary",
-        "displayName": "Burnt Orange Spark"
-      },
-      "primary-text": {
-        "role": "primary",
-        "displayName": "Ember"
-      },
-      "on-primary": {
-        "role": "primary",
-        "displayName": "Espresso"
-      },
-      "teal": {
-        "role": "secondary",
-        "displayName": "Atomic Teal"
-      },
-      "mustard": {
-        "role": "secondary",
-        "displayName": "Mustard"
-      },
-      "avocado": {
-        "role": "tertiary",
-        "displayName": "Avocado"
-      },
-      "pink": {
-        "role": "tertiary",
-        "displayName": "Atomic Pink"
-      },
-      "sky": {
-        "role": "tertiary",
-        "displayName": "Sky"
-      },
       "ground": {
         "role": "neutral",
-        "displayName": "Night Sky"
+        "displayName": "Night Sky",
+        "theme": "dark",
+        "canonical": "#132229",
+        "oklch": "oklch(24.2% 0.024 229.0)",
+        "tonalRamp": [
+          "#090c0d",
+          "#202629",
+          "#3a4449",
+          "#56646a",
+          "#74858e",
+          "#99a8af",
+          "#c0cbd1",
+          "#e8f0f4"
+        ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Deep Teal Slate"
+        "displayName": "Deep Teal Slate",
+        "theme": "dark",
+        "canonical": "#1b2f38",
+        "oklch": "oklch(29.2% 0.031 228.2)",
+        "tonalRamp": [
+          "#080c0e",
+          "#1e262a",
+          "#38444a",
+          "#53646d",
+          "#708691",
+          "#96a8b1",
+          "#bdccd3",
+          "#e6f0f5"
+        ]
       },
       "raised": {
         "role": "neutral",
-        "displayName": "Lifted Slate"
+        "displayName": "Lifted Slate",
+        "theme": "dark",
+        "canonical": "#26414c",
+        "oklch": "oklch(35.9% 0.038 225.9)",
+        "tonalRamp": [
+          "#070c0e",
+          "#1c272b",
+          "#35454c",
+          "#4f656f",
+          "#6b8794",
+          "#92a9b4",
+          "#bacdd5",
+          "#e4f1f7"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "theme": "dark",
+        "canonical": "#355561",
+        "oklch": "oklch(43.0% 0.042 223.7)",
+        "tonalRamp": [
+          "#070c0e",
+          "#1b272c",
+          "#33454d",
+          "#4c6670",
+          "#678895",
+          "#8faab5",
+          "#b8cdd6",
+          "#e3f1f7"
+        ]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Ink"
+        "displayName": "Ink",
+        "theme": "dark",
+        "canonical": "#fbf1dc",
+        "oklch": "oklch(96.0% 0.030 85.6)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28251e",
+          "#464137",
+          "#676052",
+          "#8a816f",
+          "#aca495",
+          "#cec9bc",
+          "#f2eee5"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "theme": "dark",
+        "canonical": "#b5c3c0",
+        "oklch": "oklch(80.6% 0.016 181.7)",
+        "tonalRamp": [
+          "#090c0b",
+          "#212625",
+          "#3c4442",
+          "#5a6462",
+          "#798683",
+          "#9da8a5",
+          "#c3cbc9",
+          "#eaf0ef"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Burnt Orange Spark",
+        "theme": "dark",
+        "canonical": "#f2733a",
+        "oklch": "oklch(69.7% 0.171 42.8)",
+        "tonalRamp": [
+          "#190500",
+          "#421502",
+          "#6f2905",
+          "#a03f0a",
+          "#d25719",
+          "#eb865c",
+          "#feb598",
+          "#fee9e1"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "Espresso",
+        "theme": "dark",
+        "canonical": "#1a0f08",
+        "oklch": "oklch(18.1% 0.023 53.7)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#292420",
+          "#49403b",
+          "#6a5f57",
+          "#8e7f76",
+          "#afa29a",
+          "#d1c7c1",
+          "#f4ede9"
+        ]
+      },
+      "primary-text": {
+        "role": "primary",
+        "displayName": "Ember",
+        "theme": "dark",
+        "canonical": "#ff9a63",
+        "oklch": "oklch(78.0% 0.140 48.3)",
+        "tonalRamp": [
+          "#170601",
+          "#3c1a06",
+          "#663110",
+          "#944a1c",
+          "#c3652c",
+          "#de8f65",
+          "#f8b999",
+          "#ffeadf"
+        ]
+      },
+      "mustard": {
+        "role": "secondary",
+        "displayName": "Mustard",
+        "theme": "dark",
+        "canonical": "#f5b82e",
+        "oklch": "oklch(81.8% 0.157 82.3)",
+        "tonalRamp": [
+          "#120a00",
+          "#322201",
+          "#563d02",
+          "#7d5b05",
+          "#a57a13",
+          "#cc9d3b",
+          "#e8c480",
+          "#ffeccb"
+        ]
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Atomic Teal",
+        "theme": "dark",
+        "canonical": "#3fb8a9",
+        "oklch": "oklch(71.2% 0.108 183.5)",
+        "tonalRamp": [
+          "#000f0c",
+          "#022c27",
+          "#064d45",
+          "#0d7166",
+          "#069789",
+          "#60b7aa",
+          "#99d8cd",
+          "#cef9f1"
+        ]
+      },
+      "on-teal": {
+        "role": "secondary",
+        "displayName": "On Teal",
+        "theme": "dark",
+        "canonical": "#10181c",
+        "oklch": "oklch(20.3% 0.014 230.0)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#222628",
+          "#3d4346",
+          "#5b6367",
+          "#7a8489",
+          "#9ea7ab",
+          "#c4cace",
+          "#ebeff2"
+        ]
+      },
+      "avocado": {
+        "role": "tertiary",
+        "displayName": "Avocado",
+        "theme": "dark",
+        "canonical": "#a3c255",
+        "oklch": "oklch(76.8% 0.141 123.0)",
+        "tonalRamp": [
+          "#080d00",
+          "#1f2a02",
+          "#394906",
+          "#556b0d",
+          "#738f1b",
+          "#98b15e",
+          "#bed395",
+          "#e7f6cb"
+        ]
+      },
+      "pink": {
+        "role": "tertiary",
+        "displayName": "Atomic Pink",
+        "theme": "dark",
+        "canonical": "#ef86b4",
+        "oklch": "oklch(74.7% 0.138 353.3)",
+        "tonalRamp": [
+          "#16050c",
+          "#3b1727",
+          "#642c46",
+          "#914366",
+          "#bf5c89",
+          "#db87ab",
+          "#f5b3ce",
+          "#ffe7f0"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky",
+        "theme": "dark",
+        "canonical": "#5bb4e4",
+        "oklch": "oklch(73.4% 0.110 234.6)",
+        "tonalRamp": [
+          "#010d15",
+          "#072939",
+          "#134761",
+          "#1f698d",
+          "#318cba",
+          "#6baed4",
+          "#9fd1ef",
+          "#def2ff"
+        ]
+      },
+      "disagree": {
+        "role": "tertiary",
+        "displayName": "Disagree",
+        "theme": "dark",
+        "canonical": "#1f6f9e",
+        "oklch": "oklch(51.7% 0.105 239.9)",
+        "tonalRamp": [
+          "#020c15",
+          "#0d2839",
+          "#1c4662",
+          "#2c678d",
+          "#408aba",
+          "#73acd4",
+          "#a4cfef",
+          "#dff1ff"
+        ]
+      },
+      "on-disagree": {
+        "role": "tertiary",
+        "displayName": "On Disagree",
+        "theme": "dark",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "agree": {
+        "role": "tertiary",
+        "displayName": "Agree",
+        "theme": "dark",
+        "canonical": "#f5b82e",
+        "oklch": "oklch(81.8% 0.157 82.3)",
+        "tonalRamp": [
+          "#120a00",
+          "#322201",
+          "#563d02",
+          "#7d5b05",
+          "#a57a13",
+          "#cc9d3b",
+          "#e8c480",
+          "#ffeccb"
+        ]
+      },
+      "on-agree": {
+        "role": "tertiary",
+        "displayName": "On Agree",
+        "theme": "dark",
+        "canonical": "#1a0f08",
+        "oklch": "oklch(18.1% 0.023 53.7)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#292420",
+          "#49403b",
+          "#6a5f57",
+          "#8e7f76",
+          "#afa29a",
+          "#d1c7c1",
+          "#f4ede9"
+        ]
+      },
+      "chill": {
+        "role": "tertiary",
+        "displayName": "Chill",
+        "theme": "dark",
+        "canonical": "#a3c255",
+        "oklch": "oklch(76.8% 0.141 123.0)",
+        "tonalRamp": [
+          "#080d00",
+          "#1f2a02",
+          "#394906",
+          "#556b0d",
+          "#738f1b",
+          "#98b15e",
+          "#bed395",
+          "#e7f6cb"
+        ]
+      },
+      "spicy": {
+        "role": "tertiary",
+        "displayName": "Spicy",
+        "theme": "dark",
+        "canonical": "#ff8796",
+        "oklch": "oklch(76.0% 0.146 13.3)",
+        "tonalRamp": [
+          "#180507",
+          "#3f161c",
+          "#6a2a34",
+          "#99404d",
+          "#c95869",
+          "#e48590",
+          "#fdb2b8",
+          "#fee8ea"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus",
+        "theme": "dark",
+        "canonical": "#f5b82e",
+        "oklch": "oklch(81.8% 0.157 82.3)",
+        "tonalRamp": [
+          "#120a00",
+          "#322201",
+          "#563d02",
+          "#7d5b05",
+          "#a57a13",
+          "#cc9d3b",
+          "#e8c480",
+          "#ffeccb"
+        ]
       },
       "ground-light": {
         "role": "neutral",
-        "displayName": "Cream Paper"
+        "displayName": "Cream Paper",
+        "theme": "light",
+        "canonical": "#f5e8cf",
+        "oklch": "oklch(93.5% 0.036 83.8)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29251c",
+          "#484134",
+          "#69604e",
+          "#8d816a",
+          "#aea491",
+          "#d0c8ba",
+          "#f3eee3"
+        ]
       },
       "surface-light": {
         "role": "neutral",
-        "displayName": "Warm White"
+        "displayName": "Warm White",
+        "theme": "light",
+        "canonical": "#fffaf0",
+        "oklch": "oklch(98.6% 0.014 84.6)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#44423d",
+          "#64615a",
+          "#868279",
+          "#a8a59d",
+          "#ccc9c3",
+          "#f0eeea"
+        ]
       },
       "raised-light": {
         "role": "neutral",
-        "displayName": "Toasted Cream"
+        "displayName": "Toasted Cream",
+        "theme": "light",
+        "canonical": "#eedcbc",
+        "oklch": "oklch(90.1% 0.047 82.0)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2a241a",
+          "#4a4130",
+          "#6c5f48",
+          "#908063",
+          "#b1a38b",
+          "#d2c8b5",
+          "#f5eee0"
+        ]
+      },
+      "line-light": {
+        "role": "neutral",
+        "displayName": "Line (light)",
+        "theme": "light",
+        "canonical": "#d9c6a3",
+        "oklch": "oklch(83.3% 0.051 82.7)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2a2418",
+          "#4b412e",
+          "#6d5f46",
+          "#91805f",
+          "#b2a388",
+          "#d3c8b3",
+          "#f6eedf"
+        ]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Ink (light)",
+        "theme": "light",
+        "canonical": "#1d2b33",
+        "oklch": "oklch(28.0% 0.024 233.8)",
+        "tonalRamp": [
+          "#090c0d",
+          "#202629",
+          "#3a4449",
+          "#57636b",
+          "#75858f",
+          "#9aa7af",
+          "#c0cbd1",
+          "#e8f0f4"
+        ]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Muted (light)",
+        "theme": "light",
+        "canonical": "#55605f",
+        "oklch": "oklch(47.9% 0.014 190.1)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#222626",
+          "#3d4443",
+          "#5a6363",
+          "#7a8584",
+          "#9ea7a6",
+          "#c3cbca",
+          "#eaf0ef"
+        ]
+      },
+      "primary-light": {
+        "role": "primary",
+        "displayName": "Burnt Orange Spark (light)",
+        "theme": "light",
+        "canonical": "#e3602a",
+        "oklch": "oklch(64.7% 0.176 40.7)",
+        "tonalRamp": [
+          "#1a0400",
+          "#431402",
+          "#702706",
+          "#a23c0e",
+          "#d4541c",
+          "#ee845d",
+          "#fdb59b",
+          "#fee9e2"
+        ]
+      },
+      "on-primary-light": {
+        "role": "primary",
+        "displayName": "Espresso (light)",
+        "theme": "light",
+        "canonical": "#1a0f08",
+        "oklch": "oklch(18.1% 0.023 53.7)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#292420",
+          "#49403b",
+          "#6a5f57",
+          "#8e7f76",
+          "#afa29a",
+          "#d1c7c1",
+          "#f4ede9"
+        ]
+      },
+      "primary-text-light": {
+        "role": "primary",
+        "displayName": "Ember (light)",
+        "theme": "light",
+        "canonical": "#a3401a",
+        "oklch": "oklch(50.1% 0.140 39.6)",
+        "tonalRamp": [
+          "#170602",
+          "#3d190c",
+          "#682f1a",
+          "#96462a",
+          "#c6613d",
+          "#e18c6f",
+          "#fab7a0",
+          "#ffe9e2"
+        ]
+      },
+      "mustard-light": {
+        "role": "secondary",
+        "displayName": "Mustard (light)",
+        "theme": "light",
+        "canonical": "#f2ad1d",
+        "oklch": "oklch(79.3% 0.159 78.6)",
+        "tonalRamp": [
+          "#120900",
+          "#332101",
+          "#583c02",
+          "#805904",
+          "#a97811",
+          "#d09a3a",
+          "#ecc27f",
+          "#ffecce"
+        ]
+      },
+      "teal-light": {
+        "role": "secondary",
+        "displayName": "Atomic Teal (light)",
+        "theme": "light",
+        "canonical": "#2f8f8a",
+        "oklch": "oklch(59.4% 0.088 190.1)",
+        "tonalRamp": [
+          "#020e0d",
+          "#092b29",
+          "#164b49",
+          "#246e6a",
+          "#36938e",
+          "#6fb3af",
+          "#a2d5d1",
+          "#d4f7f4"
+        ]
+      },
+      "on-teal-light": {
+        "role": "secondary",
+        "displayName": "On Teal (light)",
+        "theme": "light",
+        "canonical": "#10181c",
+        "oklch": "oklch(20.3% 0.014 230.0)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#222628",
+          "#3d4346",
+          "#5b6367",
+          "#7a8489",
+          "#9ea7ab",
+          "#c4cace",
+          "#ebeff2"
+        ]
+      },
+      "avocado-light": {
+        "role": "tertiary",
+        "displayName": "Avocado (light)",
+        "theme": "light",
+        "canonical": "#8c9a2e",
+        "oklch": "oklch(65.4% 0.131 116.5)",
+        "tonalRamp": [
+          "#0a0d00",
+          "#242802",
+          "#404707",
+          "#5e680e",
+          "#7e8b1d",
+          "#a1ad5f",
+          "#c5d095",
+          "#ecf4cb"
+        ]
+      },
+      "pink-light": {
+        "role": "tertiary",
+        "displayName": "Atomic Pink (light)",
+        "theme": "light",
+        "canonical": "#e2739f",
+        "oklch": "oklch(69.5% 0.145 356.5)",
+        "tonalRamp": [
+          "#17050b",
+          "#3c1626",
+          "#672a43",
+          "#944063",
+          "#c35984",
+          "#df85a7",
+          "#f9b2ca",
+          "#fee8ef"
+        ]
+      },
+      "sky-light": {
+        "role": "tertiary",
+        "displayName": "Sky (light)",
+        "theme": "light",
+        "canonical": "#4aa3d8",
+        "oklch": "oklch(68.4% 0.115 237.9)",
+        "tonalRamp": [
+          "#010d16",
+          "#07283b",
+          "#134764",
+          "#1f6890",
+          "#318bbe",
+          "#6baed8",
+          "#9fd1f2",
+          "#dff2fe"
+        ]
+      },
+      "disagree-light": {
+        "role": "tertiary",
+        "displayName": "Disagree (light)",
+        "theme": "light",
+        "canonical": "#1f6f9e",
+        "oklch": "oklch(51.7% 0.105 239.9)",
+        "tonalRamp": [
+          "#020c15",
+          "#0d2839",
+          "#1c4662",
+          "#2c678d",
+          "#408aba",
+          "#73acd4",
+          "#a4cfef",
+          "#dff1ff"
+        ]
+      },
+      "on-disagree-light": {
+        "role": "tertiary",
+        "displayName": "On Disagree (light)",
+        "theme": "light",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "agree-light": {
+        "role": "tertiary",
+        "displayName": "Agree (light)",
+        "theme": "light",
+        "canonical": "#f5b82e",
+        "oklch": "oklch(81.8% 0.157 82.3)",
+        "tonalRamp": [
+          "#120a00",
+          "#322201",
+          "#563d02",
+          "#7d5b05",
+          "#a57a13",
+          "#cc9d3b",
+          "#e8c480",
+          "#ffeccb"
+        ]
+      },
+      "on-agree-light": {
+        "role": "tertiary",
+        "displayName": "On Agree (light)",
+        "theme": "light",
+        "canonical": "#1a0f08",
+        "oklch": "oklch(18.1% 0.023 53.7)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#292420",
+          "#49403b",
+          "#6a5f57",
+          "#8e7f76",
+          "#afa29a",
+          "#d1c7c1",
+          "#f4ede9"
+        ]
+      },
+      "chill-light": {
+        "role": "tertiary",
+        "displayName": "Chill (light)",
+        "theme": "light",
+        "canonical": "#4d6b12",
+        "oklch": "oklch(48.7% 0.117 127.3)",
+        "tonalRamp": [
+          "#080d02",
+          "#1e2a0c",
+          "#37491a",
+          "#526b2a",
+          "#6f8f3d",
+          "#95b070",
+          "#bcd2a1",
+          "#e5f5d2"
+        ]
+      },
+      "spicy-light": {
+        "role": "tertiary",
+        "displayName": "Spicy (light)",
+        "theme": "light",
+        "canonical": "#a92e45",
+        "oklch": "oklch(49.7% 0.159 14.6)",
+        "tonalRamp": [
+          "#190406",
+          "#40141a",
+          "#6d2731",
+          "#9d3b49",
+          "#ce5364",
+          "#e9828c",
+          "#ffb1b6",
+          "#ffe8e9"
+        ]
+      },
+      "focus-light": {
+        "role": "neutral",
+        "displayName": "Focus (light)",
+        "theme": "light",
+        "canonical": "#1d2b33",
+        "oklch": "oklch(28.0% 0.024 233.8)",
+        "tonalRamp": [
+          "#090c0d",
+          "#202629",
+          "#3a4449",
+          "#57636b",
+          "#75858f",
+          "#9aa7af",
+          "#c0cbd1",
+          "#e8f0f4"
+        ]
       }
     },
     "typographyMeta": {
       "prompt": {
         "displayName": "Prompt",
-        "purpose": "The Prompt on the Stage; Jost 700 on a Spicy Prompt."
+        "purpose": "The Prompt on the Stage, always the largest thing there. A Spicy Prompt switches to Jost 700 so it reads as serious, not mocked."
       },
       "count": {
         "displayName": "Count",
-        "purpose": "Countdowns, tabular figures in a fixed-width box."
+        "purpose": "Countdowns, with tabular figures in a fixed-width box so digits don't jitter."
       },
       "title": {
         "displayName": "Title",
         "purpose": "Screen and card titles."
       },
       "body-text": {
-        "displayName": "Body",
+        "displayName": "Body text",
         "purpose": "Body copy and status lines."
       },
       "label": {
@@ -94,53 +782,106 @@
           "dark": "0 6px 0 #0b161b",
           "light": "0 6px 0 #e0c99f"
         },
-        "purpose": "Cards sit on a flat, offset shadow, like a print layer."
+        "purpose": "Cards: a hard 6px offset with no blur, like one print layer laid over another."
+      },
+      {
+        "name": "button-offset",
+        "value": "0 4px 0 var(--ink)",
+        "purpose": "The primary button's ink offset: 5px on hover, presses 3px down to 1px on active."
+      },
+      {
+        "name": "selected-ring",
+        "value": "0 0 0 3px var(--ink)",
+        "purpose": "A selected card's outline, added to lift. Selection is ink, never the spark."
       }
     ],
     "motion": [
       {
         "name": "breathe",
-        "value": "11s",
-        "purpose": "Amoeba and kidney outlines morph between nudged paths."
+        "value": "11s (Prompt amoeba), 12s (Floor kidney), spline-eased, infinite",
+        "purpose": "Container outlines morph between nudged paths (ShapeZone.vue)."
       },
       {
         "name": "drift",
-        "value": "12s-20s alternate ease-in-out",
-        "purpose": "Back-layer shapes drift a few pixels."
+        "value": "14s–20s ease-in-out alternate, per-shape negative delays",
+        "purpose": "Back-layer shapes drift a few pixels (zone.css)."
       },
       {
-        "name": "nucleus-turn",
-        "value": "40s linear",
-        "purpose": "The hairline atom turns once."
+        "name": "orbit-spin",
+        "value": "40s linear infinite",
+        "purpose": "The hairline atom turns once (orbit.css)."
       },
       {
-        "name": "reveal",
-        "value": "600ms cubic-bezier(.2,.8,.2,1.1), 40ms stagger per notch",
-        "purpose": "Electrons fly out to their orbits."
+        "name": "orbit-bob",
+        "value": "6s + 1.3s per electron, ease-in-out alternate",
+        "purpose": "Electrons in closed orbits bob 3px (orbit.css, SpectrumOrbit.vue)."
       },
       {
-        "name": "quantum-jump",
-        "value": "220ms",
-        "purpose": "Your electron snaps into the next orbit."
+        "name": "press",
+        "value": "120ms ease (transform, box-shadow)",
+        "purpose": "Button hover lift and press."
+      },
+      {
+        "name": "card-lift",
+        "value": "150ms ease",
+        "purpose": "Interactive card hover rises 2px."
+      },
+      {
+        "name": "notch-move",
+        "value": "150ms ease-out (left, translate)",
+        "purpose": "Your electron moves to the next notch on the Spectrum track."
+      },
+      {
+        "name": "notch-crossed",
+        "value": "600ms ease-out",
+        "purpose": "A notch label flashes as you pass it."
+      },
+      {
+        "name": "toast",
+        "value": "200ms ease (opacity, translate)",
+        "purpose": "Toasts enter and leave."
+      },
+      {
+        "name": "timer",
+        "value": "1s linear",
+        "purpose": "The timer's orbit drains once a second, with a 1s beat near the end."
       },
       {
         "name": "reduced",
-        "value": "150ms fade",
-        "purpose": "Every transition under prefers-reduced-motion; ambient motion stops."
+        "value": "none, or a 150ms opacity fade",
+        "purpose": "Under prefers-reduced-motion every ambient animation (including SMIL breathing) stops and transitions are instant or fade."
       }
     ],
     "breakpoints": [
       {
         "name": "phone",
-        "value": "390px"
+        "value": "390px",
+        "purpose": "Design width; 16px gutter, 358px content."
       },
       {
         "name": "sheet",
-        "value": "420px"
+        "value": "420px",
+        "purpose": "Menus and Selects become a bottom sheet below this."
+      },
+      {
+        "name": "floor-compact",
+        "value": "480px",
+        "purpose": "The Floor panel tightens below this (max-width)."
+      },
+      {
+        "name": "shell-wide",
+        "value": "720px",
+        "purpose": "The page shell gains top padding and the theme toggle moves (min-width)."
+      },
+      {
+        "name": "content-cap",
+        "value": "560px",
+        "purpose": "The shell's max content width, centred, until a laptop layout is designed."
       },
       {
         "name": "laptop",
-        "value": "1280px"
+        "value": "1280px",
+        "purpose": "Target for the still-undesigned laptop layout."
       }
     ]
   },
@@ -149,61 +890,76 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The screen's one \"your move\" action.",
-      "html": "<button class=\"ds-btn ds-btn-primary\">Raise hand</button>",
-      "css": ".ds-btn { min-height: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); box-shadow: 0 4px 0 transparent; transition: transform .12s ease, box-shadow .12s ease; cursor: pointer; } .ds-btn-primary { width: 100%; min-height: 52px; font-size: 1.125rem; background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 0 var(--ink); } .ds-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--ink); } .ds-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); } .ds-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+      "description": "The spark: the screen's one \"your move\" action, full width and 52px with a 4px ink offset.",
+      "html": "<button class=\"ds-btn-primary\">Lock in</button>",
+      "css": ".ds-btn-primary { min-height: 44px; min-width: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; box-shadow: 0 4px 0 transparent; transition: transform .12s ease, box-shadow .12s ease; width: 100%; min-height: 52px; font-size: 1.125rem; background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 0 var(--ink); } .ds-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--ink); } .ds-btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); } .ds-btn-primary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary { transition: none; } }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Every other action: an ink outline.",
+      "description": "Transparent with an ink outline; every other action.",
       "html": "<button class=\"ds-btn-secondary\">Keep</button>",
-      "css": ".ds-btn-secondary { min-height: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; } .ds-btn-secondary:hover { background: var(--raised); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+      "css": ".ds-btn-secondary { min-height: 44px; min-width: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; box-shadow: 0 4px 0 transparent; transition: transform .12s ease, box-shadow .12s ease; } .ds-btn-secondary:hover { transform: translateY(-1px); background: var(--raised); } .ds-btn-secondary:active { transform: translateY(3px); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } .ds-btn-secondary:disabled { background: var(--raised); color: var(--muted); border: 2px dashed var(--muted); box-shadow: none; transform: none; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-secondary { transition: none; } }"
     },
     {
       "name": "Danger Button",
       "kind": "button",
       "refersTo": "button-danger",
-      "description": "Destructive actions: a spicy outline, never filled.",
+      "description": "Destructive: a spicy outline, never filled and never orange.",
       "html": "<button class=\"ds-btn-danger\">Remove</button>",
-      "css": ".ds-btn-danger { min-height: 44px; padding: 8px 20px; border: 2px solid var(--spicy); border-radius: 999px; background: transparent; color: var(--spicy); font: 600 1rem/1.2 var(--font-body); cursor: pointer; } .ds-btn-danger:hover { background: var(--raised); } .ds-btn-danger:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+      "css": ".ds-btn-danger { min-height: 44px; min-width: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; box-shadow: 0 4px 0 transparent; transition: transform .12s ease, box-shadow .12s ease; border-color: var(--spicy); color: var(--spicy); } .ds-btn-danger:hover { transform: translateY(-1px); background: var(--raised); } .ds-btn-danger:active { transform: translateY(3px); } .ds-btn-danger:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } .ds-btn-danger:disabled { background: var(--raised); color: var(--muted); border: 2px dashed var(--muted); box-shadow: none; transform: none; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-danger { transition: none; } }"
+    },
+    {
+      "name": "Link Button",
+      "kind": "button",
+      "description": "Quiet underlined text, still a 44px target.",
+      "html": "<button class=\"ds-btn-link\">Edit Lineup</button>",
+      "css": ".ds-btn-link { min-height: 44px; min-width: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; box-shadow: 0 4px 0 transparent; transition: transform .12s ease, box-shadow .12s ease; border-color: transparent; padding-inline: 10px; text-decoration: underline; text-underline-offset: 4px; } .ds-btn-link:hover { transform: translateY(-1px); } .ds-btn-link:active { transform: translateY(3px); } .ds-btn-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
     },
     {
       "name": "Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "The plain container with the boomerang lean and the lift shadow.",
-      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Round 2 · Spectrum</h3><p class=\"ds-card-meta\">Prompt 3 of 5</p></div>",
-      "css": ".ds-card { background: var(--surface); color: var(--ink); border-radius: 28px 8px 28px 8px; box-shadow: var(--lift); padding: 16px; } .ds-card-title { margin: 0 0 6px; font: 400 20px/1.15 var(--font-display); } .ds-card-meta { margin: 0; color: var(--muted); font: 500 16px/24px var(--font-body); }"
+      "description": "Surface fill, the boomerang lean (28px and 8px corners alternating) and the flat lift shadow; a card inside a card is raised with no shadow.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Round 2 · Spectrum</h3><p class=\"ds-card-meta\">Prompt 3 of 5</p><div class=\"ds-card ds-card-raised\"><p class=\"ds-card-meta\">Social media does more harm than good</p></div></div>",
+      "css": ".ds-card { background: var(--surface); color: var(--ink); border-radius: 28px 8px 28px 8px; box-shadow: var(--lift); padding: 16px; } .ds-card-raised { margin-top: 12px; background: var(--raised); box-shadow: none; border-radius: 8px 28px 8px 28px; } .ds-card-title { margin: 0 0 6px; color: var(--ink); font: 400 20px/1.15 var(--font-display); } .ds-card-meta { margin: 0; color: var(--muted); font: 500 13px/1.5 var(--font-body); }"
     },
     {
-      "name": "Tag",
+      "name": "Tags",
       "kind": "chip",
       "refersTo": "tag",
-      "description": "Pack and status tags; Chill and Spicy carry a shape as well as a colour.",
-      "html": "<span class=\"ds-tag\">● Chill</span>",
-      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); color: var(--ink); font: 600 13px/16px var(--font-body); white-space: nowrap; }"
+      "description": "28px pills, never interactive: plain, Chill (●) and Spicy (▲) with the word written out, and Live, a spark status pill.",
+      "html": "<span class=\"ds-tag\">Spectrum</span> <span class=\"ds-tag ds-tag-chill\">Chill</span> <span class=\"ds-tag ds-tag-spicy\">Spicy</span> <span class=\"ds-tag ds-tag-live\">Live</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); color: var(--ink); font: 600 13px/1 var(--font-body); white-space: nowrap; vertical-align: middle; } .ds-tag-chill { color: var(--chill); } .ds-tag-spicy { color: var(--spicy); } .ds-tag-chill::before, .ds-tag-live::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; } .ds-tag-spicy::before { content: ''; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid currentColor; } .ds-tag-live { background: var(--primary); color: var(--on-primary); }"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Inputs sit on ground so they stand out from the surface cards they're in.",
-      "html": "<label class=\"ds-field\"><span>Nickname</span><input class=\"ds-input\" value=\"Priya\"></label>",
-      "css": ".ds-field { display: grid; gap: 6px; color: var(--ink); font: 600 .875rem/1.2 var(--font-body); } .ds-input { min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--ground); color: var(--ink); font: 500 16px/24px var(--font-body); } .ds-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+      "description": "Ground fill so it stands out from the surface card it sits in, a muted 2px border that turns ink on hover and focus, spicy when invalid.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Nickname</span><input class=\"ds-input\" value=\"Priya\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; } .ds-field-label { color: var(--ink); font: 600 .875rem/1.2 var(--font-body); } .ds-input { width: 100%; min-height: 48px; padding: 0 16px; border: 2px solid var(--muted); border-radius: 14px; background: var(--ground); color: var(--ink); font: 500 1rem/1.25 var(--font-body); } .ds-input::placeholder { color: var(--muted); } .ds-input:hover, .ds-input:focus-visible { border-color: var(--ink); } .ds-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } .ds-input[aria-invalid='true'] { border-color: var(--spicy); } .ds-input:disabled { background: var(--raised); border-style: dashed; color: var(--muted); }"
+    },
+    {
+      "name": "Mood Row",
+      "kind": "custom",
+      "refersTo": "mood",
+      "description": "Seven 44px round emoji toggles on one row; yours is mustard with an ink ring, never the spark.",
+      "html": "<div class=\"ds-moods\" role=\"group\" aria-label=\"Your Mood\"><button class=\"ds-mood\" aria-pressed=\"false\">😀</button><button class=\"ds-mood\" aria-pressed=\"true\">❤️</button><button class=\"ds-mood\" aria-pressed=\"false\">😂</button><button class=\"ds-mood\" aria-pressed=\"false\">😮</button><button class=\"ds-mood\" aria-pressed=\"false\">🤔</button><button class=\"ds-mood\" aria-pressed=\"false\">😢</button><button class=\"ds-mood\" aria-pressed=\"false\">😠</button></div>",
+      "css": ".ds-moods { display: flex; justify-content: space-between; max-width: 358px; } .ds-mood { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--raised); font-size: 20px; line-height: 1; cursor: pointer; transition: transform .15s ease; } .ds-mood:hover { transform: scale(1.08); } .ds-mood:active { transform: scale(1); } .ds-mood[aria-pressed='true'] { background: var(--mustard); box-shadow: 0 0 0 2px var(--ink); } .ds-mood:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-mood { transition: none; } }"
     },
     {
       "name": "Electron",
       "kind": "custom",
-      "description": "A person on the Stage: pole fill, ink outline, initials and Mood.",
-      "html": "<span class=\"ds-electron\">PK<span class=\"ds-electron-mood\">😂</span></span>",
-      "css": ".ds-electron { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); background: var(--agree); color: var(--on-agree); font: 600 11px/1 var(--font-body); } .ds-electron-mood { position: absolute; right: -6px; bottom: -6px; font-size: 12px; }"
+      "description": "A person: a 38px disc in their pole's fill with a 2px ink outline, initials, their Mood at bottom-right, a numbered sky diamond when their hand is up, and a 3px spark ring when they have the Floor.",
+      "html": "<span class=\"ds-electron\"><span class=\"ds-electron-dot ds-agree\">PK<span class=\"ds-electron-mood\">😂</span></span><span class=\"ds-electron-name\">Priya K</span></span> <span class=\"ds-electron\"><span class=\"ds-electron-dot ds-disagree ds-speaking\">JO<span class=\"ds-electron-hand\"><span>1</span></span></span><span class=\"ds-electron-name\">Jordan</span></span>",
+      "css": ".ds-electron { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; max-width: 72px; margin: 10px; color: var(--ink); } .ds-electron-dot { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); color: var(--ink); font: 700 13px/1 var(--font-body); white-space: nowrap; } .ds-agree { background: var(--agree); color: var(--on-agree); } .ds-disagree { background: var(--disagree); color: var(--on-disagree); } .ds-speaking { outline: 3px solid var(--primary); outline-offset: 3px; } .ds-electron-name { max-width: 100%; font: 600 12px/1.25 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-electron-mood { position: absolute; right: -8px; bottom: -5px; font-size: 15px; line-height: 1; } .ds-electron-hand { position: absolute; left: -9px; top: -8px; display: grid; place-items: center; width: 16px; height: 22px; font: 700 9px/1 var(--font-body); color: var(--on-teal); } .ds-electron-hand::before { content: ''; position: absolute; inset: 0; background: var(--sky); border: 1.5px solid var(--ink); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .ds-electron-hand span { position: relative; }"
     }
   ],
   "narrative": {
     "northStar": "The Atomic Living Room",
-    "overview": "A mid-century living room, staged by friends: flat atomic-age shapes from 1950s–70s prints in a warm Googie-era palette, with ink spines and balls. The atom is the app's grammar: nuclei are what people gather around, electrons are people, bonds are shared spaces. The Stage is a companion to a voice call, legible in three seconds and calm enough to ignore.",
+    "overview": "A mid-century living room, staged by friends. The furniture is the vocabulary of 1950s–70s atomic-age prints and textiles: boomerangs, kidney and amoeba shapes, leaves with a spine, surfboard ovals, teardrop pendants, ball-tipped starbursts, compass stars and thin crossing hairlines. They are flat fills from a warm Googie-era palette (burnt orange, mustard, teal, avocado, a little pink and sky blue) with ink-coloured spines and balls. Dark is a night-sky teal; light is cream paper.\n\nThe atom is the app's grammar. A nucleus is whatever people gather around (a Spectrum notch, a Middle Ground Side, the Surrounded Center, whoever has the Floor); electrons are people; a bond is a shared space; the outer dashed shell holds people waiting. Moving between orbits is a quantum jump, the same gesture in every Format. One picture explains every Round.\n\nThe Stage is a companion to a voice call, read on a phone at arm's length in a dim room. It has to be legible in three seconds and calm enough to ignore during a five-minute conversation. The flare is in the shapes and the palette; the information stays plain, big and steady.",
     "keyCharacteristics": [
       "Flat atomic-age shapes, each with one job, never more than two big ones on a screen.",
       "Breathing, slowly drifting containers that hold text only in their calm centre.",
@@ -215,17 +971,17 @@
     "rules": [
       {
         "name": "The Spark Rule",
-        "body": "Burnt orange means \"your move\" and nothing else.",
+        "body": "Burnt orange means \"your move\" and nothing else. Selection, success and locked-in states use mustard or ink. If two things on a screen are orange, one of them is wrong.",
         "section": "colors"
       },
       {
         "name": "The Never-Red Rule",
-        "body": "Disagree is always the cool teal-blue; errors use spicy, outlined.",
+        "body": "Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange.",
         "section": "colors"
       },
       {
         "name": "The Fill-Only Rule",
-        "body": "Fill colours never colour text; text on a shape uses its on- token.",
+        "body": "mustard, teal, avocado, pink and sky never colour text. Text on a coloured shape uses that shape's on- token. Components use tokens only: no raw hex, rgb or named colours.",
         "section": "colors"
       },
       {
@@ -235,22 +991,22 @@
       },
       {
         "name": "The Whole-Name Rule",
-        "body": "Names never break letter by letter.",
+        "body": "Names never break letter by letter: one line, `white-space: nowrap`, an ellipsis, and the full name in `title` and the accessible name. Notch labels wrap only at spaces (`overflow-wrap: normal; hyphens: none`).",
         "section": "typography"
       },
       {
         "name": "The Print Layer Rule",
-        "body": "No gradients, no blur, no soft drop shadows.",
+        "body": "No gradients, no blur, no soft drop shadows. If something needs to feel lifted, it gets the flat offset or it sits on a lighter layer.",
         "section": "elevation"
       },
       {
         "name": "The Two Big Shapes Rule",
-        "body": "At most two big shapes per screen.",
+        "body": "At most two big shapes per screen (on the Stage: the amoeba and the kidney). A third means something is decoration and should go.",
         "section": "shapes"
       },
       {
         "name": "The Calm Centre Rule",
-        "body": "Text sits only in a shape's fixed inner area.",
+        "body": "Text sits only in a shape's fixed inner area, never across an edge, a spine or a hairline. Small shapes sit behind containers or in margins and never cross text.",
         "section": "shapes"
       }
     ],
