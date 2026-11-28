@@ -259,7 +259,7 @@
       "Do give every shape its one job from the Shapes list, and keep ambient motion slow (10–20s cycles), decorative and stopped entirely under `prefers-reduced-motion` (no SMIL `<animate>`, transitions instant or a 150ms fade).",
       "Do use the glossary's words in copy (Room, Round, Prompt, Stage, the Floor, Lineup, Waiting Room) and speak like a good host: short, warm, telling people what they can do next (\"11 of 11 locked in · you can move now\").",
       "Do meet WCAG AA in both themes: 4.5:1 for text on its documented ground, 3:1 for meaningful graphics, a visible 3px focus ring offset 2px, and an accessible name on every Stage SVG summarising its counts.",
-      "Do run `vp run gauntlet` after any UI change. It automates these rules: crowd, leak, contrast, targets and focus, reduced motion and the spark audit."
+      "Do check a UI change against this file with `/impeccable critique` or `/impeccable audit`."
     ],
     "donts": [
       "Don't use burnt orange for anything but \"your move\", and don't show disagreement in red.",

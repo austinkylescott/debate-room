@@ -181,7 +181,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Named Rules
 
-**The Spark Rule.** Burnt orange means "your move" and nothing else. Selection, success and locked-in states use mustard or ink. If two things on a screen are orange, one of them is wrong. The gauntlet's spark audit (`tests/gauntlet/spark-allowlist.ts`) enforces this.
+**The Spark Rule.** Burnt orange means "your move" and nothing else. Selection, success and locked-in states use mustard or ink. If two things on a screen are orange, one of them is wrong.
 
 **The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange.
 
@@ -286,7 +286,7 @@ Each Spectrum notch is a nucleus with its people evenly spaced on a dashed orbit
 - **Do** give every shape its one job from the Shapes list, and keep ambient motion slow (10–20s cycles), decorative and stopped entirely under `prefers-reduced-motion` (no SMIL `<animate>`, transitions instant or a 150ms fade).
 - **Do** use the glossary's words in copy (Room, Round, Prompt, Stage, the Floor, Lineup, Waiting Room) and speak like a good host: short, warm, telling people what they can do next ("11 of 11 locked in · you can move now").
 - **Do** meet WCAG AA in both themes: 4.5:1 for text on its documented ground, 3:1 for meaningful graphics, a visible 3px focus ring offset 2px, and an accessible name on every Stage SVG summarising its counts.
-- **Do** run `vp run gauntlet` after any UI change. It automates these rules: crowd, leak, contrast, targets and focus, reduced motion and the spark audit.
+- **Do** check a UI change against this file with `/impeccable critique` or `/impeccable audit`.
 
 ### Don't:
 
