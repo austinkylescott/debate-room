@@ -3,6 +3,9 @@
 A Remotion composition (`DebateRoomDemo`, 1920×1080, 30 fps, about 96 s) that walks through
 Debate Room with real screens from the app and numbered callouts on each feature.
 
+![The intro](preview/intro.jpg)
+![A feature scene: planning the Lineup](preview/plan.jpg)
+
 ## How it's made
 
 1. **Capture** (`capture/demo-capture.gauntlet.ts`): a Playwright spec that runs inside the app's
