@@ -1,0 +1,297 @@
+---
+name: Debate Room
+description: The shared Stage a friend group puts on their phones while they talk on their own call.
+colors:
+  ground: "#132229"
+  surface: "#1b2f38"
+  raised: "#26414c"
+  line: "#355561"
+  ink: "#fbf1dc"
+  muted: "#b5c3c0"
+  primary: "#f2733a"
+  on-primary: "#1a0f08"
+  primary-text: "#ff9a63"
+  mustard: "#f5b82e"
+  teal: "#3fb8a9"
+  on-teal: "#10181c"
+  avocado: "#a3c255"
+  pink: "#ef86b4"
+  sky: "#5bb4e4"
+  disagree: "#1f6f9e"
+  on-disagree: "#ffffff"
+  agree: "#f5b82e"
+  on-agree: "#1a0f08"
+  chill: "#a3c255"
+  spicy: "#ff8796"
+  focus: "#f5b82e"
+  ground-light: "#f5e8cf"
+  surface-light: "#fffaf0"
+  raised-light: "#eedcbc"
+  line-light: "#d9c6a3"
+  ink-light: "#1d2b33"
+  muted-light: "#55605f"
+  primary-light: "#e3602a"
+  on-primary-light: "#1a0f08"
+  primary-text-light: "#a3401a"
+  mustard-light: "#f2ad1d"
+  teal-light: "#2f8f8a"
+  on-teal-light: "#10181c"
+  avocado-light: "#8c9a2e"
+  pink-light: "#e2739f"
+  sky-light: "#4aa3d8"
+  disagree-light: "#1f6f9e"
+  on-disagree-light: "#ffffff"
+  agree-light: "#f5b82e"
+  on-agree-light: "#1a0f08"
+  chill-light: "#4d6b12"
+  spicy-light: "#a92e45"
+  focus-light: "#1d2b33"
+typography:
+  prompt:
+    fontFamily: "Righteous, system-ui, sans-serif"
+    fontSize: "30px"
+    fontWeight: 400
+    lineHeight: "34px"
+  count:
+    fontFamily: "Righteous, system-ui, sans-serif"
+    fontSize: "40px"
+    fontWeight: 400
+    lineHeight: "40px"
+  title:
+    fontFamily: "Righteous, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 400
+    lineHeight: "24px"
+  body-text:
+    fontFamily: "Jost, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 500
+    lineHeight: "24px"
+  label:
+    fontFamily: "Jost, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: "16px"
+rounded:
+  radius: "14px"
+  radius-lg: "28px"
+  radius-pill: "999px"
+spacing:
+  space-1: "4px"
+  space-2: "8px"
+  space-3: "12px"
+  space-4: "16px"
+  space-6: "24px"
+  space-8: "32px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.radius-pill}"
+    padding: "8px 20px"
+    height: "52px"
+    width: "100%"
+  button-secondary:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.radius-pill}"
+    padding: "8px 20px"
+    height: "44px"
+  button-danger:
+    backgroundColor: "transparent"
+    textColor: "{colors.spicy}"
+    rounded: "{rounded.radius-pill}"
+    padding: "8px 20px"
+    height: "44px"
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.radius-lg}"
+    padding: "{spacing.space-4}"
+  card-raised:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.radius-lg}"
+    padding: "{spacing.space-4}"
+  tag:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius-pill}"
+    padding: "0 12px"
+    height: "28px"
+  input:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.radius}"
+    height: "44px"
+  mood:
+    backgroundColor: "{colors.raised}"
+    rounded: "{rounded.radius-pill}"
+    size: "44px"
+---
+
+<!-- Owned by the impeccable skill (.claude/skills/impeccable). The frontmatter is normative: src/styles/tokens.css implements it, and src/styles/tokens.test.ts fails if the two drift. Change a token here and in tokens.css together. Keys ending in -light are the light theme's value of the same token; every other colour is the dark theme, which is the default. -->
+
+# Design System: Debate Room
+
+## Overview
+
+**Creative North Star: "The Atomic Living Room"**
+
+A mid-century living room, staged by friends. The furniture is the vocabulary of 1950s–70s atomic-age prints and textiles: boomerangs, kidney and amoeba shapes, leaves with a spine, surfboard ovals, teardrop pendants, ball-tipped starbursts, compass stars and thin crossing hairlines. They are flat fills from a warm Googie-era palette (burnt orange, mustard, teal, avocado, a little pink and sky blue) with ink-coloured spines and balls. Dark is a night-sky teal; light is cream paper.
+
+The atom is the app's grammar. A nucleus is whatever people gather around (a Spectrum notch, a Middle Ground Side, the Surrounded Center, whoever has the Floor); electrons are people; a bond is a shared space; the outer dashed shell holds people waiting. Moving between orbits is a quantum jump, the same gesture in every Format. One picture explains every Round.
+
+The Stage is a companion to a voice call, read on a phone at arm's length in a dim room. It has to be legible in three seconds and calm enough to ignore during a five-minute conversation. The flare is in the shapes and the palette; the information stays plain, big and steady.
+
+**Key Characteristics:**
+
+- Flat atomic-age shapes, each with one job, never more than two big ones on a screen.
+- Breathing, slowly drifting containers that hold text only in their calm centre.
+- A single spark colour that means "your move" and nothing else.
+- Righteous for the sign-painted voice, Jost for everything people read closely.
+- Depth from overlapping layers and a flat offset print shadow, never blur.
+- Dark-first, with a cream-paper light theme of equal standing.
+
+## Colors
+
+A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partner, and a handful of fill-only accents.
+
+### Primary
+
+- **Burnt Orange Spark** (primary): the "your move" colour. The screen's one primary action (Raise hand, Lock in, Start Round), whoever has the Floor, your own notch, and the Live and Revealed pills. Text on it uses **Espresso** (on-primary). As text on a ground, use **Ember** (primary-text) instead.
+
+### Secondary
+
+- **Atomic Teal** (teal): the spark's cool partner. Holds the calmer surfaces: the Floor kidney and countdown boards. Text on it uses on-teal.
+- **Mustard** (mustard): selection, success, locked-in, highlights and boomerangs. Fill only.
+
+### Tertiary
+
+- **Avocado** (avocado), **Atomic Pink** (pink, at most one shape per screen) and **Sky** (sky: arrows, small shapes, the raised-hand diamond). All fill only.
+- **Poles:** Disagree is a deep teal-blue (disagree) and Agree is mustard (agree), each outlined in ink, with on-disagree and on-agree for initials. They differ strongly in lightness so they hold for colour-blind viewers.
+- **Tags:** Chill (chill, with a ● shape) and Spicy (spicy, with a ▲ shape). The word is always written out.
+
+### Neutral
+
+- **Night Sky** (ground): the page. **Deep Teal Slate** (surface): cards and the Prompt card. **Lifted Slate** (raised): chips at rest, Mood buttons, cards inside cards. In light: cream paper, warm white and toasted cream.
+- **Ink** (ink): primary text, starburst and orbit strokes, marker outlines. **Muted** (muted): secondary text. **Line** (line): decorative hairlines only.
+- **Focus** (focus): the 3px focus ring. Mustard in dark, ink in light.
+
+### Named Rules
+
+**The Spark Rule.** Burnt orange means "your move" and nothing else. Selection, success and locked-in states use mustard or ink. If two things on a screen are orange, one of them is wrong. The gauntlet's spark audit (`tests/gauntlet/spark-allowlist.ts`) enforces this.
+
+**The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange.
+
+**The Fill-Only Rule.** mustard, teal, avocado, pink and sky never colour text. Text on a coloured shape uses that shape's on- token. Components use tokens only: no raw hex, rgb or named colours.
+
+## Typography
+
+**Display Font:** Righteous (with system-ui)
+**Body Font:** Jost 400–700 (with system-ui)
+
+**Character:** Righteous is streamlined and sign-painted, the motel-marquee voice of the era. Jost is a geometric sans in Futura's lineage, so the two share the same mid-century geometry while Jost stays quiet enough for names and labels.
+
+### Hierarchy
+
+- **Prompt** (Righteous 400, 30px/34px): the Prompt on the Stage, always the largest thing there. A Spicy Prompt switches to Jost 700 so it reads as serious, not mocked.
+- **Count** (Righteous 400, 40px/40px): countdowns, with tabular figures in a fixed-width box so digits don't jitter.
+- **Title** (Righteous 400, 20px/24px): screen and card titles.
+- **Body text** (Jost 500, 16px/24px): body copy and status lines.
+- **Label** (Jost 600, 13px/16px): names, notch labels, tags.
+
+### Named Rules
+
+**The 12px Floor Rule.** Names, notch labels and tags never go below 12px.
+
+**The Whole-Name Rule.** Names never break letter by letter: one line, `white-space: nowrap`, an ellipsis, and the full name in `title` and the accessible name. Notch labels wrap only at spaces (`overflow-wrap: normal; hyphens: none`).
+
+## Layout
+
+Phone first: a 390px screen with a 16px gutter, so content is 358px wide. Spacing is a 4px base (space-1 to space-8). Screens are a single column of cards; on a laptop the content width is capped and centred until a real laptop layout is designed (still open: the laptop layout must not end up as the phone column centred).
+
+The seven Moods fit on one row at 390px. Menus never clip, and under 420px they become a bottom sheet. Choice rows put the control right beside its label, and the whole row is the target. Every control is at least 44×44px.
+
+## Elevation & Depth
+
+Flat by design. Depth comes from overlapping shapes, the three ground layers (ground, surface, raised) and one shadow: **lift**, a hard 6px offset with no blur, like one print layer laid over another (`0 6px 0 #0b161b` in dark, `0 6px 0 #e0c99f` in light). A card inside a card drops to raised with no shadow. Buttons carry a 4px ink offset that presses down 3px on press.
+
+**The Print Layer Rule.** No gradients, no blur, no soft drop shadows. If something needs to feel lifted, it gets the flat offset or it sits on a lighter layer.
+
+## Shapes
+
+The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data. Every shape has one job, so people learn the set:
+
+- **Amoeba** (primary): holds the Prompt. Its outline breathes over about 11s.
+- **Kidney** (teal): holds the Floor.
+- **Leaf with a spine**: the poles. **Compass star** (primary): your notch. **Ball starburst** (ink): every other notch.
+- **Surfboard**: a countdown. **Bowl** (avocado): Middle Ground's middle. **Ring and dot**: Surrounded's Center and chair.
+- **Boomerangs, sparkles, dots, small starbursts**: back-layer accents in the margins.
+
+Controls are pills (radius-pill). Cards lean like a boomerang: corners alternate radius-lg and 8px, and neighbouring cards mirror each other.
+
+**The Two Big Shapes Rule.** At most two big shapes per screen (on the Stage: the amoeba and the kidney). A third means something is decoration and should go.
+
+**The Calm Centre Rule.** Text sits only in a shape's fixed inner area, never across an edge, a spine or a hairline. Small shapes sit behind containers or in margins and never cross text.
+
+## Components
+
+Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interactive control; these are the visual decisions. Classes are prefixed `dr-` and state hooks are native attributes first (`[disabled]`, `[aria-pressed]`, `[aria-invalid]`, `[aria-selected]`, `[aria-expanded]`), then `is-*` classes for app state.
+
+### Buttons
+
+- **Shape:** a full pill (radius-pill), 2px border, at least 44px tall.
+- **Primary:** the spark, full width and 52px, on-primary text, a 4px ink offset. One per screen: when the Stage is waiting on your move, the Floor's Raise hand steps down to secondary.
+- **Secondary:** transparent with an ink outline. **Danger:** a spicy outline, never filled. **Link:** quiet underlined text, still a 44px target.
+- **Hover / Active:** rises 1px with a 5px offset; presses 3px down to a 1px offset. **Disabled:** raised fill, muted dashed border.
+
+### Chips (Tags)
+
+- **Style:** a 28px pill on raised with ink label text, or on the matching Chill or Spicy tint with its shape glyph. Revealed status is a primary pill.
+
+### Cards / Containers
+
+- **Corner Style:** the boomerang lean (radius-lg and 8px, alternating).
+- **Background:** surface; raised for a card inside a card.
+- **Shadow Strategy:** lift (see Elevation & Depth).
+- **Selection:** a 3px ink outline, never the spark. Interactive cards are a real button or link.
+
+### Inputs / Fields
+
+- **Style:** ground fill (so they stand out from the surface cards they sit in), radius, 44px tall, Jost.
+- **Focus:** the 3px focus ring, offset 2px. **Error:** aria-invalid with a spicy outline and message. **Disabled:** muted.
+
+### Electron (signature)
+
+A person: a 14px-radius disc in their pole's fill with a 2px ink outline, their initials, their Mood emoji at bottom-right, a numbered sky diamond when their hand is up, and a 3px primary ring when they have the Floor. In the open orbit they get name pills; closed orbits show initials and bob 3px.
+
+### The Orbit (signature)
+
+Each Spectrum notch is a nucleus with its people evenly spaced on a dashed orbit that widens as it fills (22px for one person, 26px for two or three, 34px for four or more, a second ring past six). Your orbit is open, on a raised fill, with names; the others open on tap. Each orbit is a focusable button whose label names the notch, the count and the people.
+
+### Mood, Timer, Menu, Toast
+
+- **Mood:** seven 44px emoji toggles (😀 ❤️ 😂 😮 🤔 😢 😠) in one single-select row.
+- **Timer:** an atom whose orbit drains; `role="timer"`, announcing only at 30s, 10s and 0.
+- **Menu and Select:** a popover listbox with a sparkle on the selected item; a bottom sheet under 420px.
+- **Toast:** short, warm status in a polite live region.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** keep the Prompt the largest thing on the Stage and readable in three seconds in a dark room at 50% brightness.
+- **Do** give every shape its one job from the Shapes list, and keep ambient motion slow (10–20s cycles), decorative and stopped entirely under `prefers-reduced-motion` (no SMIL `<animate>`, transitions instant or a 150ms fade).
+- **Do** use the glossary's words in copy (Room, Round, Prompt, Stage, the Floor, Lineup, Waiting Room) and speak like a good host: short, warm, telling people what they can do next ("11 of 11 locked in · you can move now").
+- **Do** meet WCAG AA in both themes: 4.5:1 for text on its documented ground, 3:1 for meaningful graphics, a visible 3px focus ring offset 2px, and an accessible name on every Stage SVG summarising its counts.
+- **Do** run `vp run gauntlet` after any UI change. It automates these rules: crowd, leak, contrast, targets and focus, reduced motion and the spark audit.
+
+### Don't:
+
+- **Don't** use burnt orange for anything but "your move", and don't show disagreement in red.
+- **Don't** use gradients, blur or soft shadows, or put a third big shape on a screen.
+- **Don't** let text cross a shape's edge, spine or hairline, or let a name break letter by letter.
+- **Don't** leak hidden information. Before a reveal, someone Playing sees only "N of M locked in" and their own electron: no other position in the DOM, accessible names, ordering, per-notch counts or animation timing. A Host or Co-Host who isn't Playing sees positions dimmed (`is-peek`) with "Only you can see this".
+- **Don't** introduce lobby, game, player or moderator in copy.
