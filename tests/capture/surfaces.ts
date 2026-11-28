@@ -1,0 +1,323 @@
+// Every surface in the design pass inventory, each seeded with the gauntlet's
+// Room harness and opened as the person whose view it is. Used by
+// surfaces.capture.ts (screenshots) and hold.ts (a live page to scan).
+// See tests/capture/README.md.
+import { expect, type Page } from "@playwright/test";
+import { openRoom } from "../gauntlet/harness/browser.ts";
+import {
+  createRoom,
+  join,
+  planRound,
+  startRound,
+  type TestRoom,
+} from "../gauntlet/harness/room.ts";
+import { SCREENS } from "../gauntlet/harness/screens.ts";
+
+export interface Surface {
+  /** File-name slug, prefixed with its inventory number. */
+  id: string;
+  open(page: Page, baseURL: string): Promise<TestRoom | null>;
+}
+
+/** The harness's own screens, under inventory ids. */
+const FROM_HARNESS: Record<string, string> = {
+  "01-home": "Home",
+  "05-visitor-planning-preview": "Planning (visitor)",
+  "06-visitor-join": "Join",
+  "09-visitor-join-nickname-taken": "Join, nickname taken",
+  "10-visitor-host-pin-wrong": "Take back Host control, wrong PIN",
+  "13-host-planning-lineup": "Planning (Host)",
+  "14-host-planning-prompt-picker": "Planning (Host), adding Prompts",
+  "15-host-planning-picking-prompts": "Planning, picking Prompts (Host)",
+  "16-host-planning-select-open": "Planning (Host), a select open",
+  "17-host-waiting-room": "Waiting Room (Host)",
+  "18-host-waiting-room-menu": "Waiting Room (Host), a person's actions open",
+  "19-host-waiting-room-confirm": "Waiting Room (Host), asked before removing someone",
+  "20-host-waiting-room-toasts": "Waiting Room (Host), with toasts",
+  "21-waiting-room-crowd-host": "Crowd: Waiting Room (Host)",
+  "22-waiting-room-participant": "Waiting Room (Participant)",
+  "23-waiting-room-spectator": "Waiting Room (Spectator)",
+  "30-spectrum-participant-hidden": "Spectrum Stage, before the reveal (Participant)",
+  "31-spectrum-host-peek": "Spectrum Stage, before the reveal (Host, not Playing)",
+  "32-spectrum-host-peek-crowd": "Crowd: Spectrum Stage, before the reveal (Host, not Playing)",
+  "33-spectrum-revealed-floor-participant":
+    "Crowd: Spectrum Stage, revealed, with the Floor (Participant)",
+  "34-spectrum-one-notch-crowd": "Crowd: Spectrum Stage, everyone on one notch (Participant)",
+  "35-spectrum-host-calling-aids": "Crowd: Spectrum Stage, who to call on (Host)",
+  "40-middle-ground-participant": "Middle Ground Stage (Participant)",
+  "41-middle-ground-host-peek-crowd":
+    "Crowd: Middle Ground Stage, before the reveal (Host, not Playing)",
+  "50-surrounded-participant": "Surrounded Stage (Participant)",
+  "51-surrounded-exchange-crowd": "Crowd: Surrounded Stage, an Exchange (Participant)",
+  "52-surrounded-exchange-center": "Surrounded Stage, an Exchange (Center)",
+  "60-floor-timer": "The Floor, a speaking timer running (Participant)",
+  "61-mood-check-in": "Mood Check-in (Participant)",
+};
+
+const harness: Surface[] = Object.entries(FROM_HARNESS).map(([id, name]) => {
+  const screen = SCREENS.find((s) => s.name === name);
+  if (!screen) throw new Error(`No harness screen named "${name}"`);
+  return { id, open: async (page, baseURL) => (await screen.open(page, baseURL)).room };
+});
+
+/** Opens the Room as a bot that may no longer be in it (no Waiting Room to wait for). */
+async function openAs(page: Page, room: TestRoom, token: string | null) {
+  await page.addInitScript(
+    ({ id, token }) => {
+      if (token) localStorage.setItem(`debate-room:${id}:token`, token);
+    },
+    { id: room.id, token },
+  );
+  await page.goto(`/r/${room.id}`);
+  await expect(page.getByText("Connecting to the Room…")).toHaveCount(0);
+}
+
+/** A Room with three Participants and two Prompts played, ended with a Recap. */
+async function endedRoom(baseURL: string) {
+  const room = await createRoom(baseURL, { hostNickname: "Robin" });
+  const [ada, linus, grace] = await join(room, ["Ada", "Linus", "Grace"]);
+  await startRound(room, { format: "spectrum" });
+  ada.send({ type: "lock-in", position: 20 });
+  linus.send({ type: "lock-in", position: 80 });
+  grace.send({ type: "lock-in", position: 75 });
+  await room.host.until(
+    (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+    "reveal",
+  );
+  await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+  ada.send({ type: "set-mood", mood: "amused" });
+  linus.send({ type: "set-mood", mood: "thinking" });
+  grace.send({ type: "set-mood", mood: "love" });
+  await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
+  await room.host.act({ type: "end-room" }, (v) => v.phase === "ended");
+  return { room, ada };
+}
+
+/** A Waiting Room where Ada is a Co-Host. */
+async function coHostRoom(baseURL: string) {
+  const room = await createRoom(baseURL, { hostNickname: "Robin" });
+  const [ada] = await join(room, ["Ada", "Grace Hopper", "Linus"]);
+  await join(room, ["Margaret"], "spectator");
+  const granted = ada.until((v) => Boolean(v.coHost), "Co-Host");
+  room.host.send({ type: "grant-co-host", personIds: [ada.personId] });
+  await granted;
+  return { room, ada };
+}
+
+const extra: Surface[] = [
+  {
+    id: "02-room-not-found",
+    async open(page) {
+      await page.goto("/r/nosuchroom123");
+      await expect(page.getByRole("heading", { name: "Room not found" })).toBeVisible();
+      return null;
+    },
+  },
+  {
+    id: "02b-page-not-found",
+    async open(page) {
+      await page.goto("/nowhere");
+      await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+      return null;
+    },
+  },
+  {
+    id: "03-room-connecting",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await page.routeWebSocket(/\/api\/parties\//, () => {
+        /* never connects */
+      });
+      await page.goto(`/r/${room.id}`);
+      await expect(page.getByText("Connecting to the Room…")).toBeVisible();
+      return room;
+    },
+  },
+  {
+    id: "04-room-removed",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada] = await join(room, ["Ada"]);
+      await room.host.act({ type: "remove-person", personId: ada.personId }, (v) =>
+        Boolean(!v.waitingRoom?.people.some((p) => p.id === ada.personId)),
+      );
+      await openAs(page, room, ada.token);
+      await expect(page.getByRole("heading", { name: /removed/ })).toBeVisible();
+      return room;
+    },
+  },
+  {
+    id: "07-visitor-join-participants-full",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", participantLimit: 2 });
+      await join(room, ["Ada", "Linus"]);
+      await openRoom(page, room, "visitor");
+      return room;
+    },
+  },
+  {
+    id: "08-visitor-join-room-full",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", participantLimit: 1 });
+      await join(room, ["Ada"]);
+      await join(
+        room,
+        Array.from({ length: 25 }, (_, i) => `Watcher ${i + 1}`),
+        "spectator",
+      );
+      await openRoom(page, room, "visitor");
+      return room;
+    },
+  },
+  {
+    id: "11-ended-visitor",
+    async open(page, baseURL) {
+      const { room } = await endedRoom(baseURL);
+      await openAs(page, room, null);
+      await expect(page.getByRole("heading", { name: "This Room has ended" })).toBeVisible();
+      return room;
+    },
+  },
+  {
+    id: "12-ended-visitor-host-pin",
+    async open(page, baseURL) {
+      const { room } = await endedRoom(baseURL);
+      await openAs(page, room, null);
+      await page.getByRole("button", { name: "I'm the Host" }).click();
+      return room;
+    },
+  },
+  {
+    id: "70-ended-recap-participant",
+    async open(page, baseURL) {
+      const { room, ada } = await endedRoom(baseURL);
+      await openAs(page, room, ada.token);
+      await expect(page.getByRole("heading", { name: "Recap" })).toBeVisible();
+      return room;
+    },
+  },
+  {
+    id: "71-live-recap-open",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      await startRound(room, { format: "spectrum" });
+      ada.send({ type: "lock-in", position: 20 });
+      linus.send({ type: "lock-in", position: 80 });
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "reveal",
+      );
+      await openRoom(page, room, ada);
+      await page.locator("details.recap-toggle > summary").click();
+      return room;
+    },
+  },
+  {
+    id: "24-waiting-room-co-host",
+    async open(page, baseURL) {
+      const { room, ada } = await coHostRoom(baseURL);
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    id: "36-spectrum-spectator",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      const [margaret] = await join(room, ["Margaret"], "spectator");
+      await startRound(room, { format: "spectrum" });
+      ada.send({ type: "lock-in", position: 20 });
+      await ada.until(
+        (v) =>
+          v.stage?.format === "spectrum" &&
+          Boolean(v.stage.spectrum.people.find((p) => p.personId === ada.personId)?.lockedIn),
+      );
+      void linus;
+      await openRoom(page, room, margaret);
+      return room;
+    },
+  },
+  {
+    id: "37-spectrum-co-host-not-playing",
+    async open(page, baseURL) {
+      const { room, ada } = await coHostRoom(baseURL);
+      await ada.act(
+        { type: "set-playing", playing: false },
+        (v) => v.coHost?.playingNextRound === false,
+      );
+      await startRound(room, { format: "spectrum" });
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    id: "38-spectrum-host-playing",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(room, ["Ada", "Linus"]);
+      await startRound(room, { format: "spectrum" }, { hostPlaying: true });
+      await openRoom(page, room, "host");
+      return room;
+    },
+  },
+  {
+    id: "42-middle-ground-revealed-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const people = await join(room, ["Ada", "Linus", "Grace", "Theo"]);
+      await startRound(room, { format: "middle-ground" });
+      for (const [i, bot] of people.entries()) {
+        await bot.act({ type: "pick-side", side: (i % 2) as 0 | 1 }, (v) =>
+          Boolean(
+            v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.side === i % 2,
+          ),
+        );
+        await bot.act({ type: "choose-middle", stepIn: i === 1 }, (v) =>
+          Boolean(
+            v.stage?.format === "middle-ground" &&
+            v.stage.middleGround.yours?.inMiddle === (i === 1),
+          ),
+        );
+      }
+      await room.host
+        .act({ type: "reveal-positions" }, (v) =>
+          Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.step === "revealed"),
+        )
+        .catch(() => undefined);
+      await openRoom(page, room, people[0]);
+      return room;
+    },
+  },
+  {
+    id: "43-middle-ground-spectator",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(room, ["Ada", "Linus"]);
+      const [margaret] = await join(room, ["Margaret"], "spectator");
+      await startRound(room, { format: "middle-ground" });
+      await openRoom(page, room, margaret);
+      return room;
+    },
+  },
+  {
+    id: "53-surrounded-host",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus", "Grace"]);
+      await startRound(room, { format: "surrounded", centerId: linus.personId });
+      await ada.act({ type: "take-chair" }, (v) =>
+        Boolean(
+          v.stage?.format === "surrounded" &&
+          v.stage.surrounded.chair?.challenger.personId === ada.personId,
+        ),
+      );
+      await openRoom(page, room, "host");
+      return room;
+    },
+  },
+];
+
+export const SURFACES: Surface[] = [...harness, ...extra].sort((a, b) => a.id.localeCompare(b.id));

@@ -21,5 +21,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["tests/gauntlet/**/*.ts"]
+  "include": ["tests/gauntlet/**/*.ts", "tests/capture/**/*.ts"]
 }
