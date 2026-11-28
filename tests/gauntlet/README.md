@@ -1,5 +1,7 @@
 # The design gauntlet
 
+> **Retired.** These checks no longer run in CI and are not required. The code is kept for reference until design review is revisited with Impeccable.
+
 The automated half of the design gauntlet. It enforces the rules in [`DESIGN.md`](../../DESIGN.md) (first written as "Acceptance: the design gauntlet" in the archived `docs/design/HANDOFF.md`). Run it before calling a component done:
 
 ```sh
