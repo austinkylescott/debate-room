@@ -58,3 +58,7 @@ Every interactive control is built on UI SDK (`@ui-sdk/vue`), per `docs/adr/0003
 ### Visual design
 
 Any UI or styling change follows `docs/design/HANDOFF.md` (hard rules, build order, gauntlet) and the per-component specs in `docs/design/components/`. `docs/design/` is the designer's package: read it, don't edit it. The automated gauntlet is `vp run gauntlet` (`tests/gauntlet/`); a component issue adds its checks there, as `tests/gauntlet/README.md` describes.
+
+### Impeccable
+
+The `impeccable` skill (`.claude/skills/impeccable`, from `pbakaus/impeccable` v4.11.1, Apache 2.0) critiques, audits and refines UI. In this project `docs/design/` is the brief and wins: treat it as the visual authority Impeccable's `context` asks for, and never let `init`, `document` or a redesign write a competing DESIGN.md or replace the design package's world. Use it to critique, audit and polish within HANDOFF.md's rules, then run the gauntlet as usual. Update it by recopying the skill folder from a newer upstream release.
