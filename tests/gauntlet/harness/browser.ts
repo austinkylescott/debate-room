@@ -21,7 +21,8 @@ export async function setTheme(page: Page, theme: Theme) {
   await page.emulateMedia({ colorScheme: theme });
   await page.addInitScript((value) => {
     localStorage.setItem("debate-room:theme", value);
-    document.documentElement.dataset.theme = value;
+    // Init scripts can run before <html> exists; index.html applies the saved theme then.
+    if (document.documentElement) document.documentElement.dataset.theme = value;
   }, theme);
   await page.evaluate((value) => {
     document.documentElement.dataset.theme = value;
