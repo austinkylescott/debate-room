@@ -1,8 +1,36 @@
-// The app's tokens are the designer's: every value in docs/design/tokens.json
-// reaches the theme it belongs to, so a hand edit to tokens.css can't drift.
+// The app's tokens are DESIGN.md's (owned by the impeccable skill): every value in
+// its frontmatter reaches the theme it belongs to, so neither file can drift alone.
+// Keys ending in -light are the light theme; the rest are dark, the default. The
+// lift shadow lives in the sidecar, .impeccable/design.json, because the DESIGN.md
+// schema has no shadow group.
 import { describe, expect, it } from "vite-plus/test";
-import design from "../../docs/design/tokens.json";
+import sidecar from "../../.impeccable/design.json";
+import designMd from "../../DESIGN.md?raw";
 import css from "./tokens.css?raw";
+
+/** One top-level group of DESIGN.md's frontmatter, as flat `key: value` pairs (nested keys joined by "."). */
+function frontmatter(group: string): Map<string, string> {
+  const yaml = designMd.split(/^---$/m)[1] ?? "";
+  const found = new Map<string, string>();
+  let inGroup = false;
+  let parent = "";
+  for (const line of yaml.split("\n")) {
+    if (/^\S/.test(line)) {
+      inGroup = line.startsWith(`${group}:`);
+      continue;
+    }
+    if (!inGroup) continue;
+    const [, indent = "", key = "", raw = ""] = line.match(/^( +)([\w-]+):\s*(.*)$/) ?? [];
+    if (!key) continue;
+    const value = raw.replace(/^"(.*)"$/, "$1");
+    if (indent.length === 2) parent = key;
+    if (value) found.set(indent.length === 2 ? key : `${parent}.${key}`, value);
+  }
+  return found;
+}
+
+const colors = frontmatter("colors");
+const darkColors = [...colors].filter(([name]) => !name.endsWith("-light"));
 
 // Selector (whitespace-normalised) → its custom properties.
 function rules(source: string): Map<string, Map<string, string>> {
@@ -40,14 +68,28 @@ describe("theme tokens", () => {
     expect(css).toMatch(/@media \(prefers-color-scheme: light\)/);
   });
 
-  it.each(design.color.tokens)("gives --$name its dark and light values", ({ name, value }) => {
-    expect(dark?.get(`--${name}`)).toBe(lower(value.dark));
-    expect(lightByPreference?.get(`--${name}`)).toBe(lower(value.light));
-    expect(lightByChoice?.get(`--${name}`)).toBe(lower(value.light));
+  it("finds DESIGN.md's colours", () => {
+    expect(darkColors.length).toBeGreaterThan(10);
+  });
+
+  it.each(darkColors)("gives --%s its dark and light values", (name, value) => {
+    const light = colors.get(`${name}-light`);
+    expect(light, `DESIGN.md has no ${name}-light`).toBeDefined();
+    expect(dark?.get(`--${name}`)).toBe(lower(value));
+    expect(lightByPreference?.get(`--${name}`)).toBe(lower(light ?? ""));
+    expect(lightByChoice?.get(`--${name}`)).toBe(lower(light ?? ""));
+  });
+
+  it("defines no colour that DESIGN.md doesn't", () => {
+    const documented = new Set(darkColors.map(([name]) => `--${name}`));
+    const extra = [...(dark?.keys() ?? [])].filter(
+      (name) => name !== "--lift" && !documented.has(name),
+    );
+    expect(extra).toEqual([]);
   });
 
   it("gives the lift shadow its value in each theme", () => {
-    const [lift] = design.shadow.tokens;
+    const lift = sidecar.extensions.shadows.find((shadow) => shadow.name === "lift");
     expect(dark?.get("--lift")).toBe(lift?.value.dark);
     expect(lightByPreference?.get("--lift")).toBe(lift?.value.light);
     expect(lightByChoice?.get("--lift")).toBe(lift?.value.light);
@@ -55,15 +97,16 @@ describe("theme tokens", () => {
 });
 
 describe("shared tokens", () => {
-  it.each([...design.spacing.tokens, ...design.radius.tokens])(
-    "sets --$name to $value",
-    ({ name, value }) => {
+  it.each([...frontmatter("spacing"), ...frontmatter("rounded")])(
+    "sets --%s to %s",
+    (name, value) => {
       expect(shared?.get(`--${name}`)).toBe(value);
     },
   );
 
   it("sets the display and body font families", () => {
-    expect(shared?.get("--font-display")).toBe(design.type.families.display);
-    expect(shared?.get("--font-body")).toBe(design.type.families.body);
+    const type = frontmatter("typography");
+    expect(shared?.get("--font-display")).toBe(type.get("prompt.fontFamily"));
+    expect(shared?.get("--font-body")).toBe(type.get("body-text.fontFamily"));
   });
 });

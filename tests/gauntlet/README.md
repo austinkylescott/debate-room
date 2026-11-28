@@ -1,6 +1,6 @@
 # The design gauntlet
 
-The automated half of the gauntlet in `docs/design/HANDOFF.md` ("Acceptance: the design gauntlet"). Run it before calling a component done:
+The automated half of the design gauntlet. It enforces the rules in [`DESIGN.md`](../../DESIGN.md) (first written as "Acceptance: the design gauntlet" in the archived `docs/design/HANDOFF.md`). Run it before calling a component done:
 
 ```sh
 vp run gauntlet                       # the whole suite, headless, no traces (~25 s)

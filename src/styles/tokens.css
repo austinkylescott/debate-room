@@ -1,4 +1,4 @@
-/* Copied from the design handoff (docs/design/tokens.css); tokens.test.ts checks it against tokens.json. */
+/* Implements the tokens in DESIGN.md (owned by the impeccable skill); tokens.test.ts checks the two match. */
 /* Debate Room tokens. Generated from tokens.json. Dark is the default theme. */
 :root,
 [data-theme="dark"] {

@@ -57,4 +57,10 @@ Every interactive control is built on UI SDK (`@ui-sdk/vue`), per `docs/adr/0003
 
 ### Visual design
 
-Any UI or styling change follows `docs/design/HANDOFF.md` (hard rules, build order, gauntlet) and the per-component specs in `docs/design/components/`. `docs/design/` is the designer's package: read it, don't edit it. The automated gauntlet is `vp run gauntlet` (`tests/gauntlet/`); a component issue adds its checks there, as `tests/gauntlet/README.md` describes.
+`DESIGN.md` at the repo root is the visual authority, owned by the `impeccable` skill (`.claude/skills/impeccable`, from `pbakaus/impeccable` v4.11.1, Apache 2.0). Any UI or styling change follows it and goes through `/impeccable` (`critique`, `audit`, `polish`, `bolder`, `layout` and the rest). When the design changes, update `DESIGN.md` with `/impeccable document`, keep `src/styles/tokens.css` in step with its frontmatter (`src/styles/tokens.test.ts` fails if they drift), and keep `.impeccable/design.json` in step with it.
+
+The fixed point is the Atomic style: flat 1950s–70s atomic-age shapes, the warm Googie-era palette, the orbit language and the Spark Rule. Build on and tweak what the app already has; don't replace that world. `PRODUCT.md` doesn't exist yet: `/impeccable init` interviews the owner to write it.
+
+`docs/design/` is the original designer's package, now archived: read it for history and intent, but `DESIGN.md` wins where they differ. The automated gauntlet is `vp run gauntlet` (`tests/gauntlet/`); it enforces DESIGN.md's rules, so a change to a rule there changes its check too, and a component issue adds its checks as `tests/gauntlet/README.md` describes.
+
+If the skill's launcher (`scripts/impeccable`) can't run, which can happen in a cloud session, follow the skill's "Launcher unavailable" fallback: read `DESIGN.md` (and `PRODUCT.md` once it exists) directly. Update the skill by recopying its folder from a newer upstream release.

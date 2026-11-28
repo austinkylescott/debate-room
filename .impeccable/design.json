@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:00:00Z",
+  "title": "Design System: Debate Room",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Burnt Orange Spark"
+      },
+      "primary-text": {
+        "role": "primary",
+        "displayName": "Ember"
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "Espresso"
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Atomic Teal"
+      },
+      "mustard": {
+        "role": "secondary",
+        "displayName": "Mustard"
+      },
+      "avocado": {
+        "role": "tertiary",
+        "displayName": "Avocado"
+      },
+      "pink": {
+        "role": "tertiary",
+        "displayName": "Atomic Pink"
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Night Sky"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Deep Teal Slate"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Lifted Slate"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "ground-light": {
+        "role": "neutral",
+        "displayName": "Cream Paper"
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Warm White"
+      },
+      "raised-light": {
+        "role": "neutral",
+        "displayName": "Toasted Cream"
+      }
+    },
+    "typographyMeta": {
+      "prompt": {
+        "displayName": "Prompt",
+        "purpose": "The Prompt on the Stage; Jost 700 on a Spicy Prompt."
+      },
+      "count": {
+        "displayName": "Count",
+        "purpose": "Countdowns, tabular figures in a fixed-width box."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Screen and card titles."
+      },
+      "body-text": {
+        "displayName": "Body",
+        "purpose": "Body copy and status lines."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Names, notch labels, tags. Never below 12px."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": {
+          "dark": "0 6px 0 #0b161b",
+          "light": "0 6px 0 #e0c99f"
+        },
+        "purpose": "Cards sit on a flat, offset shadow, like a print layer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "breathe",
+        "value": "11s",
+        "purpose": "Amoeba and kidney outlines morph between nudged paths."
+      },
+      {
+        "name": "drift",
+        "value": "12s-20s alternate ease-in-out",
+        "purpose": "Back-layer shapes drift a few pixels."
+      },
+      {
+        "name": "nucleus-turn",
+        "value": "40s linear",
+        "purpose": "The hairline atom turns once."
+      },
+      {
+        "name": "reveal",
+        "value": "600ms cubic-bezier(.2,.8,.2,1.1), 40ms stagger per notch",
+        "purpose": "Electrons fly out to their orbits."
+      },
+      {
+        "name": "quantum-jump",
+        "value": "220ms",
+        "purpose": "Your electron snaps into the next orbit."
+      },
+      {
+        "name": "reduced",
+        "value": "150ms fade",
+        "purpose": "Every transition under prefers-reduced-motion; ambient motion stops."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "390px"
+      },
+      {
+        "name": "sheet",
+        "value": "420px"
+      },
+      {
+        "name": "laptop",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The screen's one \"your move\" action.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Raise hand</button>",
+      "css": ".ds-btn { min-height: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); box-shadow: 0 4px 0 transparent; transition: transform .12s ease, box-shadow .12s ease; cursor: pointer; } .ds-btn-primary { width: 100%; min-height: 52px; font-size: 1.125rem; background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 0 var(--ink); } .ds-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--ink); } .ds-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); } .ds-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action: an ink outline.",
+      "html": "<button class=\"ds-btn-secondary\">Keep</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; } .ds-btn-secondary:hover { background: var(--raised); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive actions: a spicy outline, never filled.",
+      "html": "<button class=\"ds-btn-danger\">Remove</button>",
+      "css": ".ds-btn-danger { min-height: 44px; padding: 8px 20px; border: 2px solid var(--spicy); border-radius: 999px; background: transparent; color: var(--spicy); font: 600 1rem/1.2 var(--font-body); cursor: pointer; } .ds-btn-danger:hover { background: var(--raised); } .ds-btn-danger:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The plain container with the boomerang lean and the lift shadow.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Round 2 · Spectrum</h3><p class=\"ds-card-meta\">Prompt 3 of 5</p></div>",
+      "css": ".ds-card { background: var(--surface); color: var(--ink); border-radius: 28px 8px 28px 8px; box-shadow: var(--lift); padding: 16px; } .ds-card-title { margin: 0 0 6px; font: 400 20px/1.15 var(--font-display); } .ds-card-meta { margin: 0; color: var(--muted); font: 500 16px/24px var(--font-body); }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Pack and status tags; Chill and Spicy carry a shape as well as a colour.",
+      "html": "<span class=\"ds-tag\">● Chill</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); color: var(--ink); font: 600 13px/16px var(--font-body); white-space: nowrap; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Inputs sit on ground so they stand out from the surface cards they're in.",
+      "html": "<label class=\"ds-field\"><span>Nickname</span><input class=\"ds-input\" value=\"Priya\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; color: var(--ink); font: 600 .875rem/1.2 var(--font-body); } .ds-input { min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--ground); color: var(--ink); font: 500 16px/24px var(--font-body); } .ds-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Electron",
+      "kind": "custom",
+      "description": "A person on the Stage: pole fill, ink outline, initials and Mood.",
+      "html": "<span class=\"ds-electron\">PK<span class=\"ds-electron-mood\">😂</span></span>",
+      "css": ".ds-electron { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); background: var(--agree); color: var(--on-agree); font: 600 11px/1 var(--font-body); } .ds-electron-mood { position: absolute; right: -6px; bottom: -6px; font-size: 12px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Atomic Living Room",
+    "overview": "A mid-century living room, staged by friends: flat atomic-age shapes from 1950s–70s prints in a warm Googie-era palette, with ink spines and balls. The atom is the app's grammar: nuclei are what people gather around, electrons are people, bonds are shared spaces. The Stage is a companion to a voice call, legible in three seconds and calm enough to ignore.",
+    "keyCharacteristics": [
+      "Flat atomic-age shapes, each with one job, never more than two big ones on a screen.",
+      "Breathing, slowly drifting containers that hold text only in their calm centre.",
+      "A single spark colour that means \"your move\" and nothing else.",
+      "Righteous for the sign-painted voice, Jost for everything people read closely.",
+      "Depth from overlapping layers and a flat offset print shadow, never blur.",
+      "Dark-first, with a cream-paper light theme of equal standing."
+    ],
+    "rules": [
+      {
+        "name": "The Spark Rule",
+        "body": "Burnt orange means \"your move\" and nothing else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Red Rule",
+        "body": "Disagree is always the cool teal-blue; errors use spicy, outlined.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fill-Only Rule",
+        "body": "Fill colours never colour text; text on a shape uses its on- token.",
+        "section": "colors"
+      },
+      {
+        "name": "The 12px Floor Rule",
+        "body": "Names, notch labels and tags never go below 12px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole-Name Rule",
+        "body": "Names never break letter by letter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Print Layer Rule",
+        "body": "No gradients, no blur, no soft drop shadows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Big Shapes Rule",
+        "body": "At most two big shapes per screen.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Calm Centre Rule",
+        "body": "Text sits only in a shape's fixed inner area.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep the Prompt the largest thing on the Stage and readable in three seconds in a dark room at 50% brightness.",
+      "Do give every shape its one job from the Shapes list, and keep ambient motion slow (10–20s cycles), decorative and stopped entirely under `prefers-reduced-motion` (no SMIL `<animate>`, transitions instant or a 150ms fade).",
+      "Do use the glossary's words in copy (Room, Round, Prompt, Stage, the Floor, Lineup, Waiting Room) and speak like a good host: short, warm, telling people what they can do next (\"11 of 11 locked in · you can move now\").",
+      "Do meet WCAG AA in both themes: 4.5:1 for text on its documented ground, 3:1 for meaningful graphics, a visible 3px focus ring offset 2px, and an accessible name on every Stage SVG summarising its counts.",
+      "Do run `vp run gauntlet` after any UI change. It automates these rules: crowd, leak, contrast, targets and focus, reduced motion and the spark audit."
+    ],
+    "donts": [
+      "Don't use burnt orange for anything but \"your move\", and don't show disagreement in red.",
+      "Don't use gradients, blur or soft shadows, or put a third big shape on a screen.",
+      "Don't let text cross a shape's edge, spine or hairline, or let a name break letter by letter.",
+      "Don't leak hidden information. Before a reveal, someone Playing sees only \"N of M locked in\" and their own electron: no other position in the DOM, accessible names, ordering, per-notch counts or animation timing. A Host or Co-Host who isn't Playing sees positions dimmed (`is-peek`) with \"Only you can see this\".",
+      "Don't introduce lobby, game, player or moderator in copy."
+    ]
+  }
+}

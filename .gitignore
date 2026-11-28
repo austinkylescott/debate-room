@@ -31,3 +31,11 @@ dist-ssr
 # Cloudflare
 .wrangler
 .dev.vars*
+
+# Impeccable skill: per-platform engine binaries and local state, never tracked
+.claude/skills/impeccable/scripts/bin/
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+.impeccable/live/
+.impeccable/history/
+.impeccable/config.local.json
