@@ -1,0 +1,146 @@
+/*
+ * The orbit language on Middle Ground and Surrounded (MiddleGroundAtoms.vue,
+ * SurroundedAtom.vue, AtomElectron.vue). Directional: docs/design/components/AtomicOrbitLanguage.md.
+ * Drawings are SVG in a fixed box, scaled to the card; their labels are HTML over them.
+ */
+.dr-atoms {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 8px auto 12px;
+}
+
+.dr-atoms > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dr-atoms__orbit {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.dr-atoms__orbit--shell {
+  stroke-dasharray: 2 4;
+}
+
+.dr-atoms__nucleus {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.dr-atoms__nucleus.is-disagree {
+  fill: var(--disagree);
+}
+.dr-atoms__nucleus.is-agree {
+  fill: var(--agree);
+}
+.dr-atoms__nucleus.is-surface {
+  fill: var(--surface);
+}
+
+/* Middle Ground's middle: the avocado bowl (AtomicShapes.md). */
+.dr-atoms__bowl {
+  fill: var(--avocado);
+}
+
+/* Surrounded's bond between the Center and the chair: the exchange, whoever has the Floor. */
+.dr-atoms__bond {
+  stroke: var(--primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.dr-atoms__votes {
+  fill: var(--sky);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.dr-atoms__votes-number {
+  font: 700 11px var(--font-body);
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.dr-atoms__label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  max-width: 44%;
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 16px/1.2 var(--font-display);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.dr-atoms__label--caption {
+  max-width: 90%;
+  color: var(--muted);
+  font: 600 12px/1.2 var(--font-body);
+}
+
+.dr-atom-electron__disc {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.dr-atom-electron__disc.is-disagree {
+  fill: var(--disagree);
+}
+.dr-atom-electron__disc.is-agree {
+  fill: var(--agree);
+}
+.dr-atom-electron__disc.is-surface {
+  fill: var(--surface);
+}
+.dr-atom-electron__disc.is-raised {
+  fill: var(--raised);
+}
+
+/* Before the reveal, seen only by a Host who isn't Playing: a dashed outline, as on Electron. */
+.dr-atom-electron__disc.is-peek {
+  stroke-dasharray: 3 3;
+}
+
+.dr-atom-electron__initials {
+  font: 700 11px var(--font-body);
+  text-anchor: middle;
+}
+
+.dr-atom-electron__initials.is-disagree {
+  fill: var(--on-disagree);
+}
+.dr-atom-electron__initials.is-agree {
+  fill: var(--on-agree);
+}
+.dr-atom-electron__initials:is(.is-surface, .is-raised) {
+  fill: var(--ink);
+}
+
+.dr-atom-electron__mood {
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.dr-atom-electron__speaking {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.dr-atom-electron__hand {
+  fill: var(--sky);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.dr-atom-electron__hand-number {
+  font: 700 9px var(--font-body);
+  fill: var(--ink);
+  text-anchor: middle;
+}

@@ -731,6 +731,60 @@ export async function menus(page: Page, scope: Scope = null): Promise<Violations
   );
 }
 
+/**
+ * AtomicOrbitLanguage.md and gauntlet 1, on Middle Ground's and Surrounded's drawings: no
+ * two electrons overlap, and every label stays inside the drawing, clear of the electrons
+ * and of the other labels.
+ */
+export async function atoms(page: Page, scope: Scope = null): Promise<Violations> {
+  await withHelpers(page);
+  return page.evaluate(
+    ({ scope }) => {
+      const { describe, visible, inScope } = window.__gauntlet;
+      const found: string[] = [];
+      for (const drawing of document.querySelectorAll(".dr-atoms")) {
+        if (!visible(drawing) || !inScope(drawing, scope)) continue;
+        const where = describe(drawing);
+        const box = drawing.getBoundingClientRect();
+        const discs = [...drawing.querySelectorAll(".dr-atom-electron__disc")].map((disc) => {
+          const r = disc.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, radius: r.width / 2 };
+        });
+        for (let i = 0; i < discs.length; i++) {
+          for (let j = i + 1; j < discs.length; j++) {
+            const a = discs[i];
+            const b = discs[j];
+            if (Math.hypot(a.x - b.x, a.y - b.y) < a.radius + b.radius - 1) {
+              found.push(`two electrons overlap in ${where}`);
+            }
+          }
+        }
+        const labels = [...drawing.querySelectorAll(".dr-atoms__label")].filter(visible);
+        for (const [i, label] of labels.entries()) {
+          const r = label.getBoundingClientRect();
+          if (r.left < box.left - 1 || r.right > box.right + 1) {
+            found.push(`${describe(label)} sticks out of the drawing`);
+          }
+          const covered = discs.some((d) => {
+            const nearestX = Math.min(Math.max(d.x, r.left), r.right);
+            const nearestY = Math.min(Math.max(d.y, r.top), r.bottom);
+            return Math.hypot(d.x - nearestX, d.y - nearestY) < d.radius - 1;
+          });
+          if (covered) found.push(`an electron covers ${describe(label)}`);
+          for (const other of labels.slice(i + 1)) {
+            const o = other.getBoundingClientRect();
+            const x = Math.min(r.right, o.right) - Math.max(r.left, o.left);
+            const y = Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top);
+            if (x > 1 && y > 1) found.push(`${describe(label)} overlaps ${describe(other)}`);
+          }
+        }
+      }
+      return found;
+    },
+    { scope },
+  );
+}
+
 export interface Secret {
   /** The other person's nickname. */
   name: string;
