@@ -496,7 +496,8 @@ export function revealPositions(current: CurrentRound): RoundOutcome {
  * The Host moves the Round on: a revealed Prompt ends and its Mood Check-in
  * opens, then the summary card shows once the Check-in closes; from the summary,
  * the next Prompt starts, or after the last the Round ends. Each Prompt is Played
- * by everyone in the Room when it starts, so late joiners are in from the next one.
+ * by everyone in the Room when it starts, so someone who joins mid-Prompt is in
+ * from the next one, and until then sees only what a Spectator sees.
  */
 export function advanceRound(
   current: CurrentRound,

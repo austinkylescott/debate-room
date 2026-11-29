@@ -438,10 +438,15 @@ describe("Playing as a Co-Host", () => {
       [grant(ALEX), host],
       [setPlaying(false), alex],
       [start(), host],
+      [{ type: "lock-in", position: 80 }, sam],
       [revoke(ALEX), host],
-      ...finishPrompt(sam, riley),
     );
-    expect(spectrumStage(state, alex).playing).toBe(true);
+    // Still out of this Prompt, and no longer running the Room, so its positions hide from them.
+    expect(spectrumStage(state, alex).playing).toBe(false);
+    expect(spectrumStage(state, alex).spectrum.positionsVisible).toBe(false);
+    expect(spectrumStage(state, alex).spectrum.people.map((p) => p.position)).toEqual([null, null]);
+    const next = run(state, ...finishPrompt(sam, riley));
+    expect(spectrumStage(next, alex).playing).toBe(true);
   });
 });
 

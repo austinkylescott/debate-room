@@ -257,7 +257,8 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
       tone="host"
       glyph="👁"
     >
-      <b>Only you can see this.</b> You aren't Playing, so positions show before the reveal.
+      <b>Only you can see this.</b> You're running the Room and not Playing, so positions show
+      before the reveal.
     </Notice>
 
     <component
