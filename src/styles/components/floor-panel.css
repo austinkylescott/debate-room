@@ -52,14 +52,22 @@
   position: absolute;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
-  font: 700 9px/1 var(--font-body);
+  /* 12px, the diagram text floor (design/diagramText.ts); the dial is never scaled. */
+  font: 700 12px/1 var(--font-body);
   transform: translate(-50%, -50%);
+}
+
+/* Your own place in the queue: the compass star at its upper right. */
+.dr-floor__you {
+  position: absolute;
+  top: -6px;
+  right: -6px;
 }
 
 .dr-floor__who {

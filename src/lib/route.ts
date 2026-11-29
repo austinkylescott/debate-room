@@ -1,14 +1,17 @@
-// A tiny path router: the app only has a home page and Room pages.
+// A tiny path router: the app only has a home page and Room pages (and, in dev, /_shapes).
 import { ref } from "vue";
 
 export type Route =
   | { name: "home" }
   | { name: "room"; roomId: string }
   | { name: "host-link"; roomId: string; hostSecret: string }
+  | { name: "shapes" }
   | { name: "not-found" };
 
 export function parseRoute(pathname: string, hash: string): Route {
   if (pathname === "/") return { name: "home" };
+  // The shape vocabulary page, for design work: never in a production build.
+  if (import.meta.env.DEV && pathname === "/_shapes") return { name: "shapes" };
   const room = pathname.match(/^\/r\/([a-z0-9]+)\/?$/);
   if (room) return { name: "room", roomId: room[1] };
   const host = pathname.match(/^\/r\/([a-z0-9]+)\/host\/?$/);

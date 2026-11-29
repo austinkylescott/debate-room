@@ -114,7 +114,7 @@
 }
 
 .dr-orbit__initials {
-  font: 700 11px var(--font-body);
+  font: 700 var(--dr-text-initials, 12px) var(--font-body);
   text-anchor: middle;
 }
 
@@ -129,7 +129,7 @@
 }
 
 .dr-orbit__mood {
-  font-size: 12px;
+  font-size: var(--dr-text-mood, 12px);
   text-anchor: middle;
 }
 
@@ -140,13 +140,13 @@
 }
 
 .dr-orbit__hand-number {
-  font: 700 9px var(--font-body);
+  font: 700 var(--dr-text-hand, 12px) var(--font-body);
   fill: var(--ink);
   text-anchor: middle;
 }
 
 .dr-orbit__label {
-  font: 600 12px var(--font-body);
+  font: 600 var(--dr-text-label, 12px) var(--font-body);
   fill: var(--muted);
   text-anchor: middle;
 }
@@ -159,6 +159,11 @@
   font: 400 15px var(--font-display);
   fill: var(--ink);
   color: var(--ink);
+}
+
+/* In the drawing, the count is sized apart from it (design/diagramText.ts). */
+.dr-orbit__label .dr-orbit__count {
+  font-size: var(--dr-text-count, 15px);
 }
 
 .dr-orbit__pill {

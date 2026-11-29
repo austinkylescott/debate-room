@@ -1,0 +1,130 @@
+/*
+ * The Atomic shape vocabulary outside the big containers (ShapeGlyph.vue, ShapeIcon.vue,
+ * StarburstBadge.vue). Paths come from src/design/shapes.ts GLYPHS. A shape's job is
+ * fixed and its fill varies (DESIGN.md "Shapes"): `is-<fill>` picks the fill, and any
+ * text on it uses the matching on- token. Orange (`is-primary`) only means "your move".
+ * Fills alone don't reach 3:1 on cream paper, so a filled part always carries an ink outline.
+ */
+.dr-glyph {
+  --dr-glyph-fill: var(--mustard);
+}
+.dr-glyph.is-teal {
+  --dr-glyph-fill: var(--teal);
+}
+.dr-glyph.is-avocado {
+  --dr-glyph-fill: var(--avocado);
+}
+.dr-glyph.is-pink {
+  --dr-glyph-fill: var(--pink);
+}
+.dr-glyph.is-sky {
+  --dr-glyph-fill: var(--sky);
+}
+.dr-glyph.is-primary {
+  --dr-glyph-fill: var(--primary);
+}
+
+.dr-glyph path {
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dr-glyph [data-paint="fill"] {
+  fill: var(--dr-glyph-fill);
+  stroke: var(--ink);
+}
+.dr-glyph [data-paint="disagree"] {
+  fill: var(--disagree);
+  stroke: var(--ink);
+}
+.dr-glyph [data-paint="agree"] {
+  fill: var(--agree);
+  stroke: var(--ink);
+}
+.dr-glyph [data-paint="ink"] {
+  fill: var(--ink);
+  stroke: none;
+}
+.dr-glyph [data-paint="outline"],
+.dr-glyph [data-paint="dashed"] {
+  fill: none;
+  stroke: var(--ink);
+}
+.dr-glyph [data-paint="dashed"] {
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+
+/* The you star: ink, with a ground-coloured edge so it parts from the disc it sits on. */
+.dr-glyph--you [data-paint="ink"] {
+  stroke: var(--ground);
+  stroke-width: 1.5px;
+  paint-order: stroke;
+}
+
+.dr-shape-icon {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  vertical-align: middle;
+}
+
+/* ---------- Ball-starburst badge ---------- */
+.dr-badge {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  vertical-align: middle;
+}
+
+.dr-badge > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dr-badge__value {
+  position: relative;
+  max-width: var(--dr-badge-calm);
+  overflow: hidden;
+  color: var(--dr-badge-text);
+  font-family: var(--font-display);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- The shape vocabulary page (dev only, ShapesPage.vue) ---------- */
+.dr-shapes {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.dr-shapes__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dr-shapes__item {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font: 600 13px/18px var(--font-body);
+  text-align: center;
+}
+
+.dr-shapes__fills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

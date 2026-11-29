@@ -5,6 +5,7 @@ import { MOODS, type Mood } from "../room/mood";
 import type { FloorView, Intent, WaitingRoomPerson } from "../room/room";
 import Electron from "./Electron.vue";
 import SelectField from "./SelectField.vue";
+import ShapeIcon from "./ShapeIcon.vue";
 import ShapeZone from "./ShapeZone.vue";
 import Timer from "./Timer.vue";
 
@@ -57,13 +58,15 @@ const next = computed(() => {
   return second ? `Next: ${first.nickname}, then ${second.nickname}` : `Next: ${first.nickname}`;
 });
 /** The raised-hand queue riding the timer's outer orbit, up to three, from the upper left. */
-const QUEUE_ANGLES = [-150, -115, -80];
+/** Spaced so three 24px electrons, each holding 12px initials, sit apart on the 86px dial. */
+const QUEUE_ANGLES = [-160, -118, -76];
 const queue = computed(() =>
   props.floor.raisedHands.slice(0, QUEUE_ANGLES.length).map((hand, i) => {
     const angle = (QUEUE_ANGLES[i] * Math.PI) / 180;
     return {
       ...hand,
       initials: initials(hand.nickname),
+      you: hand.personId === props.youId,
       left: `${50 + Math.cos(angle) * 46.5}%`,
       top: `${50 + Math.sin(angle) * 46.5}%`,
     };
@@ -121,8 +124,9 @@ function setTimer(value: string | null) {
             class="dr-floor__queued"
             :style="{ left: hand.left, top: hand.top }"
             aria-hidden="true"
-            >{{ hand.initials }}</span
-          >
+            >{{ hand.initials
+            }}<ShapeIcon v-if="hand.you" class="dr-floor__you dr-you" name="you" :size="14"
+          /></span>
         </span>
         <div class="dr-floor__who">
           <small>On the Floor</small>

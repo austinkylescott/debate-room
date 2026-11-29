@@ -92,7 +92,12 @@ const advanceLabel = computed(() => {
 
     <template v-if="!over">
       <!-- The Center as the nucleus, the chair on its bond, the Challengers on the shell -->
-      <SurroundedAtom :surrounded="surrounded" :moods="stage.moods" :marks="marks" />
+      <SurroundedAtom
+        :surrounded="surrounded"
+        :moods="stage.moods"
+        :marks="marks"
+        :you-id="personId"
+      />
 
       <!-- The Center and the chair, by name, with the exchange timer and the votes -->
       <div class="pair surrounded">

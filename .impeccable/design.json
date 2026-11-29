@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T20:26:40.319Z",
+  "generatedAt": "2026-11-29T05:10:00.000Z",
   "title": "Design System: Debate Room",
   "extensions": {
     "colorMeta": {
@@ -174,6 +174,23 @@
           "#ffeccb"
         ]
       },
+      "on-mustard": {
+        "role": "secondary",
+        "displayName": "On Mustard",
+        "theme": "dark",
+        "canonical": "#1a0f08",
+        "oklch": "oklch(18.1% 0.023 53.7)",
+        "tonalRamp": [
+          "#0c0401",
+          "#2b1f17",
+          "#4a3d34",
+          "#6b5d54",
+          "#8f8076",
+          "#b4a49a",
+          "#dbcac0",
+          "#fcebe0"
+        ]
+      },
       "teal": {
         "role": "secondary",
         "displayName": "Atomic Teal",
@@ -225,6 +242,23 @@
           "#e7f6cb"
         ]
       },
+      "on-avocado": {
+        "role": "tertiary",
+        "displayName": "On Avocado",
+        "theme": "dark",
+        "canonical": "#10181c",
+        "oklch": "oklch(20.3% 0.014 230.0)",
+        "tonalRamp": [
+          "#02070a",
+          "#1b2327",
+          "#384146",
+          "#596267",
+          "#7b858a",
+          "#9faaaf",
+          "#c5d0d5",
+          "#e5f1f6"
+        ]
+      },
       "pink": {
         "role": "tertiary",
         "displayName": "Atomic Pink",
@@ -242,6 +276,23 @@
           "#ffe7f0"
         ]
       },
+      "on-pink": {
+        "role": "tertiary",
+        "displayName": "On Pink",
+        "theme": "dark",
+        "canonical": "#1a0f08",
+        "oklch": "oklch(18.1% 0.023 53.7)",
+        "tonalRamp": [
+          "#0c0401",
+          "#2b1f17",
+          "#4a3d34",
+          "#6b5d54",
+          "#8f8076",
+          "#b4a49a",
+          "#dbcac0",
+          "#fcebe0"
+        ]
+      },
       "sky": {
         "role": "tertiary",
         "displayName": "Sky",
@@ -257,6 +308,23 @@
           "#6baed4",
           "#9fd1ef",
           "#def2ff"
+        ]
+      },
+      "on-sky": {
+        "role": "tertiary",
+        "displayName": "On Sky",
+        "theme": "dark",
+        "canonical": "#10181c",
+        "oklch": "oklch(20.3% 0.014 230.0)",
+        "tonalRamp": [
+          "#02070a",
+          "#1b2327",
+          "#384146",
+          "#596267",
+          "#7b858a",
+          "#9faaaf",
+          "#c5d0d5",
+          "#e5f1f6"
         ]
       },
       "disagree": {
@@ -548,6 +616,23 @@
           "#ffecce"
         ]
       },
+      "on-mustard-light": {
+        "role": "secondary",
+        "displayName": "On Mustard",
+        "theme": "light",
+        "canonical": "#1a0f08",
+        "oklch": "oklch(18.1% 0.023 53.7)",
+        "tonalRamp": [
+          "#0c0401",
+          "#2b1f17",
+          "#4a3d34",
+          "#6b5d54",
+          "#8f8076",
+          "#b4a49a",
+          "#dbcac0",
+          "#fcebe0"
+        ]
+      },
       "teal-light": {
         "role": "secondary",
         "displayName": "Atomic Teal (light)",
@@ -599,6 +684,23 @@
           "#ecf4cb"
         ]
       },
+      "on-avocado-light": {
+        "role": "tertiary",
+        "displayName": "On Avocado",
+        "theme": "light",
+        "canonical": "#10181c",
+        "oklch": "oklch(20.3% 0.014 230.0)",
+        "tonalRamp": [
+          "#02070a",
+          "#1b2327",
+          "#384146",
+          "#596267",
+          "#7b858a",
+          "#9faaaf",
+          "#c5d0d5",
+          "#e5f1f6"
+        ]
+      },
       "pink-light": {
         "role": "tertiary",
         "displayName": "Atomic Pink (light)",
@@ -616,6 +718,23 @@
           "#fee8ef"
         ]
       },
+      "on-pink-light": {
+        "role": "tertiary",
+        "displayName": "On Pink",
+        "theme": "light",
+        "canonical": "#1a0f08",
+        "oklch": "oklch(18.1% 0.023 53.7)",
+        "tonalRamp": [
+          "#0c0401",
+          "#2b1f17",
+          "#4a3d34",
+          "#6b5d54",
+          "#8f8076",
+          "#b4a49a",
+          "#dbcac0",
+          "#fcebe0"
+        ]
+      },
       "sky-light": {
         "role": "tertiary",
         "displayName": "Sky (light)",
@@ -631,6 +750,23 @@
           "#6baed8",
           "#9fd1f2",
           "#dff2fe"
+        ]
+      },
+      "on-sky-light": {
+        "role": "tertiary",
+        "displayName": "On Sky",
+        "theme": "light",
+        "canonical": "#10181c",
+        "oklch": "oklch(20.3% 0.014 230.0)",
+        "tonalRamp": [
+          "#02070a",
+          "#1b2327",
+          "#384146",
+          "#596267",
+          "#7b858a",
+          "#9faaaf",
+          "#c5d0d5",
+          "#e5f1f6"
         ]
       },
       "disagree-light": {
@@ -982,6 +1118,11 @@
       {
         "name": "The Fill-Only Rule",
         "body": "mustard, teal, avocado, pink and sky never colour text. Text on a coloured shape uses that shape's on- token. Components use tokens only: no raw hex, rgb or named colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Varying Fill Rule",
+        "body": "A shape's job is fixed; its fill varies. The amoeba always holds the Prompt and the kidney always holds the Floor, but their fills (and every other abstract shape's) rotate through mustard, teal, avocado, pink and sky, per Prompt, Round or surface, so neighbours differ (`shapeFill(seed)` in `src/design/shapes.ts`). Orange fills a shape only when that shape means \"your move\". Fixed fills stay where colour carries meaning: the pole fills, the sky raised-hand diamond and ink for the marks. On cream paper the fills fall under 3:1, so a shape that carries meaning keeps its 2px ink outline.",
         "section": "colors"
       },
       {

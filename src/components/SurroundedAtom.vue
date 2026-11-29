@@ -1,20 +1,25 @@
 <script setup lang="ts">
 // Surrounded in the orbit language (AtomicOrbitLanguage.md, directional): the Center is
-// the nucleus, the chair is the inner orbit joined to it by an orange bond, and the
-// Challengers wait on the dashed outer shell. A sky diamond beside the chair counts the
-// votes to remove its Challenger. Names, the exchange timer and the votes in words stay
+// the nucleus, the Chair is the inner orbit joined to it by an orange bond (an open,
+// dashed seat when it's empty), and the Challengers wait on the dashed outer shell. A
+// ball-starburst badge beside the Chair counts the votes to remove its Challenger (the
+// sky diamond is a raised hand's alone). Names, the exchange timer and the votes in words stay
 // in the seats below; the drawing is summed up for screen readers in one sentence.
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { seatsOnOrbit } from "../lib/atoms";
 import type { FloorMarks } from "../lib/electron";
+import { useDiagramText } from "../lib/useDiagramText";
 import type { Mood } from "../room/mood";
 import type { SurroundedView } from "../room/surrounded";
 import AtomElectron from "./AtomElectron.vue";
+import ShapeGlyph from "./ShapeGlyph.vue";
 
 const props = defineProps<{
   surrounded: SurroundedView;
   moods: Record<string, Mood>;
   marks: (personId: string) => FloorMarks;
+  /** The viewer, whose electron carries the compass star. */
+  youId?: string | null;
 }>();
 
 const VIEW = { width: 358, height: 236 };
@@ -23,6 +28,12 @@ const INNER = 58;
 const SHELL = { rx: 160, ry: 100 };
 const CHAIR = { x: CENTER.x, y: CENTER.y - INNER };
 const R = 13;
+/** The votes badge, beside the Chair: big enough that its count's calm centre holds 12px. */
+const VOTES = { x: CHAIR.x + 36, y: CHAIR.y - 8, size: 38 };
+
+const root = ref<HTMLElement | null>(null);
+const text = useDiagramText(root, VIEW.width);
+const isYou = (personId: string) => personId === props.youId;
 
 const chair = computed(() => props.surrounded.chair);
 const waiting = computed(() =>
@@ -41,15 +52,21 @@ const summary = computed(() => {
   const s = props.surrounded;
   const center = s.center ? `Center: ${s.center.nickname}.` : "No Center yet.";
   const seat = chair.value
-    ? ` In the chair: ${chair.value.challenger.nickname}, ${chair.value.votes.length} of ${chair.value.votesNeeded} votes to remove.`
-    : " The chair is empty.";
+    ? ` In the Chair: ${chair.value.challenger.nickname}, ${chair.value.votes.length} of ${chair.value.votesNeeded} votes to remove.`
+    : " The Chair is empty.";
   const n = waiting.value.length;
   return `${center}${seat} ${n} ${n === 1 ? "Challenger" : "Challengers"} waiting.`;
 });
 </script>
 
 <template>
-  <div class="dr-atoms dr-atoms--surrounded" role="img" :aria-label="summary">
+  <div
+    ref="root"
+    class="dr-atoms dr-atoms--surrounded"
+    role="img"
+    :aria-label="summary"
+    :style="text.vars.value"
+  >
     <svg :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`" aria-hidden="true">
       <ellipse
         class="dr-atoms__orbit dr-atoms__orbit--shell"
@@ -76,6 +93,8 @@ const summary = computed(() => {
         :name="surrounded.center.nickname"
         fill="surface"
         :mood="moods[surrounded.center.personId] ?? null"
+        :you="isYou(surrounded.center.personId)"
+        :unit="text.unit.value"
         v-bind="marks(surrounded.center.personId)"
       />
       <circle
@@ -93,13 +112,22 @@ const summary = computed(() => {
           :name="chair.challenger.nickname"
           fill="raised"
           :mood="moods[chair.challenger.personId] ?? null"
+          :you="isYou(chair.challenger.personId)"
+          :unit="text.unit.value"
           v-bind="marks(chair.challenger.personId)"
         />
-        <g v-if="chair.votes.length" :transform="`translate(${CHAIR.x + 30} ${CHAIR.y - 6})`">
-          <path class="dr-atoms__votes" d="M0,-11 L8,0 L0,11 L-8,0Z" />
-          <text class="dr-atoms__votes-number" y="4">{{ chair.votes.length }}</text>
+        <g
+          v-if="chair.votes.length"
+          :transform="`translate(${VOTES.x} ${VOTES.y}) scale(${text.unit.value.toFixed(4)})`"
+        >
+          <ShapeGlyph name="badge" fill="mustard" :size="VOTES.size" />
+          <text class="dr-atoms__votes-number" dominant-baseline="central">
+            {{ chair.votes.length }}
+          </text>
         </g>
       </template>
+      <!-- An empty Chair: an open seat on the inner orbit -->
+      <circle v-else class="dr-atoms__seat" :cx="CHAIR.x" :cy="CHAIR.y" :r="R" />
 
       <AtomElectron
         v-for="e in shell.electrons"
@@ -109,6 +137,8 @@ const summary = computed(() => {
         :name="e.person.nickname"
         fill="raised"
         :mood="moods[e.person.personId] ?? null"
+        :you="isYou(e.person.personId)"
+        :unit="text.unit.value"
         v-bind="marks(e.person.personId)"
       />
       <AtomElectron
@@ -117,6 +147,7 @@ const summary = computed(() => {
         :y="shell.extra.y"
         :name="`+${shell.extra.overflow}`"
         fill="surface"
+        :unit="text.unit.value"
       />
     </svg>
   </div>
