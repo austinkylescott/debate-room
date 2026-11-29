@@ -57,8 +57,10 @@ const next = computed(() => {
   if (!first) return null;
   return second ? `Next: ${first.nickname}, then ${second.nickname}` : `Next: ${first.nickname}`;
 });
-/** The raised-hand queue riding the timer's outer orbit, up to three, from the upper left. */
-/** Spaced so three 24px electrons, each holding 12px initials, sit apart on the 86px dial. */
+/**
+ * The raised-hand queue riding the timer's outer orbit, up to three, from the upper left:
+ * spaced so three 24px electrons, each holding 12px initials, sit apart on the 86px dial.
+ */
 const QUEUE_ANGLES = [-160, -118, -76];
 const queue = computed(() =>
   props.floor.raisedHands.slice(0, QUEUE_ANGLES.length).map((hand, i) => {
@@ -125,7 +127,7 @@ function setTimer(value: string | null) {
             :style="{ left: hand.left, top: hand.top }"
             aria-hidden="true"
             >{{ hand.initials
-            }}<ShapeIcon v-if="hand.you" class="dr-floor__you dr-you" name="you" :size="14"
+            }}<ShapeIcon v-if="hand.you" class="dr-floor__you" name="you" :size="14"
           /></span>
         </span>
         <div class="dr-floor__who">

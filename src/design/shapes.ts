@@ -222,7 +222,7 @@ export const FORMAT_GLYPH = {
 
 export interface ElectronMarks {
   /** The raised-hand diamond: its centre and half-diagonals. */
-  hand: { x: number; y: number; rx: number; ry: number };
+  hand: { x: number; y: number; rx: number; ry: number; d: string };
   /** The you star: its centre and reach. */
   you: { x: number; y: number; r: number };
   /** The Mood emoji: its centre and reach. */
@@ -237,8 +237,9 @@ export function electronMarks(radius: number, unit = 1): ElectronMarks {
   // On the diagonal, just outside the disc and its 3px spark ring (radius + 5) on a big
   // electron; on a small one, as far out as its text needs.
   const c = Math.max((radius + 8) / Math.SQRT2, 12.5 * unit);
+  const [rx, ry] = [8 * unit, 10 * unit];
   return {
-    hand: { x: -c, y: -c, rx: 8 * unit, ry: 10 * unit },
+    hand: { x: -c, y: -c, rx, ry, d: `M0,${fmt(-ry)} L${fmt(rx)},0 L0,${fmt(ry)} L${fmt(-rx)},0Z` },
     you: { x: c, y: -c, r: 8.5 * unit },
     mood: { x: c, y: c, r: 6.5 * unit },
   };

@@ -56,11 +56,7 @@ const BUTTON_MAX = 96;
 // Text sized apart from the drawing, so it never renders below 12px (design/diagramText.ts).
 const stage = ref<HTMLElement | null>(null);
 const text = useDiagramText(stage, VIEW.width);
-const electronMark = computed(() => {
-  const marks = electronMarks(ELECTRON_RADIUS, text.unit.value);
-  const { rx, ry } = marks.hand;
-  return { ...marks, diamond: `M0,${-ry} L${rx},0 L0,${ry} L${-rx},0Z` };
-});
+const electronMark = computed(() => electronMarks(ELECTRON_RADIUS, text.unit.value));
 
 const moodEmoji = (personId: string) =>
   MOODS.find((m) => m.id === props.moods[personId])?.emoji ?? null;
@@ -241,7 +237,6 @@ const poleClass = (notch: number) =>
               </text>
               <ShapeGlyph
                 v-if="electron.person.you"
-                class="dr-you"
                 name="you"
                 :x="electronMark.you.x"
                 :y="electronMark.you.y"
@@ -251,7 +246,7 @@ const poleClass = (notch: number) =>
                 v-if="marks(electron.person.personId).hand"
                 :transform="`translate(${electronMark.hand.x} ${electronMark.hand.y})`"
               >
-                <path class="dr-orbit__hand" :d="electronMark.diamond" />
+                <path class="dr-orbit__hand" :d="electronMark.hand.d" />
                 <text class="dr-orbit__hand-number" dominant-baseline="central">
                   {{ marks(electron.person.personId).hand }}
                 </text>

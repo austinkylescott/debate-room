@@ -32,10 +32,6 @@ const props = defineProps<{
 
 const r = computed(() => props.radius ?? 13);
 const marks = computed(() => electronMarks(r.value, props.unit ?? 1));
-const diamond = computed(() => {
-  const { rx, ry } = marks.value.hand;
-  return `M0,${-ry} L${rx},0 L0,${ry} L${-rx},0Z`;
-});
 const label = computed(() => (props.name.startsWith("+") ? props.name : initials(props.name)));
 const emoji = computed(() => MOODS.find((m) => m.id === props.mood)?.emoji ?? null);
 </script>
@@ -56,16 +52,9 @@ const emoji = computed(() => MOODS.find((m) => m.id === props.mood)?.emoji ?? nu
     >
       {{ emoji }}
     </text>
-    <ShapeGlyph
-      v-if="you"
-      class="dr-you"
-      name="you"
-      :x="marks.you.x"
-      :y="marks.you.y"
-      :size="marks.you.r * 2"
-    />
+    <ShapeGlyph v-if="you" name="you" :x="marks.you.x" :y="marks.you.y" :size="marks.you.r * 2" />
     <g v-if="hand" :transform="`translate(${marks.hand.x} ${marks.hand.y})`">
-      <path class="dr-atom-electron__hand" :d="diamond" />
+      <path class="dr-atom-electron__hand" :d="marks.hand.d" />
       <text class="dr-atom-electron__hand-number" dominant-baseline="central">{{ hand }}</text>
     </g>
   </g>
