@@ -424,8 +424,9 @@ describe("Playing as a Co-Host", () => {
       [start(), host],
       [stepDown, alex],
     );
-    // Still out of this Prompt, which they may already have seen.
+    // Still out of this Prompt, and no longer running the Room, so its positions hide from them.
     expect(spectrumStage(state, alex).playing).toBe(false);
+    expect(spectrumStage(state, alex).spectrum.positionsVisible).toBe(false);
     const next = run(state, ...finishPrompt(sam, riley));
     expect(spectrumStage(next, alex).playing).toBe(true);
     expect(spectrumStage(next, alex).spectrum.positionsVisible).toBe(false);

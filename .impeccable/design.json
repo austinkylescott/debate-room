@@ -1021,7 +1021,7 @@
       "Don't use burnt orange for anything but \"your move\", and don't show disagreement in red.",
       "Don't use gradients, blur or soft shadows, or put a third big shape on a screen.",
       "Don't let text cross a shape's edge, spine or hairline, or let a name break letter by letter.",
-      "Don't leak hidden information. Before a reveal, someone Playing sees only \"N of M locked in\" and their own electron: no other position in the DOM, accessible names, ordering, per-notch counts or animation timing. A Host or Co-Host who isn't Playing sees positions dimmed (`is-peek`) with \"Only you can see this\".",
+      "Don't leak hidden information. Before a reveal, someone Playing sees who has locked in or chosen, never where: names, \"N of M locked in\" and their own electron, and no other position or choice in the DOM, accessible names, ordering, per-notch counts or animation timing. A Spectator, and a Participant who joined mid-Prompt until the next Prompt, sees exactly the same. Only a Host or Co-Host who isn't Playing sees positions and choices before the reveal, dimmed (`is-peek`) with \"Only you can see this\". The server enforces this (ADR 0002).",
       "Don't introduce lobby, game, player or moderator in copy."
     ]
   }

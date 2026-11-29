@@ -205,7 +205,7 @@ describe("what a Spectator sees on the Stage", () => {
     expect(JSON.stringify(spectators)).not.toMatch(/80|30/);
   });
 
-  it("hides positions from a Spectator who joins mid-Prompt, unlike a Participant who isn't Playing yet", () => {
+  it("hides positions from a Spectator who joins mid-Prompt", () => {
     const riley: Actor = { token: "riley-device" };
     const state = run(midPrompt(), [joinAsSpectator("Riley"), riley]);
     expect(stageOf(state, riley).spectrum.positionsVisible).toBe(false);

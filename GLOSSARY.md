@@ -17,7 +17,7 @@ A person the **Host** has given the controls for running **Rounds** (the **Floor
 _Avoid_: Moderator, assistant host
 
 **Playing**:
-Taking part in the current **Round**. The **Host** and **Co-Hosts** choose this per Round. Only those not Playing see hidden positions before a reveal.
+Taking part in the current **Round**. The **Host** and **Co-Hosts** choose this per Round; someone who joins mid-**Prompt** is Playing from the next one. Before a reveal, only a Host or Co-Host who isn't Playing sees where people are (Spectrum positions, Middle Ground choices). Everyone else, Playing or not (a **Spectator**, or someone who joined mid-Prompt), sees who has locked in or chosen, never where.
 _Avoid_: Active, in the game
 
 **Spectator**:
