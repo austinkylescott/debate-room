@@ -195,6 +195,37 @@ describe("hidden choices before the reveal", () => {
     expect(view.people.map((p) => p.inMiddle)).toEqual([null, null, null]);
   });
 
+  it("shows someone who joined mid-Prompt who has chosen, and no one's choice, like someone Playing", () => {
+    const state = run(choosing(), [{ type: "join", nickname: "Riley" }, riley]);
+    const view = middleOf(state, riley);
+    expect(view.choicesVisible).toBe(false);
+    expect(view.people).toEqual(middleOf(state, sam).people);
+    expect(view.people.map((p) => [p.nickname, p.chosen, p.inMiddle])).toEqual([
+      ["Alex", true, null],
+      ["Sam", false, null],
+    ]);
+  });
+
+  it("shows someone who joined mid-Prompt exactly what a Spectator sees", () => {
+    const casey: Actor = { token: "casey-device" };
+    const state = run(
+      choosing(),
+      [{ type: "join", nickname: "Casey", as: "spectator" }, casey],
+      [{ type: "join", nickname: "Riley" }, riley],
+    );
+    const { yours: _riley, ...lateJoiner } = middleOf(state, riley);
+    const { yours: _casey, ...spectator } = middleOf(state, casey);
+    expect(lateJoiner).toEqual(spectator);
+    expect(lateJoiner.choicesVisible).toBe(false);
+  });
+
+  it("shows someone who joined mid-Prompt everyone's choices once they're revealed", () => {
+    const state = run(choosing(), [{ type: "join", nickname: "Riley" }, riley], [stay, sam]);
+    const view = middleOf(state, riley);
+    expect(view.choicesVisible).toBe(true);
+    expect(view.people.map((p) => p.inMiddle)).toEqual([true, false]);
+  });
+
   it("makes a choice final until the reveal", () => {
     expect(attempt(choosing(), stay, alex).rejection?.code).toBe("already-chosen");
   });
