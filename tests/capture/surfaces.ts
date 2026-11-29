@@ -209,7 +209,7 @@ const extra: Surface[] = [
         "reveal",
       );
       await openRoom(page, room, ada);
-      await page.locator("details.recap-toggle > summary").click();
+      await page.getByRole("button", { name: "Recap so far" }).click();
       return room;
     },
   },

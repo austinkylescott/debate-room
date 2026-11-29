@@ -1,0 +1,46 @@
+/*
+ * Disclosure (components/Disclosure.vue, UI SDK's Collapsible). The trigger is a secondary pill,
+ * 44px, as wide as its words, led by a round-tipped plus whose upright spoke folds away while open.
+ */
+.dr-disclosure__trigger {
+  align-self: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: start;
+  padding-inline: 16px 20px;
+}
+
+.dr-disclosure__marker {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.dr-disclosure__spoke--upright {
+  transform-origin: 8px 8px;
+  transition: transform 0.15s ease-out;
+}
+
+.dr-disclosure__trigger[data-open] .dr-disclosure__spoke--upright {
+  transform: scaleY(0);
+}
+
+.dr-disclosure__panel {
+  padding-top: var(--space-3);
+}
+
+.dr-disclosure {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-disclosure__spoke--upright {
+    transition: none;
+  }
+}

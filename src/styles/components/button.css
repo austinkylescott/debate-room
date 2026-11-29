@@ -4,8 +4,9 @@
  * Plain <button>s, styled by variant class:
  *   (none)      secondary: ink outline
  *   .primary    the spark, full width and 52px: the screen's one "your move" action
- *   .danger     destructive: spicy outline, never filled (also on .link)
- *   .link       quiet: underlined text, still a 44px target
+ *   .danger     destructive: spicy outline, never filled
+ *   .link       quiet: underlined text on the text edge, still a 44px target
+ *   .link.danger  destructive and quiet: underlined spicy text, no pill
  * States use native hooks: :disabled, [aria-busy="true"] for loading.
  * State selectors sit in :where() so a component's own file (mood.css) can restyle its buttons.
  */
@@ -54,9 +55,10 @@ button.link {
   --btn-bd: transparent;
   --btn-hover-bg: transparent;
 
-  /* Narrower than the spec's 20px: quiet buttons sit in rows beside names. */
-  padding-inline: 10px;
+  /* No side padding, so the text sits on the text edge; min-width keeps the 44px target. */
+  padding-inline: 0;
   text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
@@ -64,8 +66,16 @@ button.danger {
   --btn-fg: var(--spicy);
   --btn-bd: var(--spicy);
   --btn-hover-bg: var(--raised);
+}
 
-  text-decoration: none;
+button.link.danger {
+  --btn-bd: transparent;
+  --btn-hover-bg: transparent;
+}
+
+/* A secondary button is as wide as its words; only the primary spans the column. */
+.stack > button:not(.primary, .dr-card) {
+  align-self: flex-start;
 }
 
 /*
@@ -101,6 +111,15 @@ button:disabled:where(:not([aria-busy="true"])) {
 
   border-style: dashed;
   cursor: not-allowed;
+}
+
+/* A disabled link goes quiet: no fill, no ring, no underline, so it never outshines an enabled one. */
+button.link:disabled:where(:not([aria-busy="true"])) {
+  --btn-bg: transparent;
+  --btn-bd: transparent;
+
+  text-decoration: none;
+  opacity: 0.45;
 }
 
 button[aria-busy="true"] {

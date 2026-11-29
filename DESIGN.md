@@ -103,6 +103,12 @@ components:
     rounded: "{rounded.radius-pill}"
     padding: "8px 20px"
     height: "44px"
+  button-link:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    padding: "8px 0"
+    height: "44px"
+    size: "44px"
   card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -216,7 +222,9 @@ The seven Moods fit on one row at 390px. Menus never clip, and under 420px they 
 
 ## Elevation & Depth
 
-Flat by design. Depth comes from overlapping shapes, the three ground layers (ground, surface, raised) and one shadow: **lift**, a hard 6px offset with no blur, like one print layer laid over another (`0 6px 0 #0b161b` in dark, `0 6px 0 #e0c99f` in light). A card inside a card drops to raised with no shadow. Buttons carry a 4px ink offset that presses down 3px on press.
+Flat by design. Depth comes from overlapping shapes, the three ground layers (ground, surface, raised) and one shadow: **lift**, a hard 6px offset with no blur, like one print layer laid over another (`0 6px 0 #2b4e57` in dark, `0 6px 0 #cdae7c` in light). On the night sky the offset is a deep-teal under-print, lighter than the ground, because nothing darker can show against it; on cream paper it is toasted tan. Either way it holds at least 1.5:1 against the ground. A card inside a card drops to raised with no shadow and a 1.5px muted edge, since raised alone is about 1.3:1 on surface; inner wells (a Prompt in the Lineup, a person's row) carry the same edge. Buttons carry a 4px ink offset that presses down 3px on press.
+
+**The scrim** (`--scrim`) sits behind every dialog and darkens the page in both themes: near-black at 78% on the night sky, ink at 55% on cream. A dialog never washes the page lighter.
 
 **The Print Layer Rule.** No gradients, no blur, no soft drop shadows. If something needs to feel lifted, it gets the flat offset or it sits on a lighter layer.
 
@@ -244,17 +252,20 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 
 - **Shape:** a full pill (radius-pill), 2px border, at least 44px tall.
 - **Primary:** the spark, full width and 52px, on-primary text, a 4px ink offset. One per screen: when the Stage is waiting on your move, the Floor's Raise hand steps down to secondary.
-- **Secondary:** transparent with an ink outline. **Danger:** a spicy outline, never filled. **Link:** quiet underlined text, still a 44px target.
-- **Hover / Active:** rises 1px with a 5px offset; presses 3px down to a 1px offset. **Disabled:** raised fill, muted dashed border.
+- **Secondary:** transparent with an ink outline, as wide as its words (only the primary spans the column). **Danger:** a spicy outline, never filled. **Link:** quiet underlined text whose words sit on the text edge, still a 44×44px target; a plain `<a>` is the same. A destructive link is underlined spicy text, never a pill.
+- **Disclosure:** a show-and-hide section (UI SDK Collapsible, never a bare `<details>`): a 44px secondary pill led by a round-tipped ink plus that folds to a minus while open.
+- **Hover / Active:** rises 1px with a 5px offset; presses 3px down to a 1px offset. **Disabled:** raised fill, muted dashed border. A disabled link goes quieter instead: no fill, no ring, no underline, faded, so it never outshines an enabled one.
 
 ### Chips (Tags)
 
-- **Style:** a 28px pill on raised with ink label text, or on the matching Chill or Spicy tint with its shape glyph. Revealed status is a primary pill.
+- **Style:** a 28px pill on raised with ink label text and a 1.5px muted edge (the edge holds 3:1 on every ground; the fill drops on a raised ground), or the Chill or Spicy text colour with its shape glyph. The Host tag is mustard with an espresso edge, the Co-Host a mustard ring with a muted inner line, since mustard alone is under 3:1 on cream. Revealed status is a primary pill.
+- **Status shapes** (the diamond, teardrop and sparkle leading a notice or toast) are ink-outlined like every atomic shape, so they hold 3:1 on cream.
 
 ### Cards / Containers
 
 - **Corner Style:** the boomerang lean (radius-lg and 8px, alternating).
-- **Background:** surface; raised for a card inside a card.
+- **Background:** surface; raised with a 1.5px muted edge and no shadow for a card inside a card (never a lifted card in a card).
+- **Text:** body text wraps `pretty` (no one-word last lines) and headings wrap `balance`.
 - **Shadow Strategy:** lift (see Elevation & Depth).
 - **Selection:** a 3px ink outline, never the spark. Interactive cards are a real button or link.
 

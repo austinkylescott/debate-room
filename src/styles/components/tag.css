@@ -15,8 +15,8 @@
  * Long text truncates on one line: wrap it in .dr-tag__text and put the full text in `title`.
  *
  * Tags sit on the three documented grounds (ground, surface, raised). The plain, Chill and Spicy
- * tags are filled `raised`, so on a `raised` ground they trade the fill for a muted outline to
- * stay a pill (the gauntlet's tags check holds this).
+ * tags are filled `raised` with a 1.5px muted edge, which holds 3:1 on every ground in both
+ * themes (the fill alone is about 1.3:1 on surface); on a `raised` ground the fill drops.
  */
 .dr-tag {
   display: inline-flex;
@@ -28,6 +28,7 @@
   padding: 0 12px;
   border-radius: var(--radius-pill);
   background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--muted);
   color: var(--ink);
   font: 600 13px/1 var(--font-body);
   white-space: nowrap;
@@ -75,14 +76,23 @@
   border-bottom: 9px solid currentColor;
 }
 
+/* Mustard is under 3:1 on cream, so the pill carries an espresso edge (and the Co-Host a muted inner line). */
 .dr-tag--host {
   background: var(--mustard);
+  box-shadow: inset 0 0 0 1.5px var(--on-agree);
   color: var(--on-agree);
 }
 
 .dr-tag--cohost {
   background: transparent;
-  box-shadow: inset 0 0 0 2px var(--mustard);
+  box-shadow:
+    inset 0 0 0 2px var(--mustard),
+    inset 0 0 0 3.5px var(--muted);
+}
+
+.dr-tag--live,
+.dr-tag--revealed {
+  box-shadow: none;
 }
 
 .dr-tag--spectator {
@@ -103,11 +113,7 @@
   color: var(--on-primary);
 }
 
-/*
- * On a raised ground the raised fill vanishes, so the pill is drawn as an outline instead, like
- * "You" and Spectator. The raised grounds: a nested card, and your own row in a people list.
- * Not in the spec; asked for in #74 (found in #75: the Format tag on the Lineup Preview).
- */
+/* On a raised ground (a nested card, your own row in a people list) the fill drops to the edge alone. */
 :is(.dr-card--raised, .people li.you)
   .dr-tag:not(
     .dr-tag--host,
@@ -118,7 +124,6 @@
     .dr-tag--revealed
   ) {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--muted);
 }
 
 /*

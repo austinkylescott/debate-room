@@ -20,6 +20,7 @@
   padding: 4px 12px 4px 8px;
   border-radius: 10px;
   background: var(--ground);
+  box-shadow: inset 0 0 0 1.5px var(--muted);
 }
 
 .people li.you {

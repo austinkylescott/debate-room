@@ -13,6 +13,7 @@ import {
   type Round,
 } from "../room/lineup";
 import type { WaitingRoomPerson } from "../room/room";
+import Disclosure from "./Disclosure.vue";
 import RoundCard from "./RoundCard.vue";
 import SelectField from "./SelectField.vue";
 
@@ -87,8 +88,7 @@ async function planWholeNight() {
       <button type="submit" :disabled="rounds.length >= MAX_ROUNDS">Add Round</button>
     </form>
 
-    <details class="shortcut">
-      <summary>Or plan a whole night of one Format</summary>
+    <Disclosure class="shortcut" label="Or plan a whole night of one Format">
       <form class="stack" @submit.prevent="planWholeNight">
         <div class="pair">
           <SelectField
@@ -106,6 +106,6 @@ async function planWholeNight() {
         </div>
         <button type="submit">Plan the night</button>
       </form>
-    </details>
+    </Disclosure>
   </section>
 </template>

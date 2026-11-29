@@ -3,6 +3,7 @@ import { RadioGroup } from "@ui-sdk/vue/radio";
 import { computed, ref, useId, watch } from "vue";
 import ChoiceCheckbox from "../components/ChoiceCheckbox.vue";
 import ChoiceRadio from "../components/ChoiceRadio.vue";
+import Disclosure from "../components/Disclosure.vue";
 import FloorPanel from "../components/FloorPanel.vue";
 import { ask } from "../lib/ask";
 import InviteCard from "../components/InviteCard.vue";
@@ -470,9 +471,8 @@ function claimHostWithPin(pin: string) {
     </section>
 
     <!-- The live Recap, for everyone in the Room -->
-    <details v-if="view.phase === 'live' && recap" class="recap-toggle">
-      <summary>Recap so far</summary>
+    <Disclosure v-if="view.phase === 'live' && recap" class="recap-toggle" label="Recap so far">
       <RecapPanel :room-id="roomId" :events="recap" />
-    </details>
+    </Disclosure>
   </template>
 </template>

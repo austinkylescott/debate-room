@@ -97,7 +97,7 @@ function addWritten() {
     </div>
 
     <form v-if="pack" class="stack" @submit.prevent="addPicked">
-      <div class="dr-card pack">
+      <div class="pack">
         <h4 :id="packLine" class="dr-card__title">{{ pack.title }}</h4>
         <p class="dr-card__meta">
           {{ pack.topic }} · {{ pack.prompts.length }}
