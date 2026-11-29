@@ -111,6 +111,7 @@ textarea {
   align-items: baseline;
   font-weight: 600;
   color: var(--spicy);
+  text-wrap: pretty;
 }
 
 .field__error::before {
@@ -144,9 +145,13 @@ textarea {
   width: 100%;
 }
 
-.rename-row input {
+/* Its buttons line up with the input, whatever error shows under it. */
+.rename-row {
+  align-items: flex-start;
+}
+
+.rename-row > .field {
   flex: 1 1 8rem;
-  min-width: 0;
 }
 
 .rename-row button {

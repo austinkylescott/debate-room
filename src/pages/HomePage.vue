@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { nextTick, ref, watch } from "vue";
 import AtomSpinner from "../components/AtomSpinner.vue";
 import CopyField from "../components/CopyField.vue";
 import NicknameField from "../components/NicknameField.vue";
@@ -21,8 +21,16 @@ const error = ref<string | null>(null);
 const errorField = ref<RejectedField | null>(null);
 const fieldError = (field: RejectedField) => (errorField.value === field ? error.value : null);
 const created = ref<{ roomId: string; hostLink: string } | null>(null);
+// The form is gone once the Room is made: focus goes to the heading that replaces it.
+const readyHeading = ref<HTMLHeadingElement | null>(null);
+watch(created, async (room) => {
+  if (!room) return;
+  await nextTick();
+  readyHeading.value?.focus();
+});
 
 async function createRoom() {
+  if (creating.value) return;
   creating.value = true;
   error.value = null;
   errorField.value = null;
@@ -54,7 +62,7 @@ async function createRoom() {
 
 <template>
   <section v-if="created" class="card">
-    <h1>Your Room is ready</h1>
+    <h1 ref="readyHeading" tabindex="-1">Your Room is ready</h1>
     <Notice tone="warning" role="alert">
       <strong>Save this Host link now.</strong> It's shown only once. It gets you back in as the
       Host on any device, so keep it private. If you lose it, open the invite link, choose "I'm the
@@ -78,9 +86,10 @@ async function createRoom() {
       />
       <ParticipantLimitField v-model="participantLimit" :error="fieldError('limit')" />
       <p v-if="error && !errorField" class="error" role="alert">{{ error }}</p>
-      <button class="primary" type="submit" :disabled="creating" :aria-busy="creating">
+      <!-- Busy, not disabled: a disabled button would drop focus while the Room is made. -->
+      <button class="primary" type="submit" :aria-busy="creating || undefined">
         <AtomSpinner v-if="creating" />
-        {{ creating ? "Creating…" : "Create a Room" }}
+        {{ creating ? "Creating your Room…" : "Create a Room" }}
       </button>
     </form>
   </section>

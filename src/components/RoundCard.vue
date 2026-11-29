@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ask } from "../lib/ask";
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import type { Pack } from "../content/packs";
 import {
   DEFAULT_SIDES,
@@ -21,6 +21,9 @@ import type { WaitingRoomPerson } from "../room/room";
 import ChoiceCheckbox from "./ChoiceCheckbox.vue";
 import PromptPicker from "./PromptPicker.vue";
 import SelectField from "./SelectField.vue";
+import TextField from "./TextField.vue";
+
+const PROMPT_MESSAGES = { invalid: "Write the Prompt, or Cancel to keep it as it was." };
 
 const props = defineProps<{
   round: Round;
@@ -72,9 +75,21 @@ function changeSurrounded(change: { centerId?: string | null; exchangeSeconds?: 
   });
 }
 
-function startEdit(prompt: Prompt) {
+const card = ref<HTMLElement | null>(null);
+const editField = ref<InstanceType<typeof TextField>[]>([]);
+
+/** Edit swaps the Prompt's row for a form: focus goes to its field, then back to Edit. */
+async function startEdit(prompt: Prompt) {
   editingId.value = prompt.id;
   draft.value = prompt.text;
+  await nextTick();
+  editField.value[0]?.focus();
+}
+
+async function closeEdit(prompt: Prompt) {
+  editingId.value = null;
+  await nextTick();
+  card.value?.querySelector<HTMLElement>(`[data-edit-prompt="${CSS.escape(prompt.id)}"]`)?.focus();
 }
 
 function saveEdit(prompt: Prompt) {
@@ -85,7 +100,7 @@ function saveEdit(prompt: Prompt) {
     text: draft.value,
     surprise: prompt.surprise,
   });
-  editingId.value = null;
+  void closeEdit(prompt);
 }
 
 async function confirmRemoveRound() {
@@ -119,7 +134,7 @@ function pickFormat(format: string | null) {
 </script>
 
 <template>
-  <article class="dr-card dr-card--raised stack">
+  <article ref="card" class="dr-card dr-card--raised stack">
     <header class="round-head">
       <h3 class="dr-card__title">Round {{ index + 1 }}</h3>
       <span class="actions">
@@ -199,10 +214,24 @@ function pickFormat(format: string | null) {
 
     <ol v-if="round.prompts.length > 0" class="prompts">
       <li v-for="(prompt, i) in round.prompts" :key="prompt.id">
-        <form v-if="editingId === prompt.id" class="rename-row" @submit.prevent="saveEdit(prompt)">
-          <input v-model="draft" aria-label="Prompt text" :maxlength="PROMPT_MAX_LENGTH" required />
+        <form
+          v-if="editingId === prompt.id"
+          class="rename-row"
+          @submit.prevent="saveEdit(prompt)"
+          @keydown.esc="closeEdit(prompt)"
+        >
+          <TextField
+            ref="editField"
+            v-model="draft"
+            label="Prompt text"
+            hide-label
+            :messages="PROMPT_MESSAGES"
+            :maxlength="PROMPT_MAX_LENGTH"
+            pattern=".*\S.*"
+            required
+          />
           <button type="submit">Save</button>
-          <button type="button" @click="editingId = null">Cancel</button>
+          <button type="button" @click="closeEdit(prompt)">Cancel</button>
         </form>
         <template v-else>
           <span class="name">{{ prompt.text }}</span>
@@ -255,7 +284,14 @@ function pickFormat(format: string | null) {
             >
               ↓
             </button>
-            <button type="button" class="link" @click="startEdit(prompt)">Edit</button>
+            <button
+              type="button"
+              class="link"
+              :data-edit-prompt="prompt.id"
+              @click="startEdit(prompt)"
+            >
+              Edit
+            </button>
             <button
               type="button"
               class="link danger"

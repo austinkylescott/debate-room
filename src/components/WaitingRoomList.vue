@@ -5,6 +5,7 @@ import { ask } from "../lib/ask";
 import { useMenuPresentation } from "../lib/mediaQuery";
 import { NICKNAME_MAX_LENGTH, type WaitingRoomPerson } from "../room/room";
 import Electron from "./Electron.vue";
+import TextField from "./TextField.vue";
 
 const props = defineProps<{
   people: WaitingRoomPerson[];
@@ -27,7 +28,9 @@ const emit = defineEmits<{
 
 const editingId = ref<string | null>(null);
 const draft = ref("");
-const renameInput = ref<HTMLInputElement[]>([]);
+const renameField = ref<InstanceType<typeof TextField>[]>([]);
+const list = ref<HTMLUListElement | null>(null);
+const renameMessages = { invalid: "Give them a nickname so people know who they are." };
 const presentation = useMenuPresentation();
 
 async function startRename(person: WaitingRoomPerson) {
@@ -35,12 +38,21 @@ async function startRename(person: WaitingRoomPerson) {
   draft.value = person.nickname;
   // The menu's trigger is gone once the row turns into the form: focus goes to the field.
   await nextTick();
-  renameInput.value[0]?.focus();
+  renameField.value[0]?.focus();
+}
+
+/** The row's form swaps back for its actions button, which takes focus again. */
+async function closeRename(personId: string) {
+  editingId.value = null;
+  await nextTick();
+  list.value
+    ?.querySelector<HTMLElement>(`[data-person-id="${CSS.escape(personId)}"] .dr-menu-trigger`)
+    ?.focus();
 }
 
 function saveRename(personId: string) {
   emit("rename", personId, draft.value);
-  editingId.value = null;
+  void closeRename(personId);
 }
 
 async function confirmRemove(person: WaitingRoomPerson) {
@@ -80,22 +92,31 @@ const canRemove = (person: WaitingRoomPerson) =>
 </script>
 
 <template>
-  <ul class="people waiting-room">
-    <li v-for="person in people" :key="person.id" :class="{ you: person.id === youId }">
+  <ul ref="list" class="people waiting-room">
+    <li
+      v-for="person in people"
+      :key="person.id"
+      :data-person-id="person.id"
+      :class="{ you: person.id === youId }"
+    >
       <form
         v-if="editingId === person.id"
         class="rename-row"
         @submit.prevent="saveRename(person.id)"
+        @keydown.esc="closeRename(person.id)"
       >
-        <input
-          ref="renameInput"
+        <TextField
+          ref="renameField"
           v-model="draft"
-          :aria-label="`New nickname for ${person.nickname}`"
+          :label="`New nickname for ${person.nickname}`"
+          hide-label
+          :messages="renameMessages"
           :maxlength="NICKNAME_MAX_LENGTH"
+          pattern=".*\S.*"
           required
         />
         <button type="submit">Save</button>
-        <button type="button" @click="editingId = null">Cancel</button>
+        <button type="button" @click="closeRename(person.id)">Cancel</button>
       </form>
       <template v-else>
         <!-- The Host and Co-Host tags say the role in words, so no role badge on the disc. -->

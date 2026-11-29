@@ -106,6 +106,24 @@ async function coHostRoom(baseURL: string) {
 
 const extra: Surface[] = [
   {
+    id: "01b-home-empty-submit",
+    async open(page) {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Create a Room" }).click();
+      return null;
+    },
+  },
+  {
+    id: "06b-visitor-join-empty-submit",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(room, ["Ada"]);
+      await openRoom(page, room, "visitor");
+      await page.getByRole("button", { name: "Join", exact: true }).click();
+      return room;
+    },
+  },
+  {
     id: "02-room-not-found",
     async open(page) {
       await page.goto("/r/nosuchroom123");
