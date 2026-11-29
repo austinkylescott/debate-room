@@ -89,10 +89,12 @@ describe("theme tokens", () => {
   });
 
   it("gives the lift shadow its value in each theme", () => {
-    const lift = sidecar.extensions.shadows.find((shadow) => shadow.name === "lift");
-    expect(dark?.get("--lift")).toBe(lift?.value.dark);
-    expect(lightByPreference?.get("--lift")).toBe(lift?.value.light);
-    expect(lightByChoice?.get("--lift")).toBe(lift?.value.light);
+    const lift = sidecar.extensions.shadows.find((shadow) => shadow.name === "lift")?.value;
+    if (typeof lift !== "object")
+      throw new Error("The sidecar's lift needs a dark and a light value");
+    expect(dark?.get("--lift")).toBe(lift.dark);
+    expect(lightByPreference?.get("--lift")).toBe(lift.light);
+    expect(lightByChoice?.get("--lift")).toBe(lift.light);
   });
 });
 

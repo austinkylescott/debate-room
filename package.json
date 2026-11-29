@@ -10,7 +10,8 @@
     "prepare": "vp config",
     "deploy": "vp run build && wrangler deploy",
     "cf-typegen": "wrangler types --include-runtime false",
-    "gauntlet": "playwright test --config tests/gauntlet/playwright.config.ts --trace off"
+    "gauntlet": "playwright test --config tests/gauntlet/playwright.config.ts --trace off",
+    "capture": "playwright test --config tests/capture/playwright.config.ts --trace off"
   },
   "dependencies": {
     "@fontsource/jost": "^5.3.0",
