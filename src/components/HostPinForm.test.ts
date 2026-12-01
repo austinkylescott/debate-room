@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+// Taking back Host control: focus lands on the PIN as the form opens, comes back to it
+// after a wrong PIN, and the button says it's checking while the Room answers.
+import { mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vite-plus/test";
+import { nextTick } from "vue";
+import type { Rejection } from "../room/room";
+import HostPinForm from "./HostPinForm.vue";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+async function settle() {
+  await nextTick();
+  await new Promise((r) => setTimeout(r));
+}
+
+function open() {
+  return mount(HostPinForm, { props: { rejection: null }, attachTo: document.body });
+}
+
+/** The Room answers. (The .vue shim the type checker sees doesn't know the form's props.) */
+const answer = (wrapper: ReturnType<typeof open>, rejection: Rejection | null) =>
+  wrapper.setProps({ rejection } as never);
+
+const pinInput = (wrapper: ReturnType<typeof open>) => wrapper.get("input").element;
+const continueButton = (wrapper: ReturnType<typeof open>) =>
+  wrapper
+    .findAll("button")
+    .find((b) => b.text().includes("Continue") || b.text().includes("Checking"))!;
+
+const WRONG: Rejection = {
+  code: "wrong-pin",
+  message: "That PIN isn't right. 4 tries left before PIN entry is locked.",
+};
+
+describe("the Host PIN form", () => {
+  it("puts focus on the PIN as it opens", async () => {
+    const wrapper = open();
+    await settle();
+    expect(document.activeElement).toBe(pinInput(wrapper));
+  });
+
+  it("asks for the PIN in its own words when sent empty, and sends nothing", async () => {
+    const wrapper = open();
+    await settle();
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await settle();
+    expect(wrapper.emitted("submit")).toBeUndefined();
+    expect(wrapper.text()).toContain("Enter your Host PIN");
+    expect(document.activeElement).toBe(pinInput(wrapper));
+  });
+
+  it("shows it's checking, then refocuses the cleared PIN when it's wrong", async () => {
+    const wrapper = open();
+    await settle();
+    await wrapper.get("input").setValue("9999");
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await settle();
+    expect(wrapper.emitted("submit")).toEqual([["9999"]]);
+    expect(continueButton(wrapper).attributes("aria-busy")).toBe("true");
+    expect(continueButton(wrapper).text()).toContain("Checking");
+
+    continueButton(wrapper).element.focus();
+    await answer(wrapper, WRONG);
+    await settle();
+    expect(continueButton(wrapper).attributes("aria-busy")).toBeUndefined();
+    expect((pinInput(wrapper) as HTMLInputElement).value).toBe("");
+    expect(pinInput(wrapper).getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(pinInput(wrapper));
+    expect(pinInput(wrapper).getAttribute("aria-describedby")).toBeTruthy();
+    expect(wrapper.find(".field__error").text()).toContain("That PIN isn't right");
+  });
+
+  it("refocuses the PIN after a second wrong PIN too", async () => {
+    const wrapper = open();
+    await settle();
+    await wrapper.get("input").setValue("9999");
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await answer(wrapper, WRONG);
+    await settle();
+    await wrapper.get("input").setValue("8888");
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await answer(wrapper, null);
+    continueButton(wrapper).element.focus();
+    await answer(wrapper, { ...WRONG, message: "That PIN isn't right. 3 tries left." });
+    await settle();
+    expect(document.activeElement).toBe(pinInput(wrapper));
+  });
+
+  it("says politely that it's checking, for screen readers that skip a busy button's label", async () => {
+    const wrapper = open();
+    await settle();
+    await wrapper.get("input").setValue("9999");
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await settle();
+    await new Promise((r) => setTimeout(r, 200));
+    const live = [...document.querySelectorAll('[aria-live="polite"], [role="status"]')];
+    expect(live.map((el) => el.textContent).join(" ")).toContain("Checking your PIN…");
+  });
+
+  it("stops checking if the connection drops, so the PIN can be sent again", async () => {
+    const wrapper = open();
+    await settle();
+    await wrapper.get("input").setValue("9999");
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await settle();
+    await wrapper.setProps({ online: false } as never);
+    await settle();
+    expect(continueButton(wrapper).attributes("aria-busy")).toBeUndefined();
+    await wrapper.setProps({ online: true } as never);
+    await wrapper.get("input").setValue("1234");
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await settle();
+    expect(wrapper.emitted("submit")).toEqual([["9999"], ["1234"]]);
+  });
+
+  it("goes back without sending", async () => {
+    const wrapper = open();
+    await wrapper
+      .findAll("button")
+      .find((b) => b.text() === "Back")!
+      .trigger("click");
+    expect(wrapper.emitted("back")).toHaveLength(1);
+    expect(wrapper.emitted("submit")).toBeUndefined();
+  });
+});

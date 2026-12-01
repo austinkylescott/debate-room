@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@ui-sdk/vue/menu";
-import { nextTick, ref } from "vue";
+import { ref, watch } from "vue";
 import { ask } from "../lib/ask";
 import { useMenuPresentation } from "../lib/mediaQuery";
+import { useEditRow } from "../lib/useEditRow";
 import { NICKNAME_MAX_LENGTH, type WaitingRoomPerson } from "../room/room";
+import BusyButton from "./BusyButton.vue";
 import Electron from "./Electron.vue";
+import TextField from "./TextField.vue";
 
 const props = defineProps<{
   people: WaitingRoomPerson[];
@@ -17,6 +20,8 @@ const props = defineProps<{
   canBeCoHosts?: boolean;
   /** This is the Spectators' list: their electrons sit on the dashed outer shell. */
   spectators?: boolean;
+  /** The Room refused the rename just sent: shown on the open row's field. */
+  renameError?: string | null;
 }>();
 const emit = defineEmits<{
   rename: [personId: string, nickname: string];
@@ -25,23 +30,65 @@ const emit = defineEmits<{
   revoke: [personId: string];
 }>();
 
-const editingId = ref<string | null>(null);
-const draft = ref("");
-const renameInput = ref<HTMLInputElement[]>([]);
+const list = ref<HTMLUListElement | null>(null);
+const {
+  editingId,
+  draft,
+  open: openRename,
+  close: closeRename,
+} = useEditRow(
+  list,
+  (id) => `[data-person-id="${CSS.escape(id)}"] .dr-menu-trigger`,
+  "renameField",
+);
+const renameMessages = { invalid: "Give them a nickname so people know who they are." };
 const presentation = useMenuPresentation();
 
-async function startRename(person: WaitingRoomPerson) {
-  editingId.value = person.id;
-  draft.value = person.nickname;
-  // The menu's trigger is gone once the row turns into the form: focus goes to the field.
-  await nextTick();
-  renameInput.value[0]?.focus();
+// The menu's trigger is gone once the row turns into the form: focus goes to the field.
+function startRename(person: WaitingRoomPerson) {
+  refused.value = false;
+  void openRename(person.id, person.nickname);
 }
 
-function saveRename(personId: string) {
-  emit("rename", personId, draft.value);
-  editingId.value = null;
+/** The nickname sent, as the Room will store it; the row stays open until it lands or is refused. */
+const saving = ref<string | null>(null);
+const asStored = (nickname: string) => nickname.trim().replace(/\s+/g, " ");
+
+function saveRename(person: WaitingRoomPerson) {
+  if (saving.value !== null) return;
+  const nickname = asStored(draft.value);
+  if (nickname === person.nickname) {
+    void closeRename();
+    return;
+  }
+  saving.value = nickname;
+  emit("rename", person.id, draft.value);
 }
+
+function cancelRename() {
+  saving.value = null;
+  refused.value = false;
+  void closeRename();
+}
+
+watch(
+  () => props.people.find((p) => p.id === editingId.value)?.nickname,
+  (nickname) => {
+    if (saving.value !== null && nickname === saving.value) cancelRename();
+  },
+);
+
+// A refusal keeps the row open with the Room's words on the field, which takes focus.
+// Only a refusal of this row's save shows: a row opened later starts clean.
+const refused = ref(false);
+watch(
+  () => props.renameError,
+  (error) => {
+    if (!error || saving.value === null) return;
+    saving.value = null;
+    refused.value = true;
+  },
+);
 
 async function confirmRemove(person: WaitingRoomPerson) {
   const yes = await ask({
@@ -80,22 +127,34 @@ const canRemove = (person: WaitingRoomPerson) =>
 </script>
 
 <template>
-  <ul class="people waiting-room">
-    <li v-for="person in people" :key="person.id" :class="{ you: person.id === youId }">
+  <ul ref="list" class="people waiting-room">
+    <li
+      v-for="person in people"
+      :key="person.id"
+      :data-person-id="person.id"
+      :class="{ you: person.id === youId }"
+    >
       <form
         v-if="editingId === person.id"
         class="rename-row"
-        @submit.prevent="saveRename(person.id)"
+        @submit.prevent="saveRename(person)"
+        @keydown.esc="cancelRename"
       >
-        <input
-          ref="renameInput"
+        <TextField
+          ref="renameField"
           v-model="draft"
-          :aria-label="`New nickname for ${person.nickname}`"
+          :label="`New nickname for ${person.nickname}`"
+          hide-label
+          :messages="renameMessages"
+          :error="refused ? renameError : null"
           :maxlength="NICKNAME_MAX_LENGTH"
+          pattern=".*\S.*"
           required
         />
-        <button type="submit">Save</button>
-        <button type="button" @click="editingId = null">Cancel</button>
+        <span class="rename-row__actions">
+          <BusyButton type="submit" :busy="saving !== null" busy-label="Saving…">Save</BusyButton>
+          <button type="button" @click="cancelRename">Cancel</button>
+        </span>
       </form>
       <template v-else>
         <!-- The Host and Co-Host tags say the role in words, so no role badge on the disc. -->

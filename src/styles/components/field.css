@@ -18,9 +18,7 @@
   min-width: 0;
 }
 
-/* Fields not yet on TextField label their control with a leading <span>. */
-.field__label,
-label.field > span:first-child {
+.field__label {
   padding: 0;
   font: 600 0.875rem/1.2 var(--font-body);
   color: var(--ink);
@@ -77,8 +75,12 @@ textarea {
   border-color: var(--ink);
 }
 
+/* 3px, so the spicy edge still shows inside the 3px ink focus ring (light theme). The
+   padding gives back the extra 1px so the text doesn't shift. */
 :is(input, select, textarea)[aria-invalid="true"] {
+  border-width: 3px;
   border-color: var(--spicy);
+  padding-inline: 15px;
 }
 
 :is(input, select, textarea):disabled {
@@ -111,6 +113,7 @@ textarea {
   align-items: baseline;
   font-weight: 600;
   color: var(--spicy);
+  text-wrap: pretty;
 }
 
 .field__error::before {
@@ -144,13 +147,25 @@ textarea {
   width: 100%;
 }
 
-.rename-row input {
-  flex: 1 1 8rem;
-  min-width: 0;
+/* Its buttons line up with the input, whatever error shows under it. */
+.rename-row {
+  align-items: flex-start;
+}
+
+/* On a phone the field takes the whole row and Save and Cancel drop below it, so its
+   error has the row's width to read in, not a narrow column beside the buttons. */
+.rename-row > .field {
+  flex: 1 1 14rem;
 }
 
 .rename-row button {
   padding: 8px 12px;
+}
+
+/* Save and Cancel wrap together, never one beside the field and one below it. */
+.rename-row__actions {
+  display: flex;
+  gap: 6px;
 }
 
 /* ---------- Choice ---------- */
