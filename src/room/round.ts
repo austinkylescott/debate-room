@@ -496,7 +496,8 @@ export function revealPositions(current: CurrentRound): RoundOutcome {
  * The Host moves the Round on: a revealed Prompt ends and its Mood Check-in
  * opens, then the summary card shows once the Check-in closes; from the summary,
  * the next Prompt starts, or after the last the Round ends. Each Prompt is Played
- * by everyone in the Room when it starts, so late joiners are in from the next one.
+ * by everyone in the Room when it starts, so someone who joins mid-Prompt is in
+ * from the next one, and until then sees only what a Spectator sees.
  */
 export function advanceRound(
   current: CurrentRound,
@@ -630,19 +631,23 @@ export function stopSittingOut(current: CurrentRound, personId: string): Current
   return { ...current, sittingOut: current.sittingOut.filter((id) => id !== personId) };
 }
 
-/** @param viewer.runsRoom whether the viewer is the Host or a Co-Host, who see calling aids. */
+/**
+ * @param viewer.runsRoom whether the viewer is the Host or a Co-Host, who see
+ *   calling aids and, when not Playing the Prompt, positions or choices before the reveal.
+ */
 export function stageView(
   current: CurrentRound,
-  viewer: { personId: string; runsRoom: boolean; isSpectator: boolean },
+  viewer: { personId: string; runsRoom: boolean },
   people: RoundPeople,
 ): StageView {
   const viewerId = viewer.personId;
   const prompt = currentPrompt(current);
   const playing = currentPromptState(current).playing.includes(viewerId);
-  // Only those not Playing this Prompt see positions before the reveal. Each
-  // Prompt starts fresh, so seeing this one gives a late joiner nothing for the next.
-  // Spectators never do: they see what Playing people see, so nothing leaks over the call.
-  const seesHidden = !playing && !viewer.isSpectator;
+  // Only the Host or a Co-Host who isn't Playing this Prompt sees positions or
+  // choices before the reveal. Everyone else, a Spectator or a Participant who
+  // joined mid-Prompt alike, sees what Playing people see (who has locked in or
+  // chosen, never where), so nothing leaks over the call.
+  const seesHidden = !playing && viewer.runsRoom;
   const checkIn = viewCheckIn(current.moods);
   // The summary card waits until the Mood Check-in has closed.
   const summaryHeld = checkIn?.status === "open";

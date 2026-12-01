@@ -85,7 +85,8 @@ const advanceLabel = computed(() => {
     </p>
     <h1>{{ stage.prompt.text }}</h1>
     <Notice v-if="middle.step === 'choosing' && middle.choicesVisible" tone="host" glyph="👁">
-      <b>Only you can see this.</b> You aren't Playing, so choices show before the reveal.
+      <b>Only you can see this.</b> You're running the Room and not Playing, so choices show before
+      the reveal.
     </Notice>
 
     <!-- The Sides as two atoms, and the middle as the bowl between them -->
