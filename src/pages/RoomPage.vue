@@ -34,7 +34,7 @@ const send = useRoomToasts(room);
 
 const nickname = ref("");
 const hostFormOpen = ref(false);
-/** The "I'm the Host" button the PIN form swaps in for: focus goes back to it on Back. */
+/** The "I'm the Host" link the PIN form swaps in for: focus goes back to it on Back. */
 const hostTrigger = ref<HTMLButtonElement | null>(null);
 /** Asked to join, and waiting on the Room to let this device in or refuse it. */
 const joining = ref(false);
@@ -181,24 +181,14 @@ function claimHostWithPin(pin: string) {
   </section>
 
   <template v-else>
-    <!-- Ended: everyone, whatever their role, sees the Recap -->
+    <!-- Ended: everyone, whatever their role, sees the Recap. There's no Host PIN form:
+         an Ended Room is read-only and the Room refuses a PIN there, even the right one
+         (only the Host link still gets the Host back in). -->
     <template v-if="view.phase === 'ended'">
       <section class="card">
         <p><span class="dr-tag">Ended</span></p>
         <h1>This Room has ended</h1>
         <p>The Recap stays here until {{ expiresOn }}. Download it to keep it.</p>
-        <p v-if="view.you.role === 'visitor' && !hostFormOpen">
-          <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
-            I'm the Host
-          </button>
-        </p>
-        <HostPinForm
-          v-if="view.you.role === 'visitor' && hostFormOpen"
-          :rejection="rejection"
-          :online="status === 'open'"
-          @submit="claimHostWithPin"
-          @back="closeHostForm"
-        />
       </section>
       <RecapPanel v-if="recap" :room-id="roomId" :events="recap" />
     </template>
@@ -437,7 +427,8 @@ function claimHostWithPin(pin: string) {
         </form>
       </template>
 
-      <p v-if="!hostFormOpen">
+      <p v-if="!hostFormOpen" class="dr-card__foot">
+        <span class="muted">Created this Room?</span>
         <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
           I'm the Host
         </button>

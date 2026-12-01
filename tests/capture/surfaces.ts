@@ -13,6 +13,7 @@ import {
   type TestRoom,
 } from "../gauntlet/harness/room.ts";
 import { SCREENS } from "../gauntlet/harness/screens.ts";
+import { PIN_MAX_FAILURES } from "../../src/room/room.ts";
 
 export interface Surface {
   /** File-name slug, prefixed with its inventory number. */
@@ -309,11 +310,21 @@ const extra: Surface[] = [
     },
   },
   {
-    id: "12-ended-visitor-host-pin",
+    // An Ended Room offers no Host PIN form (#108), so 12 is now the Live lockout.
+    id: "12-visitor-host-pin-locked",
     async open(page, baseURL) {
-      const { room } = await endedRoom(baseURL);
-      await openAs(page, room, null);
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [guesser] = await join(room, ["Guesser"]);
+      for (let i = 0; i < PIN_MAX_FAILURES; i++) {
+        guesser.send({ type: "claim-host-pin", pin: "0000" });
+      }
+      await expect.poll(() => guesser.rejections.length).toBe(PIN_MAX_FAILURES);
+      await openRoom(page, room, "visitor");
       await page.getByRole("button", { name: "I'm the Host" }).click();
+      await page.getByLabel("Your Host PIN").fill("9999");
+      await page.getByRole("button", { name: "Continue as the Host" }).click();
+      await expect(page.getByLabel("Your Host PIN")).toHaveAttribute("aria-invalid", "true");
+      await page.mouse.move(0, 0);
       return room;
     },
   },

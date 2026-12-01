@@ -55,7 +55,9 @@ button.link {
   --btn-bd: transparent;
   --btn-hover-bg: transparent;
 
-  /* No side padding, so the text sits on the text edge; min-width keeps the 44px target. */
+  /* No side padding and start-aligned, so even a short word ("Back") sits on the text
+     edge; min-width keeps the 44px target. */
+  justify-content: flex-start;
   padding-inline: 0;
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -70,6 +72,7 @@ button.danger {
 
 /* An icon link (the reorder arrows): no underline under a drawing. */
 button.link.icon {
+  justify-content: center;
   text-decoration: none;
 }
 

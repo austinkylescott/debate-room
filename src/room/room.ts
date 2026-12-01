@@ -424,8 +424,9 @@ function applyIntent(state: RoomState, intent: Intent, actor: Actor, now: number
   // A removed device can do nothing in the Room (not even guess the PIN),
   // except present the Host link, which always grants the Host role.
   if (isRemoved(state, actor) && intent.type !== "claim-host") return rejected(state, REMOVED);
-  // An Ended Room is read-only: only the Host can still get back in.
-  if (state.phase === "ended" && intent.type !== "claim-host" && intent.type !== "claim-host-pin") {
+  // An Ended Room is read-only: only the Host link still gets back in. A PIN is refused
+  // there, even the right one, since being the Host of an Ended Room unlocks nothing.
+  if (state.phase === "ended" && intent.type !== "claim-host") {
     return rejected(state, ROOM_ENDED);
   }
   if (isLineupIntent(intent)) return changeLineup(state, intent, actor);
@@ -708,17 +709,25 @@ function claimHostWithPin(state: RoomState, pin: string, actor: Actor, now: numb
     { ...state, pinFailures },
     {
       code: "wrong-pin",
-      message: `That PIN isn't right. ${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left before PIN entry is locked.`,
+      message: `That PIN isn't right. ${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left.`,
     },
   );
 }
 
 function pinLocked(remainingMs: number): Rejection {
-  const minutes = Math.ceil(remainingMs / 60_000);
   return {
     code: "pin-locked",
-    message: `Too many wrong PINs. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}, or use your Host link.`,
+    message: `PIN entry is paused for ${minutes(remainingMs, "more")}. Your Host link still gets you in.`,
   };
+}
+
+/** The lockout rule in the host's voice, for the PIN form's help: it never drifts from the rule. */
+export const PIN_LOCKOUT_RULE = `After ${PIN_MAX_FAILURES} wrong tries, PIN entry pauses for ${minutes(PIN_LOCKOUT_MS)}.`;
+
+/** "10 minutes" (or "10 more minutes"), rounded up so a lockout never reads as shorter than it is. */
+function minutes(ms: number, more?: "more"): string {
+  const count = Math.ceil(ms / 60_000);
+  return `${count} ${more ? "more " : ""}${count === 1 ? "minute" : "minutes"}`;
 }
 
 /**
