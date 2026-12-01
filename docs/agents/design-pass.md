@@ -7,8 +7,8 @@ How an implementer agent works one ticket of the atomic-age design pass (parent 
 1. Read the ticket in full, and the parent spec: `gh api repos/austinkylescott/debate-room/issues/<N> --jq .body` and `.../issues/94 --jq .body`. State the ticket's title before starting.
 2. Branch from main: `git fetch origin main && git checkout -B <branch> origin/main`. Push only to your branch.
 3. `pnpm install`, then put `node_modules/.bin` on PATH (`vp`, `vpx`). Chromium is preinstalled; don't install Playwright browsers.
-4. Start your own dev server in the background: `vp dev --port <PORT> --strictPort`. Pass `GAUNTLET_PORT=<PORT>` to `vp run capture` and `tests/capture/hold.ts`. Use only your assigned ports.
-5. **Before captures**, before changing anything: `CAPTURE_ONLY='<ids>' CAPTURE_DIR=docs/redesign/<N>/before CAPTURE_DPR=2 GAUNTLET_PORT=<PORT> vp run capture` (see `tests/capture/README.md`). **Checkpoint.**
+4. Start your own dev server in the background: `vp dev --port <PORT> --strictPort`. Pass `GAUNTLET_PORT=<PORT>` to `vp run capture`, `tests/capture/scan.ts` and `tests/capture/hold.ts`. Use only your assigned ports.
+5. **Before captures**, before changing anything: `CAPTURE_ONLY='<ids>' CAPTURE_DIR=docs/redesign/<N>/before CAPTURE_FORMAT=png8 GAUNTLET_PORT=<PORT> vp run capture` (DPR 2 is the default under `docs/redesign/`; see `tests/capture/README.md`). **Checkpoint.**
 
 ## Read before designing
 
@@ -26,20 +26,31 @@ How an implementer agent works one ticket of the atomic-age design pass (parent 
 
 ## Evidence
 
-- **After captures**: the same command into `docs/redesign/<N>/after`. **Checkpoint.**
-- **Budget**: `docs/redesign/<N>/` stays ≤ 8 MB. Use palette-quantized PNG or JPEG at quality ~70; if needed, capture 390 dark, 390 light and 1280 dark only.
-- **Re-critique**: run `/impeccable critique` on the ticket's surface. You can't spawn sub-agents, so follow critique.md's "Read-only or delegated run" path (degraded banner; `detect --json` on sources; `detect --cdp` on seeded states via `vpx tests/capture/hold.ts <id> <size> <theme> <hold port>`), but persist the snapshot with `critique-storage write`, make its paths repo-relative, and force-add it (`git add -f .impeccable/critique/<file>`). The score must not regress from the ticket's linked snapshot.
+- **After captures**: the same command into `docs/redesign/<N>/after`. A surface the ticket adds goes in `docs/redesign/<N>/new-surfaces.txt` (one id per line); one it retires or renames away from, in `retired-surfaces.txt`. **Checkpoint.**
+- **Budget**: `docs/redesign/<N>/` stays ≤ 8 MB: `CAPTURE_FORMAT=png8`, or `CAPTURE_FORMAT=jpeg` (quality 70 by default). If it's still over, capture 390 dark, 390 light and 1280 dark only (and list what you left out in the PR body). `vp run evidence <N>` checks it.
+- **Looking at your work**: read captures with `CAPTURE_TILE=viewport` (the `--top` tile) into your scratchpad (`CAPTURE_DIR=<scratchpad>/captures`) first, and the full page only when you need below the fold. For detector findings, `vpx tests/capture/scan.ts <id|regex> [size] [theme] --port <hold port>` seeds, scans and closes in one go, with known false positives tagged `fp`; read only the findings without it.
+- **No per-ticket re-critique.** The surface is re-critiqued once, after all of its tickets merge (Phase 5 of #94). Per ticket, `vp run evidence <N>`, the before/after captures and the craft review cover it.
 
 ## Finish
 
 1. `vp check`, `vp test`, `vp run build` all green.
-2. Run the `code-review` skill on your branch against the ticket and fix what it finds.
-3. Commit (messages end with the attribution lines from your task) and push your branch: `git push -u origin <branch>`, retrying network errors up to 4 times with backoff.
-4. Write the PR body to the path your task gives you, outside the repo; never commit it. Template: `.claude/skills/pr/SKILL.md` (Summary, Evidence, Merge Danger). First line `Closes #<N>.` Evidence links the before/after images by their GitHub blob URLs on your branch, at both viewports and both themes, plus test output and the re-critique score against the snapshot. End it with the attribution lines from your task. The PM opens the PR from this file after review.
-5. Stop your dev server and any hold processes.
-6. Report back (≤ 400 words): branch and head SHA; the shape of the change; acceptance criteria met or not, with reasons; critique score before → after; DESIGN.md changes; decisions the owner should know; anything left undone.
+2. `vp run evidence <N>` prints `ok` (budget, before/after pairs, repo-relative critique paths, GLOSSARY Avoid words in changed copy and test names; see `tests/capture/README.md`).
+3. Review (see Review below) and fix what it finds.
+4. Commit (messages end with the attribution lines from your task) and push your branch: `git push -u origin <branch>`, retrying network errors up to 4 times with backoff.
+5. Write the PR body to the path your task gives you, outside the repo; never commit it. Template: `.claude/skills/pr/SKILL.md` (Summary, Evidence, Merge Danger). First line `Closes #<N>.` Evidence links the before/after images by their GitHub blob URLs on your branch, at both viewports and both themes, plus test output and the `vp run evidence <N>` result. End it with the attribution lines from your task. The PM opens the PR from this file after review.
+6. Stop your dev server and any hold processes.
+7. Report back (≤ 400 words): branch and head SHA; the shape of the change; acceptance criteria met or not, with reasons; the evidence result; DESIGN.md changes; decisions the owner should know; anything left undone.
 
 Review fixes: push to the same branch, update the PR body file, report back.
+
+## Review
+
+A ticket's PR gets one diff reviewer, covering standards and spec together: the `code-review` skill against the ticket, reading `CODING_STANDARDS.md` and the ticket body. When the PR changes pixels (any before/after capture differs), it also gets the `impeccable-finish-reviewer` craft pass. Nothing more per ticket.
+
+## Critiques (owner-approved process)
+
+- **Cloud sessions with no human browser tab**: an Impeccable critique whose Assessment B uses CDP scans (`tests/capture/scan.ts`) and skips the overlay is a normal, non-degraded critique. Say "overlay: no human tab" in its Run Notes. Persist it with `critique-storage write`, make its paths repo-relative (`vp run evidence` fails on any absolute path or `file:` URL), and force-add it (`git add -f .impeccable/critique/<file>`).
+- **Once per surface**: re-critique a surface after all of that surface's tickets merge (Phase 5 of #94), not per ticket. The score must not regress from the surface's last snapshot.
 
 ## Checkpoints
 
