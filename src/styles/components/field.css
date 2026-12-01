@@ -292,8 +292,9 @@ textarea {
   align-items: center;
   padding: 8px 14px;
   border-radius: var(--radius);
-  background: var(--ground);
-  box-shadow: inset 0 0 0 1.5px var(--muted);
+  /* It sits in the raised Round card, so it steps back to surface, like the Prompt wells. */
+  background: var(--surface);
+  box-shadow: var(--edge-quiet);
 }
 
 .choices .saved span {

@@ -39,7 +39,7 @@
 .dr-card--raised,
 :is(.dr-card, .card, .dr-dialog) :is(.dr-card, .card) {
   background: var(--raised);
-  box-shadow: inset 0 0 0 1.5px var(--muted);
+  box-shadow: var(--edge);
 }
 
 .dr-card__title {
@@ -87,9 +87,10 @@ a.dr-card:focus-visible {
     0 0 0 3px var(--ink);
 }
 
-.dr-card--raised.is-selected {
+.dr-card--raised.is-selected,
+:is(.dr-card, .card, .dr-dialog) .dr-card.is-selected {
   box-shadow:
-    inset 0 0 0 1.5px var(--muted),
+    var(--edge),
     0 0 0 3px var(--ink);
 }
 

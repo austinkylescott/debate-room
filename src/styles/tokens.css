@@ -24,7 +24,7 @@
   --chill: #a3c255;
   --spicy: #ff8796;
   --focus: #f5b82e;
-  --lift: 0 6px 0 #2b4e57;
+  --lift: 0 6px 0 #0f5257;
   --scrim: rgb(5 11 14 / 0.78);
 }
 @media (prefers-color-scheme: light) {
@@ -91,6 +91,8 @@
   --radius: 14px;
   --radius-lg: 28px;
   --radius-pill: 999px;
+  --edge: inset 0 0 0 1.5px var(--muted);
+  --edge-quiet: inset 0 0 0 1px var(--line);
   --font-display: Righteous, system-ui, sans-serif;
   --font-body: Jost, system-ui, sans-serif;
 }

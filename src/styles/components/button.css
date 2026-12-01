@@ -68,6 +68,25 @@ button.danger {
   --btn-hover-bg: var(--raised);
 }
 
+/* An icon link (the reorder arrows): no underline under a drawing. */
+button.link.icon {
+  text-decoration: none;
+}
+
+.dr-arrow {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dr-arrow--down {
+  rotate: 180deg;
+}
+
 button.link.danger {
   --btn-bd: transparent;
   --btn-hover-bg: transparent;

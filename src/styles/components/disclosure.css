@@ -7,7 +7,13 @@
   justify-content: flex-start;
   gap: 10px;
   text-align: start;
+  white-space: nowrap;
   padding-inline: 16px 20px;
+}
+
+/* Set apart from the controls above it, so it doesn't read as one more action in that row. */
+.stack > .dr-disclosure:not(:first-child) {
+  margin-top: var(--space-3);
 }
 
 .dr-disclosure__marker {

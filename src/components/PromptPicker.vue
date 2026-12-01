@@ -97,16 +97,16 @@ function addWritten() {
     </div>
 
     <form v-if="pack" class="stack" @submit.prevent="addPicked">
-      <div class="pack">
-        <h4 :id="packLine" class="dr-card__title">{{ pack.title }}</h4>
-        <p class="dr-card__meta">
+      <div>
+        <h4 :id="packLine" class="t-title">{{ pack.title }}</h4>
+        <p class="muted small">
           {{ pack.topic }} · {{ pack.prompts.length }}
           {{ pack.prompts.length === 1 ? "Prompt" : "Prompts" }} ·
           <span class="dr-tag" :class="`dr-tag--${pack.intensity}`">
             {{ INTENSITY_NAMES[pack.intensity] }}
           </span>
         </p>
-        <p v-if="format === 'middle-ground' && pack.sides" class="dr-card__meta">
+        <p v-if="format === 'middle-ground' && pack.sides" class="muted small">
           Suggested Sides: {{ pack.sides[0] }} / {{ pack.sides[1] }}
         </p>
       </div>

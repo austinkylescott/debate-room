@@ -27,7 +27,7 @@ watchEffect(() => {
     <RoomPage v-else-if="route.name === 'room'" :key="route.roomId" :room-id="route.roomId" />
     <section v-else class="card">
       <h1>Page not found</h1>
-      <p><a href="/" @click.prevent="navigate('/')">Create a Room</a></p>
+      <p><a class="dr-link" href="/" @click.prevent="navigate('/')">Create a Room</a></p>
     </section>
   </main>
   <ToastStack />

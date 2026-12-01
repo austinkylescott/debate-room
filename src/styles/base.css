@@ -73,14 +73,14 @@ p {
   margin: 0 0 12px;
 }
 
-/* A link is quiet underlined text, still a 44px target, its text on the text edge. */
 a {
   color: var(--ink);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
-a:not(.dr-card) {
+/* A standalone link (a line of its own, like "Create a Room"): quiet underlined text, still a 44px target. */
+.dr-link {
   display: inline-flex;
   align-items: center;
   min-width: 44px;

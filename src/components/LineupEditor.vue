@@ -88,7 +88,7 @@ async function planWholeNight() {
       <button type="submit" :disabled="rounds.length >= MAX_ROUNDS">Add Round</button>
     </form>
 
-    <Disclosure class="shortcut" label="Or plan a whole night of one Format">
+    <Disclosure label="Plan a whole night">
       <form class="stack" @submit.prevent="planWholeNight">
         <div class="pair">
           <SelectField

@@ -779,10 +779,10 @@
       {
         "name": "lift",
         "value": {
-          "dark": "0 6px 0 #2b4e57",
+          "dark": "0 6px 0 #0f5257",
           "light": "0 6px 0 #cdae7c"
         },
-        "purpose": "Cards: a hard 6px offset with no blur, like one print layer laid over another. A deep-teal under-print on the night sky (lighter than the ground, since nothing darker can show against it) and toasted tan on cream paper; each holds at least 1.5:1 against the ground."
+        "purpose": "Cards: a hard 6px offset with no blur, like one print layer laid over another. Its own print ink: a deep atomic teal on the night sky (nothing darker than the ground can show against it) and toasted tan on cream paper; each holds at least 1.5:1 against the ground."
       },
       {
         "name": "button-offset",
@@ -793,6 +793,16 @@
         "name": "selected-ring",
         "value": "0 0 0 3px var(--ink)",
         "purpose": "A selected card's outline, added to lift. Selection is ink, never the spark."
+      },
+      {
+        "name": "edge",
+        "value": "inset 0 0 0 1.5px var(--muted)",
+        "purpose": "A card inside a card, and the plain, Chill and Spicy tags: holds 3:1 where the raised fill alone is about 1.3:1."
+      },
+      {
+        "name": "edge-quiet",
+        "value": "inset 0 0 0 1px var(--line)",
+        "purpose": "Read-only inner wells (Prompt rows, people rows, saved Prompts), which step one layer up from what they sit in. Decorative, not 3:1: their contents carry the meaning, and they must not look like a field."
       }
     ],
     "overlays": [
