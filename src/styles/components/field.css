@@ -288,11 +288,13 @@ textarea {
 .choices .saved {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 0 12px;
   align-items: center;
-  padding: 8px 10px;
+  padding: 8px 14px;
   border-radius: var(--radius);
-  background: var(--ground);
+  /* It sits in the raised Round card, so it steps back to surface, like the Prompt wells. */
+  background: var(--surface);
+  box-shadow: var(--edge-quiet);
 }
 
 .choices .saved span {

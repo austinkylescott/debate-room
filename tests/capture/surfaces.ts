@@ -6,6 +6,7 @@ import { expect, type Page } from "@playwright/test";
 import { openRoom } from "../gauntlet/harness/browser.ts";
 import {
   createRoom,
+  DEFAULT_PROMPTS,
   join,
   planRound,
   startRound,
@@ -105,6 +106,20 @@ async function coHostRoom(baseURL: string) {
 }
 
 const extra: Surface[] = [
+  {
+    // Two Rounds of two Prompts, so the reorder arrows show enabled and disabled side by side.
+    id: "13b-host-planning-reorder",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, DEFAULT_PROMPTS);
+      await planRound(room, { format: "middle-ground", sides: ["Cats", "Dogs"] }, [
+        "Who makes the better pet",
+        "Who rules the house",
+      ]);
+      await openRoom(page, room, "host");
+      return room;
+    },
+  },
   {
     id: "02-room-not-found",
     async open(page) {
@@ -209,7 +224,7 @@ const extra: Surface[] = [
         "reveal",
       );
       await openRoom(page, room, ada);
-      await page.locator("details.recap-toggle > summary").click();
+      await page.getByText("Recap so far", { exact: true }).click();
       return room;
     },
   },

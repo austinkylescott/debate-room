@@ -17,7 +17,9 @@
   gap: 4px 8px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--ground);
+  /* A read-only well inside the raised Round card: one layer back up, never the field's look. */
+  background: var(--surface);
+  box-shadow: var(--edge-quiet);
 }
 
 .prompts .name {
@@ -35,17 +37,10 @@
 .prompts .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 0 12px;
 }
 
 .picker {
   padding-top: 8px;
   border-top: 1px dashed var(--line);
-}
-
-.shortcut summary {
-  cursor: pointer;
-  color: var(--ink);
-  font-weight: 600;
-  margin-bottom: 12px;
 }

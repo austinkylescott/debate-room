@@ -1,8 +1,8 @@
 // The app's tokens are DESIGN.md's (owned by the impeccable skill): every value in
 // its frontmatter reaches the theme it belongs to, so neither file can drift alone.
 // Keys ending in -light are the light theme; the rest are dark, the default. The
-// lift shadow lives in the sidecar, .impeccable/design.json, because the DESIGN.md
-// schema has no shadow group.
+// lift shadow and the dialog scrim live in the sidecar, .impeccable/design.json, because
+// the DESIGN.md schema has no shadow or overlay group.
 import { describe, expect, it } from "vite-plus/test";
 import sidecar from "../../.impeccable/design.json";
 import designMd from "../../DESIGN.md?raw";
@@ -60,6 +60,19 @@ const shared = themes.get(":root");
 
 const lower = (value: string) => value.toLowerCase();
 
+const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+function luminance([r = 0, g = 0, b = 0]: number[]): number {
+  const linear = (channel: number) => {
+    const c = channel / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(rgb(a)), luminance(rgb(b))].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
+
 describe("theme tokens", () => {
   it("defines dark as the default, and light for the OS preference and for data-theme", () => {
     expect(dark).toBeDefined();
@@ -83,7 +96,7 @@ describe("theme tokens", () => {
   it("defines no colour that DESIGN.md doesn't", () => {
     const documented = new Set(darkColors.map(([name]) => `--${name}`));
     const extra = [...(dark?.keys() ?? [])].filter(
-      (name) => name !== "--lift" && !documented.has(name),
+      (name) => !["--lift", "--scrim"].includes(name) && !documented.has(name),
     );
     expect(extra).toEqual([]);
   });
@@ -95,6 +108,33 @@ describe("theme tokens", () => {
     expect(dark?.get("--lift")).toBe(lift.dark);
     expect(lightByPreference?.get("--lift")).toBe(lift.light);
     expect(lightByChoice?.get("--lift")).toBe(lift.light);
+  });
+});
+
+describe("the print layer", () => {
+  const ground = { dark: colors.get("ground") ?? "", light: colors.get("ground-light") ?? "" };
+  const lift = sidecar.extensions.shadows.find((shadow) => shadow.name === "lift")?.value;
+  const scrim = sidecar.extensions.overlays.find((overlay) => overlay.name === "scrim")?.value;
+
+  it.each(["dark", "light"] as const)("lifts a card clearly off the %s ground", (theme) => {
+    if (typeof lift !== "object")
+      throw new Error("The sidecar's lift needs a dark and a light value");
+    const offset = lift[theme].match(/#[0-9a-f]{6}/i)?.[0] ?? "";
+    expect(contrast(offset, ground[theme])).toBeGreaterThanOrEqual(1.5);
+  });
+
+  it("gives the dialog scrim its value in each theme", () => {
+    expect(scrim).toBeDefined();
+    expect(dark?.get("--scrim")).toBe(scrim?.dark);
+    expect(lightByPreference?.get("--scrim")).toBe(scrim?.light);
+    expect(lightByChoice?.get("--scrim")).toBe(scrim?.light);
+  });
+
+  it.each(["dark", "light"] as const)("dims the %s page under a dialog", (theme) => {
+    const [r = 0, g = 0, b = 0, alpha = 1] = (scrim?.[theme].match(/[\d.]+/g) ?? []).map(Number);
+    const page = rgb(ground[theme]);
+    const dimmed = page.map((channel, i) => [r, g, b][i]! * alpha + channel * (1 - alpha));
+    expect(luminance(dimmed)).toBeLessThan(luminance(page) / 2);
   });
 });
 

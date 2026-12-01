@@ -111,6 +111,14 @@
   height: 26px;
 }
 
+/* Ink-outlined like every atomic shape: mustard, sky and avocado alone are under 3:1 on cream. */
+.status-icon__fill {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 .status-icon[data-type="info"] .status-icon__fill {
   fill: var(--sky);
 }

@@ -3,6 +3,7 @@ import { RadioGroup } from "@ui-sdk/vue/radio";
 import { computed, ref, useId, watch } from "vue";
 import ChoiceCheckbox from "../components/ChoiceCheckbox.vue";
 import ChoiceRadio from "../components/ChoiceRadio.vue";
+import Disclosure from "../components/Disclosure.vue";
 import FloorPanel from "../components/FloorPanel.vue";
 import { ask } from "../lib/ask";
 import InviteCard from "../components/InviteCard.vue";
@@ -136,7 +137,7 @@ function claimHostWithPin(pin: string) {
       This invite link doesn't match a Room. Check the link and try again. Rooms expire after 7 days
       without activity.
     </p>
-    <p><a href="/" @click.prevent="navigate('/')">Create a Room</a></p>
+    <p><a class="dr-link" href="/" @click.prevent="navigate('/')">Create a Room</a></p>
   </section>
 
   <section v-else-if="status === 'removed' || view?.you.role === 'removed'" class="card">
@@ -470,9 +471,8 @@ function claimHostWithPin(pin: string) {
     </section>
 
     <!-- The live Recap, for everyone in the Room -->
-    <details v-if="view.phase === 'live' && recap" class="recap-toggle">
-      <summary>Recap so far</summary>
+    <Disclosure v-if="view.phase === 'live' && recap" label="Recap so far">
       <RecapPanel :room-id="roomId" :events="recap" />
-    </details>
+    </Disclosure>
   </template>
 </template>
