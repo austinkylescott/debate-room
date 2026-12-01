@@ -147,16 +147,28 @@ describe("hidden positions before the reveal", () => {
     expect(stageOf(playing(), sam).spectrum.yours).toEqual({ position: 80, lockedPosition: null });
   });
 
-  it("shows someone who joined mid-Prompt, and isn't Playing it, where people stand", () => {
+  it("shows someone who joined mid-Prompt who has locked in, and no one's position, like a Spectator", () => {
     const state = run(playing(), [{ type: "join", nickname: "Riley" }, riley]);
     const stage = stageOf(state, riley);
     expect(stage.playing).toBe(false);
-    expect(stage.spectrum.positionsVisible).toBe(true);
-    expect(stage.spectrum.people.map((p) => [p.position, p.lockedPosition])).toEqual([
-      [10, 10],
-      [80, null],
+    expect(stage.spectrum.positionsVisible).toBe(false);
+    expect(stage.spectrum.people).toEqual([
+      { personId: "p1", nickname: "Alex", lockedIn: true, position: null, lockedPosition: null },
+      { personId: "p2", nickname: "Sam", lockedIn: false, position: null, lockedPosition: null },
     ]);
     expect(stage.spectrum.yours).toBeNull();
+    expect(stage.spectrum.callingAids).toBeNull();
+  });
+
+  it("shows someone who joined mid-Prompt where people stand once it's revealed", () => {
+    const state = run(playing(), [{ type: "join", nickname: "Riley" }, riley], [lockIn(80), sam]);
+    const spectrum = stageOf(state, riley).spectrum;
+    expect(spectrum.step).toBe("revealed");
+    expect(spectrum.positionsVisible).toBe(true);
+    expect(spectrum.people.map((p) => [p.position, p.lockedPosition])).toEqual([
+      [10, 10],
+      [80, 80],
+    ]);
   });
 
   it("hides the next Prompt's positions from them once they're Playing it", () => {

@@ -525,15 +525,7 @@ export function viewFor(state: RoomState, viewer: Actor): View {
       state.phase === "planning" && you.role === "visitor" ? previewLineup(state.lineup) : null,
     stage:
       inRoom && state.round
-        ? stageView(
-            state.round,
-            {
-              personId: you.personId,
-              runsRoom,
-              isSpectator: you.role === "spectator",
-            },
-            roundPeople(state),
-          )
+        ? stageView(state.round, { personId: you.personId, runsRoom }, roundPeople(state))
         : null,
     nextRoundId: runsRoom ? (nextRound(state.lineup, state.playedRoundIds)?.id ?? null) : null,
     floor:
