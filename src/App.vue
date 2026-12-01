@@ -33,7 +33,7 @@ watchEffect(() => {
     <component :is="ShapesPage" v-else-if="route.name === 'shapes' && ShapesPage" />
     <section v-else class="card">
       <h1>Page not found</h1>
-      <p><a href="/" @click.prevent="navigate('/')">Create a Room</a></p>
+      <p><a class="dr-link" href="/" @click.prevent="navigate('/')">Create a Room</a></p>
     </section>
   </main>
   <ToastStack />

@@ -915,10 +915,10 @@
       {
         "name": "lift",
         "value": {
-          "dark": "0 6px 0 #0b161b",
-          "light": "0 6px 0 #e0c99f"
+          "dark": "0 6px 0 #0f5257",
+          "light": "0 6px 0 #cdae7c"
         },
-        "purpose": "Cards: a hard 6px offset with no blur, like one print layer laid over another."
+        "purpose": "Cards: a hard 6px offset with no blur, like one print layer laid over another. Its own print ink: a deep atomic teal on the night sky (nothing darker than the ground can show against it) and toasted tan on cream paper; each holds at least 1.5:1 against the ground."
       },
       {
         "name": "button-offset",
@@ -929,6 +929,26 @@
         "name": "selected-ring",
         "value": "0 0 0 3px var(--ink)",
         "purpose": "A selected card's outline, added to lift. Selection is ink, never the spark."
+      },
+      {
+        "name": "edge",
+        "value": "inset 0 0 0 1.5px var(--muted)",
+        "purpose": "A card inside a card, and the plain, Chill and Spicy tags: holds 3:1 where the raised fill alone is about 1.3:1."
+      },
+      {
+        "name": "edge-quiet",
+        "value": "inset 0 0 0 1px var(--line)",
+        "purpose": "Read-only inner wells (Prompt rows, people rows, saved Prompts), which step one layer up from what they sit in. Decorative, not 3:1: their contents carry the meaning, and they must not look like a field."
+      }
+    ],
+    "overlays": [
+      {
+        "name": "scrim",
+        "value": {
+          "dark": "rgb(5 11 14 / 0.78)",
+          "light": "rgb(29 43 51 / 0.55)"
+        },
+        "purpose": "The backdrop behind every dialog: it darkens the page in both themes, so the dialog's surface stands out."
       }
     ],
     "motion": [
@@ -1049,25 +1069,33 @@
     {
       "name": "Link Button",
       "kind": "button",
-      "description": "Quiet underlined text, still a 44px target.",
-      "html": "<button class=\"ds-btn-link\">Edit Lineup</button>",
-      "css": ".ds-btn-link { min-height: 44px; min-width: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; box-shadow: 0 4px 0 transparent; transition: transform .12s ease, box-shadow .12s ease; border-color: transparent; padding-inline: 10px; text-decoration: underline; text-underline-offset: 4px; } .ds-btn-link:hover { transform: translateY(-1px); } .ds-btn-link:active { transform: translateY(3px); } .ds-btn-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+      "description": "Quiet: underlined text on the text edge, still a 44px target. Disabled goes quieter (no ring, no underline, faded); a destructive link is underlined spicy text, never a pill.",
+      "html": "<button class=\"ds-btn-link\">Edit</button> <button class=\"ds-btn-link ds-btn-link-danger\">Remove</button> <button class=\"ds-btn-link\" disabled>Move up</button>",
+      "css": ".ds-btn-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 8px 0; border: 2px solid transparent; border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; transition: transform .12s ease; } .ds-btn-link:hover { transform: translateY(-1px); } .ds-btn-link:active { transform: translateY(3px); } .ds-btn-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } .ds-btn-link-danger { color: var(--spicy); } .ds-btn-link:disabled { color: var(--muted); text-decoration: none; opacity: .45; transform: none; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-link { transition: none; } }"
+    },
+    {
+      "name": "Disclosure",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Show and hide a section (UI SDK Collapsible): a 44px secondary pill as wide as its words, led by a round-tipped plus that folds to a minus while open.",
+      "html": "<button class=\"ds-disclosure\" aria-expanded=\"false\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M2.5 8h11M8 2.5v11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>Recap so far</button>",
+      "css": ".ds-disclosure { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 20px 8px 16px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); cursor: pointer; } .ds-disclosure:hover { background: var(--raised); } .ds-disclosure:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
     },
     {
       "name": "Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Surface fill, the boomerang lean (28px and 8px corners alternating) and the flat lift shadow; a card inside a card is raised with no shadow.",
+      "description": "Surface fill, the boomerang lean (28px and 8px corners alternating) and the flat lift shadow; a card inside a card is raised with no shadow and a 1.5px muted edge, so it holds 3:1 against the card it sits in.",
       "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Round 2 · Spectrum</h3><p class=\"ds-card-meta\">Prompt 3 of 5</p><div class=\"ds-card ds-card-raised\"><p class=\"ds-card-meta\">Social media does more harm than good</p></div></div>",
-      "css": ".ds-card { background: var(--surface); color: var(--ink); border-radius: 28px 8px 28px 8px; box-shadow: var(--lift); padding: 16px; } .ds-card-raised { margin-top: 12px; background: var(--raised); box-shadow: none; border-radius: 8px 28px 8px 28px; } .ds-card-title { margin: 0 0 6px; color: var(--ink); font: 400 20px/1.15 var(--font-display); } .ds-card-meta { margin: 0; color: var(--muted); font: 500 13px/1.5 var(--font-body); }"
+      "css": ".ds-card { background: var(--surface); color: var(--ink); border-radius: 28px 8px 28px 8px; box-shadow: var(--lift); padding: 16px; } .ds-card-raised { margin-top: 12px; background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--muted); border-radius: 8px 28px 8px 28px; } .ds-card-title { margin: 0 0 6px; color: var(--ink); font: 400 20px/1.15 var(--font-display); } .ds-card-meta { margin: 0; color: var(--muted); font: 500 13px/1.5 var(--font-body); }"
     },
     {
       "name": "Tags",
       "kind": "chip",
       "refersTo": "tag",
-      "description": "28px pills, never interactive: plain, Chill (●) and Spicy (▲) with the word written out, and Live, a spark status pill.",
+      "description": "28px pills, never interactive: plain, Chill (●) and Spicy (▲) with the word written out, each with a 1.5px muted edge that holds 3:1 on every ground; and Live, a spark status pill.",
       "html": "<span class=\"ds-tag\">Spectrum</span> <span class=\"ds-tag ds-tag-chill\">Chill</span> <span class=\"ds-tag ds-tag-spicy\">Spicy</span> <span class=\"ds-tag ds-tag-live\">Live</span>",
-      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); color: var(--ink); font: 600 13px/1 var(--font-body); white-space: nowrap; vertical-align: middle; } .ds-tag-chill { color: var(--chill); } .ds-tag-spicy { color: var(--spicy); } .ds-tag-chill::before, .ds-tag-live::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; } .ds-tag-spicy::before { content: ''; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid currentColor; } .ds-tag-live { background: var(--primary); color: var(--on-primary); }"
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--muted); color: var(--ink); font: 600 13px/1 var(--font-body); white-space: nowrap; vertical-align: middle; } .ds-tag-chill { color: var(--chill); } .ds-tag-spicy { color: var(--spicy); } .ds-tag-chill::before, .ds-tag-live::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; } .ds-tag-spicy::before { content: ''; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid currentColor; } .ds-tag-live { box-shadow: none; background: var(--primary); color: var(--on-primary); }"
     },
     {
       "name": "Text Field",

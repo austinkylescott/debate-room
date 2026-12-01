@@ -39,7 +39,7 @@ const BOWL_ROWS = [16, 44].map((depth) => ({
 }));
 const FILLS = ["disagree", "agree"] as const;
 
-const { root, vars, isYou } = useDiagram(VIEW.width, () => props.youId);
+const { vars, isYou } = useDiagram(VIEW.width, () => props.youId);
 
 const placed = computed(() => props.middle.people.filter((p) => p.side !== null));
 const onSide = (side: 0 | 1) => placed.value.filter((p) => p.side === side && p.inMiddle !== true);
@@ -90,7 +90,13 @@ const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
 </script>
 
 <template>
-  <div ref="root" class="dr-atoms dr-atoms--middle" role="img" :aria-label="summary" :style="vars">
+  <div
+    ref="diagram"
+    class="dr-atoms dr-atoms--middle"
+    role="img"
+    :aria-label="summary"
+    :style="vars"
+  >
     <svg :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`" aria-hidden="true">
       <path
         class="dr-atoms__bowl"

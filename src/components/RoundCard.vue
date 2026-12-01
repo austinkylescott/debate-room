@@ -18,6 +18,7 @@ import {
   SIDE_MAX_LENGTH,
 } from "../room/lineup";
 import type { WaitingRoomPerson } from "../room/room";
+import ArrowGlyph from "./ArrowGlyph.vue";
 import ChoiceCheckbox from "./ChoiceCheckbox.vue";
 import PromptPicker from "./PromptPicker.vue";
 import SelectField from "./SelectField.vue";
@@ -123,24 +124,26 @@ function pickFormat(format: string | null) {
     <header class="round-head">
       <h3 class="dr-card__title">Round {{ index + 1 }}</h3>
       <span class="actions">
-        <button
-          type="button"
-          class="link"
-          :disabled="index === 0"
-          :aria-label="`Move Round ${index + 1} up`"
-          @click="emit('send', { type: 'move-round', roundId: round.id, toIndex: index - 1 })"
-        >
-          ↑
-        </button>
-        <button
-          type="button"
-          class="link"
-          :disabled="index === count - 1"
-          :aria-label="`Move Round ${index + 1} down`"
-          @click="emit('send', { type: 'move-round', roundId: round.id, toIndex: index + 1 })"
-        >
-          ↓
-        </button>
+        <template v-if="count > 1">
+          <button
+            type="button"
+            class="link icon"
+            :disabled="index === 0"
+            :aria-label="`Move Round ${index + 1} up`"
+            @click="emit('send', { type: 'move-round', roundId: round.id, toIndex: index - 1 })"
+          >
+            <ArrowGlyph direction="up" />
+          </button>
+          <button
+            type="button"
+            class="link icon"
+            :disabled="index === count - 1"
+            :aria-label="`Move Round ${index + 1} down`"
+            @click="emit('send', { type: 'move-round', roundId: round.id, toIndex: index + 1 })"
+          >
+            <ArrowGlyph direction="down" />
+          </button>
+        </template>
         <button type="button" class="link danger" @click="confirmRemoveRound">Remove</button>
       </span>
     </header>
@@ -223,38 +226,40 @@ function pickFormat(format: string | null) {
             Surprise
           </ChoiceCheckbox>
           <span class="actions">
-            <button
-              type="button"
-              class="link"
-              :disabled="i === 0"
-              aria-label="Move Prompt up"
-              @click="
-                emit('send', {
-                  type: 'move-prompt',
-                  roundId: round.id,
-                  promptId: prompt.id,
-                  toIndex: i - 1,
-                })
-              "
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              class="link"
-              :disabled="i === round.prompts.length - 1"
-              aria-label="Move Prompt down"
-              @click="
-                emit('send', {
-                  type: 'move-prompt',
-                  roundId: round.id,
-                  promptId: prompt.id,
-                  toIndex: i + 1,
-                })
-              "
-            >
-              ↓
-            </button>
+            <template v-if="round.prompts.length > 1">
+              <button
+                type="button"
+                class="link icon"
+                :disabled="i === 0"
+                aria-label="Move Prompt up"
+                @click="
+                  emit('send', {
+                    type: 'move-prompt',
+                    roundId: round.id,
+                    promptId: prompt.id,
+                    toIndex: i - 1,
+                  })
+                "
+              >
+                <ArrowGlyph direction="up" />
+              </button>
+              <button
+                type="button"
+                class="link icon"
+                :disabled="i === round.prompts.length - 1"
+                aria-label="Move Prompt down"
+                @click="
+                  emit('send', {
+                    type: 'move-prompt',
+                    roundId: round.id,
+                    promptId: prompt.id,
+                    toIndex: i + 1,
+                  })
+                "
+              >
+                <ArrowGlyph direction="down" />
+              </button>
+            </template>
             <button type="button" class="link" @click="startEdit(prompt)">Edit</button>
             <button
               type="button"

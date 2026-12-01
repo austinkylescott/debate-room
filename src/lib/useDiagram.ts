@@ -10,6 +10,7 @@ import {
   onMounted,
   provide,
   ref,
+  useTemplateRef,
   type ComputedRef,
   type InjectionKey,
 } from "vue";
@@ -18,8 +19,8 @@ import { diagramTextVars, textUnit } from "../design/diagramText";
 const DIAGRAM_UNIT: InjectionKey<ComputedRef<number>> = Symbol("diagram text unit");
 
 export function useDiagram(viewWidth: number, youId: () => string | null | undefined) {
-  /** Bind with ref="root" to the element the drawing fills. */
-  const root = ref<Element | null>(null);
+  // The element the drawing fills: give it ref="diagram".
+  const root = useTemplateRef<Element>("diagram");
   const width = ref(0);
   let observer: ResizeObserver | null = null;
 
@@ -39,7 +40,6 @@ export function useDiagram(viewWidth: number, youId: () => string | null | undef
   provide(DIAGRAM_UNIT, unit);
 
   return {
-    root,
     /** Drawing units per CSS px of text: scale a mark that holds text by this. */
     unit,
     /** Custom properties for the diagram's root: --dr-text-unit and --dr-text-<kind>. */

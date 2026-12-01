@@ -36,6 +36,7 @@ body {
 h1,
 h2 {
   color: var(--ink);
+  text-wrap: balance;
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 1.2;
@@ -54,10 +55,18 @@ h2 {
   gap: 8px;
 }
 
-h3 {
+h3,
+h4 {
   color: var(--ink);
   font-size: 1rem;
   margin: 0;
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
 }
 
 p {
@@ -66,6 +75,17 @@ p {
 
 a {
   color: var(--ink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* A standalone link (a line of its own, like "Create a Room"): quiet underlined text, still a 44px target. */
+.dr-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 a:focus-visible,

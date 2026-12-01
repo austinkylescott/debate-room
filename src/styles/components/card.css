@@ -32,9 +32,14 @@
   border-radius: 8px var(--radius-lg) 8px var(--radius-lg);
 }
 
-.dr-card--raised {
+/*
+ * A card inside a card drops to raised with no shadow, whether or not it says so. Raised is
+ * close to surface in both themes (about 1.3:1), so it carries a 1.5px muted edge for 3:1.
+ */
+.dr-card--raised,
+:is(.dr-card, .card, .dr-dialog) :is(.dr-card, .card) {
   background: var(--raised);
-  box-shadow: none;
+  box-shadow: var(--edge);
 }
 
 .dr-card__title {
@@ -82,8 +87,11 @@ a.dr-card:focus-visible {
     0 0 0 3px var(--ink);
 }
 
-.dr-card--raised.is-selected {
-  box-shadow: 0 0 0 3px var(--ink);
+.dr-card--raised.is-selected,
+:is(.dr-card, .card, .dr-dialog) .dr-card.is-selected {
+  box-shadow:
+    var(--edge),
+    0 0 0 3px var(--ink);
 }
 
 /* Reduced motion: the lift still shows, instantly. */
@@ -109,5 +117,5 @@ a.dr-card:focus-visible {
 .round-head .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 0 12px;
 }

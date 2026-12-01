@@ -112,10 +112,3 @@
   display: inline-flex;
   gap: 4px;
 }
-
-.recap-toggle > summary {
-  margin-bottom: 12px;
-  font-weight: 600;
-  color: var(--ink);
-  cursor: pointer;
-}

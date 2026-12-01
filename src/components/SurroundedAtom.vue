@@ -32,7 +32,7 @@ const R = 13;
 /** The votes badge, beside the Chair: big enough that its count's calm centre holds 12px. */
 const VOTES = { x: CHAIR.x + 36, y: CHAIR.y - 8, size: BADGE_MIN_SIZE };
 
-const { root, unit, vars, isYou } = useDiagram(VIEW.width, () => props.youId);
+const { unit, vars, isYou } = useDiagram(VIEW.width, () => props.youId);
 
 const chair = computed(() => props.surrounded.chair);
 const waiting = computed(() =>
@@ -60,7 +60,7 @@ const summary = computed(() => {
 
 <template>
   <div
-    ref="root"
+    ref="diagram"
     class="dr-atoms dr-atoms--surrounded"
     role="img"
     :aria-label="summary"

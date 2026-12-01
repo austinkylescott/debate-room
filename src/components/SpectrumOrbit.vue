@@ -55,7 +55,7 @@ const BURST = Array.from({ length: 8 }, (_, i) => {
 const BUTTON_MAX = 96;
 
 // Text sized apart from the drawing, so it never renders below 12px (design/diagramText.ts).
-const { root, vars } = useDiagram(VIEW.width, () => props.youId);
+const { vars } = useDiagram(VIEW.width, () => props.youId);
 
 const yourNotch = computed(() =>
   props.youId !== null && props.yourPosition !== null ? nearestNotch(props.yourPosition) : null,
@@ -141,7 +141,7 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
 
 <template>
   <div class="dr-orbit" :style="{ '--pill-max': pct(PILL_MAX_WIDTH, VIEW.width) }">
-    <div ref="root" class="dr-orbit__stage" :style="vars">
+    <div ref="diagram" class="dr-orbit__stage" :style="vars">
       <svg
         class="dr-orbit__drawing"
         :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`"

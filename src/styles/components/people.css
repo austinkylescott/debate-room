@@ -19,11 +19,13 @@
   gap: 4px 8px;
   padding: 4px 12px 4px 8px;
   border-radius: 10px;
-  background: var(--ground);
+  /* A read-only row, one layer up from its card: never the field's ground fill and muted edge. */
+  background: var(--raised);
+  box-shadow: var(--edge-quiet);
 }
 
 .people li.you {
-  background: var(--raised);
+  box-shadow: var(--edge);
 }
 
 /*
