@@ -17,6 +17,7 @@ import {
   placePath,
   shapeFill,
   starburst,
+  type GlyphPart,
 } from "./shapes";
 
 const NUMBER = /-?\d+(\.\d+)?/g;
@@ -192,6 +193,49 @@ describe("glyphs", () => {
         expect(Math.hypot(p.x, p.y)).toBeGreaterThan(BADGE_CALM + 2);
       }
     }
+  });
+});
+
+describe("the atom emblem (the wordmark's mark)", () => {
+  const atom: readonly GlyphPart[] = GLYPHS.atom;
+  const orbits = atom.filter((part) => part.paint === "dashed");
+  const electrons = atom.filter((part) => part.paint === "fill");
+  /** A circle path's centre: the midpoint of its two arc ends. */
+  const centre = (d: string) => {
+    const [a, b] = points(d);
+    return { x: ((a?.x ?? 0) + (b?.x ?? 0)) / 2, y: ((a?.y ?? 0) + (b?.y ?? 0)) / 2 };
+  };
+
+  it("has an ink nucleus at its centre, ringed by three dashed orbits", () => {
+    const nucleus = atom.filter((part) => part.paint === "ink");
+    expect(nucleus).toHaveLength(1);
+    expect(centre(nucleus[0]?.d ?? "")).toEqual({ x: 0, y: 0 });
+    expect(orbits).toHaveLength(3);
+    expect(new Set(orbits.map((orbit) => orbit.d)).size).toBe(3);
+  });
+
+  it("puts one electron on each orbit, each in a different fill", () => {
+    expect(electrons).toHaveLength(3);
+    const fills = electrons.map((electron) => electron.fill);
+    expect(new Set(fills).size).toBe(3);
+    for (const fill of fills) expect(SHAPE_FILLS).toContain(fill);
+  });
+
+  it("uses no orange, and leaves the screen's one pink to the screen", () => {
+    for (const part of atom) {
+      expect(part.fill).not.toBe("primary");
+      expect(part.fill).not.toBe("pink");
+    }
+  });
+
+  it("spaces its electrons evenly round the nucleus, clear of it", () => {
+    const at = electrons.map((electron) => centre(electron.d));
+    const angles = at.map((p) => Math.atan2(p.y, p.x)).sort((a, b) => a - b);
+    const gaps = angles.map(
+      (a, i) => ((angles[(i + 1) % 3] ?? 0) - a + 2 * Math.PI) % (2 * Math.PI),
+    );
+    for (const gap of gaps) expect(gap).toBeCloseTo((2 * Math.PI) / 3, 1);
+    for (const p of at) expect(Math.hypot(p.x, p.y)).toBeGreaterThan(30);
   });
 });
 

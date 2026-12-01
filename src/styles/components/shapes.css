@@ -24,6 +24,23 @@
   --dr-glyph-fill: var(--primary);
 }
 
+/* A part with its own fill (the atom emblem's electrons each differ). */
+.dr-glyph [data-fill="mustard"] {
+  --dr-glyph-fill: var(--mustard);
+}
+.dr-glyph [data-fill="teal"] {
+  --dr-glyph-fill: var(--teal);
+}
+.dr-glyph [data-fill="avocado"] {
+  --dr-glyph-fill: var(--avocado);
+}
+.dr-glyph [data-fill="pink"] {
+  --dr-glyph-fill: var(--pink);
+}
+.dr-glyph [data-fill="sky"] {
+  --dr-glyph-fill: var(--sky);
+}
+
 .dr-glyph path {
   stroke-width: 2px;
   stroke-linejoin: round;

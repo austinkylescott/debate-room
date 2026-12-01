@@ -138,6 +138,18 @@ describe("the print layer", () => {
   });
 });
 
+describe("ink strokes (orbits, spines, the atom emblem)", () => {
+  it.each([
+    ["dark", ""],
+    ["light", "-light"],
+  ])("hold 3:1 on every ground layer in the %s theme", (_, suffix) => {
+    const ink = colors.get(`ink${suffix}`) ?? "";
+    for (const layer of ["ground", "surface", "raised"]) {
+      expect(contrast(ink, colors.get(`${layer}${suffix}`) ?? "")).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
 describe("shared tokens", () => {
   it.each([...frontmatter("spacing"), ...frontmatter("rounded")])(
     "sets --%s to %s",
