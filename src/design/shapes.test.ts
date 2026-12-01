@@ -221,7 +221,7 @@ describe("the atom emblem (the wordmark's mark)", () => {
     for (const fill of fills) expect(SHAPE_FILLS).toContain(fill);
   });
 
-  it("uses no orange, and leaves the screen's one pink to the screen", () => {
+  it("uses no orange, and no pink, so the page around it keeps its one pink", () => {
     for (const part of atom) {
       expect(part.fill).not.toBe("primary");
       expect(part.fill).not.toBe("pink");
