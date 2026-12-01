@@ -108,3 +108,24 @@ describe("taking back Host control", () => {
     expect(document.activeElement).toBe(button(wrapper, "I'm the Host").element);
   });
 });
+
+describe("the Host's way back in", () => {
+  it("sits at the foot of a Live Room's card, after Join, as a quiet link", () => {
+    const wrapper = visit();
+    const host = button(wrapper, "I'm the Host");
+    expect(host.classes()).toContain("link");
+    const card = wrapper.get("section.card");
+    const controls = card.findAll("button");
+    expect(controls.at(-1)!.element).toBe(host.element);
+    expect(host.element.closest(".card-foot")?.textContent).toContain("Created this Room?");
+  });
+
+  it("isn't offered on an Ended Room: a PIN unlocks nothing there", async () => {
+    room.view.value = { ...liveVisitorView, phase: "ended", seesRecap: true };
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    expect(wrapper.text()).toContain("This Room has ended");
+    expect(button(wrapper, "I'm the Host")).toBeUndefined();
+    expect(wrapper.find('input[type="password"]').exists()).toBe(false);
+  });
+});

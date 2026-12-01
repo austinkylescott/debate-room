@@ -32,7 +32,7 @@ const continueButton = (wrapper: ReturnType<typeof open>) =>
 
 const WRONG: Rejection = {
   code: "wrong-pin",
-  message: "That PIN isn't right. 4 tries left before PIN entry is locked.",
+  message: "That PIN isn't right. 4 more tries before PIN entry pauses for 10 minutes.",
 };
 
 describe("the Host PIN form", () => {
@@ -84,7 +84,10 @@ describe("the Host PIN form", () => {
     (wrapper.get("form").element as HTMLFormElement).requestSubmit();
     await answer(wrapper, null);
     continueButton(wrapper).element.focus();
-    await answer(wrapper, { ...WRONG, message: "That PIN isn't right. 3 tries left." });
+    await answer(wrapper, {
+      ...WRONG,
+      message: "That PIN isn't right. 3 more tries before PIN entry pauses for 10 minutes.",
+    });
     await settle();
     expect(document.activeElement).toBe(pinInput(wrapper));
   });
@@ -114,6 +117,20 @@ describe("the Host PIN form", () => {
     (wrapper.get("form").element as HTMLFormElement).requestSubmit();
     await settle();
     expect(wrapper.emitted("submit")).toEqual([["9999"], ["1234"]]);
+  });
+
+  it("says where the PIN came from and what happens after the tries run out", () => {
+    const help = open().get(".field__help").text();
+    expect(help).toContain("The PIN you chose when you created this Room.");
+    expect(help).toContain("After 5 wrong tries, PIN entry pauses for 10 minutes.");
+    expect(help).toContain("Your Host link always gets you in.");
+  });
+
+  it("keeps Back a quiet link, so Continue is the one weighty action", () => {
+    const back = open()
+      .findAll("button")
+      .find((b) => b.text() === "Back")!;
+    expect(back.classes()).toContain("link");
   });
 
   it("goes back without sending", async () => {

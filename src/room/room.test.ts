@@ -151,15 +151,34 @@ describe("Host PIN recovery", () => {
   it("rejects a wrong PIN, says how many tries are left, and leaves the device a visitor", () => {
     const result = apply(liveRoom(), claimHostWithPin("0000"), newPhone, 10_000);
     expect(result.rejection?.code).toBe("wrong-pin");
-    expect(result.rejection?.message).toContain("4 tries left");
+    expect(result.rejection?.message).toBe(
+      "That PIN isn't right. 4 more tries before PIN entry pauses for 10 minutes.",
+    );
     expect(viewFor(result.state, newPhone).you.role).toBe("visitor");
   });
 
   it("locks PIN entry for the Room after 5 wrong PINs, even from different devices", () => {
     const result = apply(lockedOutRoom(), claimHostWithPin(HOST_PIN), newPhone, 10_001);
     expect(result.rejection?.code).toBe("pin-locked");
-    expect(result.rejection?.message).toContain("10 minutes");
+    expect(result.rejection?.message).toBe(
+      "Too many wrong PINs, so PIN entry is paused for 10 minutes. Your Host link still gets you in.",
+    );
     expect(viewFor(result.state, newPhone).you.role).toBe("visitor");
+  });
+
+  it("says one more try on the last one, and how long is left of a lockout", () => {
+    const state = Array.from({ length: 3 }).reduce<RoomState>(
+      (current) => apply(current, claimHostWithPin("0000"), newPhone, 10_000).state,
+      liveRoom(),
+    );
+    expect(apply(state, claimHostWithPin("0000"), newPhone, 10_000).rejection?.message).toContain(
+      "1 more try before",
+    );
+    const threeMinutesLater = 10_000 + 3 * 60_000;
+    expect(
+      apply(lockedOutRoom(), claimHostWithPin(HOST_PIN), newPhone, threeMinutesLater).rejection
+        ?.message,
+    ).toContain("paused for 7 minutes");
   });
 
   it("reports the lockout on the attempt that triggers it", () => {

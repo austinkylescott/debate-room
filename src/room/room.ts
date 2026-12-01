@@ -708,17 +708,22 @@ function claimHostWithPin(state: RoomState, pin: string, actor: Actor, now: numb
     { ...state, pinFailures },
     {
       code: "wrong-pin",
-      message: `That PIN isn't right. ${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left before PIN entry is locked.`,
+      message: `That PIN isn't right. ${triesLeft} more ${triesLeft === 1 ? "try" : "tries"} before PIN entry pauses for ${minutes(PIN_LOCKOUT_MS)}.`,
     },
   );
 }
 
 function pinLocked(remainingMs: number): Rejection {
-  const minutes = Math.ceil(remainingMs / 60_000);
   return {
     code: "pin-locked",
-    message: `Too many wrong PINs. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}, or use your Host link.`,
+    message: `Too many wrong PINs, so PIN entry is paused for ${minutes(remainingMs)}. Your Host link still gets you in.`,
   };
+}
+
+/** "10 minutes", rounded up so a lockout never reads as shorter than it is. */
+function minutes(ms: number): string {
+  const count = Math.ceil(ms / 60_000);
+  return `${count} ${count === 1 ? "minute" : "minutes"}`;
 }
 
 /**
