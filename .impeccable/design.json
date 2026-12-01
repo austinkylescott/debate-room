@@ -1122,7 +1122,7 @@
       },
       {
         "name": "The Varying Fill Rule",
-        "body": "A shape's job is fixed; its fill varies. The amoeba always holds the Prompt and the kidney always holds the Floor, but their fills (and every other abstract shape's) rotate through mustard, teal, avocado, pink and sky, per Prompt, Round or surface, so neighbours differ (`shapeFill(seed)` in `src/design/shapes.ts`). Orange fills a shape only when that shape means \"your move\". Fixed fills stay where colour carries meaning: the pole fills, the sky raised-hand diamond and ink for the marks. On cream paper the fills fall under 3:1, so a shape that carries meaning keeps its 2px ink outline.",
+        "body": "A shape's job is fixed; its fill varies. The amoeba always holds the Prompt and the kidney always holds the Floor, but their fills (and every other abstract shape's) rotate through mustard, teal, avocado, pink and sky, per Prompt, Round or surface, so neighbours differ (`shapeFill(seed)` in `src/design/shapes.ts`). Orange fills a shape only when that shape means \"your move\". Atomic Pink goes on at most one shape per screen (`shapeFill(seed, { pinkOnScreen: true })`). Fixed fills stay where colour carries meaning: the pole fills, the sky raised-hand diamond and ink for the marks. On cream paper the fills fall under 3:1, so a shape that carries meaning keeps its 2px ink outline.",
         "section": "colors"
       },
       {

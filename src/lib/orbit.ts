@@ -129,6 +129,15 @@ export function layoutOrbit(index: number, count: number, open: boolean): OrbitL
   return { center, rings, seats, overflow, extra, fanned };
 }
 
+/**
+ * Which way an electron's marks should face (radians, for electronMarks' `away`): out of
+ * the orbit, except on an inner ring with a second ring outside it, where outward is
+ * crowded and the free side is in, toward the notch.
+ */
+export function markAway(layout: OrbitLayout, seat: Seat): number {
+  return seat.ring === 0 && layout.rings.length > 1 ? seat.angle + Math.PI : seat.angle;
+}
+
 /** The name on a pill in your open orbit: "You", or a first name and last initial. */
 export function pillName(name: string, you: boolean): string {
   if (you) return "You";

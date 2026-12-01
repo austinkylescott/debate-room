@@ -17,8 +17,9 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   test: {
-    // Tests stub CSS out by default; tokens.test.ts reads the theme tokens as text.
-    css: { include: [/src\/styles\/tokens\.css/] },
+    // Tests stub CSS out by default; tokens.test.ts reads the theme tokens as text, and
+    // components/diagrams.test.ts reads the component styles for diagram text sizes.
+    css: { include: [/src\/styles\/tokens\.css/, /src\/styles\/components\/[\w-]+\.css/] },
   },
   plugins: lazyPlugins(() => [vue(), cloudflare()]),
 });

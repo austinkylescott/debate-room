@@ -1,8 +1,10 @@
 // The Atomic shape vocabulary (ported from docs/design/shapes.ts): the helpers
 // later Stages draw with. Expected values come from the designer's comments.
 import { describe, expect, it } from "vite-plus/test";
+import { ELECTRON_RADIUS, layoutOrbit, markAway } from "../lib/orbit";
 import {
   BADGE_CALM,
+  COMPASS_SMALL,
   FORMAT_GLYPH,
   GLYPHS,
   ON_FILL,
@@ -121,6 +123,10 @@ describe("path helpers", () => {
       { x: 0, y: 0 },
     ]);
   });
+
+  it("scales an arc's radii and moves its end, keeping its flags", () => {
+    expect(placePath(SHAPES.bowl, { y: -3, scale: 0.5 })).toBe("M-24,-9 A24,24 0 0 0 24,-9Z");
+  });
 });
 
 describe("glyphs", () => {
@@ -151,20 +157,31 @@ describe("glyphs", () => {
     expect(paints.filter((paint) => paint === "ink").length).toBeGreaterThanOrEqual(4);
   });
 
-  it("draws Middle Ground as the bowl between two Sides", () => {
-    const paints = GLYPHS["middle-ground"].map((part) => part.paint);
-    expect(paints.filter((paint) => paint === "fill")).toHaveLength(1);
-    expect(paints.filter((paint) => paint === "disagree")).toHaveLength(1);
-    expect(paints.filter((paint) => paint === "agree")).toHaveLength(1);
+  it("draws Middle Ground as the Stage's avocado bowl with the Sides at its rim", () => {
+    const [bowl, left, right] = GLYPHS["middle-ground"];
+    expect(bowl?.paint).toBe("avocado");
+    expect(commands(bowl?.d ?? "")).toBe(commands(SHAPES.bowl));
+    expect([left?.paint, right?.paint]).toEqual(["disagree", "agree"]);
+    // Each Side's ball is centred on one end of the bowl's rim.
+    const rim = points(bowl?.d ?? "").slice(0, 2);
+    const centre = (d: string) => {
+      const [a, b] = points(d);
+      return { x: ((a?.x ?? 0) + (b?.x ?? 0)) / 2, y: a?.y ?? 0 };
+    };
+    expect(centre(left?.d ?? "")).toEqual(rim[0]);
+    expect(centre(right?.d ?? "")).toEqual(rim[1]);
   });
 
-  it("draws a taken Chair as a solid dot and an empty one as a dashed dot", () => {
-    expect(GLYPHS.surrounded.some((part) => part.paint === "dashed")).toBe(false);
-    expect(GLYPHS["surrounded-empty"].some((part) => part.paint === "dashed")).toBe(true);
+  it("draws a taken Chair as a solid dot and an empty one as a filled, dashed seat", () => {
+    expect(GLYPHS.surrounded.map((part) => part.paint)).not.toContain("seat");
+    expect(GLYPHS["surrounded-empty"].map((part) => part.paint)).toContain("seat");
   });
 
-  it("draws the outer shell dashed", () => {
-    expect(GLYPHS.shell.some((part) => part.paint === "dashed")).toBe(true);
+  it("draws the outer shell dashed, with the people waiting as filled discs", () => {
+    const paints = GLYPHS.shell.map((part) => part.paint);
+    expect(paints).toContain("dashed");
+    expect(paints.filter((paint) => paint === "hollow")).toHaveLength(3);
+    expect(paints).not.toContain("outline");
   });
 
   it("keeps the badge's spokes and balls clear of its calm centre, where the number sits", () => {
@@ -187,6 +204,15 @@ describe("the fill rule: a shape's job is fixed, its fill varies", () => {
 
   it("never gives neighbours the same fill", () => {
     for (let i = 0; i < 20; i++) expect(shapeFill(i)).not.toBe(shapeFill(i + 1));
+  });
+
+  it("keeps pink to one shape per screen", () => {
+    for (let i = 0; i < 20; i++) {
+      expect(shapeFill(i, { pinkOnScreen: true })).not.toBe("pink");
+      expect(shapeFill(i, { pinkOnScreen: true })).not.toBe(
+        shapeFill(i + 1, { pinkOnScreen: true }),
+      );
+    }
   });
 
   it("fills with orange only when the shape means your move", () => {
@@ -219,6 +245,28 @@ describe("marks on an electron", () => {
     return found;
   }
 
+  /** The you star's outline, placed on an electron. */
+  function star({ x, y, r }: { x: number; y: number; r: number }) {
+    return compassPoints(COMPASS_SMALL)
+      .split(" ")
+      .map((pair) => pair.split(",").map(Number))
+      .map(([px = 0, py = 0]) => ({ x: x + (px * r) / 50, y: y + (py * r) / 50 }));
+  }
+
+  function inside(p: { x: number; y: number }, polygon: { x: number; y: number }[]): boolean {
+    let found = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const a = polygon[i]!;
+      const b = polygon[j]!;
+      if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
+        found = !found;
+      }
+    }
+    return found;
+  }
+
+  const AWAY = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4 + 0.1);
+
   it.each([
     [13, 1],
     [14, 1],
@@ -227,16 +275,30 @@ describe("marks on an electron", () => {
   ])(
     "keeps the hand, the you star and the Mood clear of the initials (radius %i, text ×%f)",
     (radius, unit) => {
-      const { hand, you, mood } = electronMarks(radius, unit);
-      for (const p of initialsBox(unit)) {
-        expect(
-          Math.abs(p.x - hand.x) / hand.rx + Math.abs(p.y - hand.y) / hand.ry,
-        ).toBeGreaterThanOrEqual(1);
-        expect(Math.hypot(p.x - you.x, p.y - you.y)).toBeGreaterThanOrEqual(you.r);
-        expect(Math.hypot(p.x - mood.x, p.y - mood.y)).toBeGreaterThanOrEqual(mood.r);
+      for (const away of AWAY) {
+        const { hand, you, mood } = electronMarks(radius, unit, { away, you: true });
+        const outline = star(you);
+        for (const p of initialsBox(unit)) {
+          expect(
+            Math.abs(p.x - hand.x) / hand.rx + Math.abs(p.y - hand.y) / hand.ry,
+          ).toBeGreaterThanOrEqual(1);
+          expect(inside(p, outline)).toBe(false);
+          expect(Math.hypot(p.x - mood.x, p.y - mood.y)).toBeGreaterThanOrEqual(mood.r);
+        }
       }
     },
   );
+
+  it("draws the you star at 16px or more, anchored on its own disc's rim", () => {
+    for (const unit of [1, 1.1, 1.25]) {
+      const { you } = electronMarks(14, unit);
+      expect((you.r * 2) / unit).toBeGreaterThanOrEqual(16);
+      // Its inward diagonal point reaches inside the rim: the star bites its own disc.
+      const inward = Math.hypot(you.x, you.y) - (you.r * COMPASS_SMALL.diagonal) / 50;
+      expect(inward).toBeLessThan(14);
+      expect(inward).toBeGreaterThan(14 - 4);
+    }
+  });
 
   it("makes the hand's diamond big enough to hold its number at 12px", () => {
     const { hand } = electronMarks(14, 1);
@@ -244,13 +306,77 @@ describe("marks on an electron", () => {
     expect(3.5 / hand.rx + 4.5 / hand.ry).toBeLessThanOrEqual(1);
   });
 
-  it("puts the hand upper left, you upper right and the Mood lower right", () => {
-    const { hand, you, mood } = electronMarks(14);
-    expect(hand.x).toBeLessThan(0);
-    expect(hand.y).toBeLessThan(0);
-    expect(you.x).toBeGreaterThan(0);
-    expect(you.y).toBeLessThan(0);
-    expect(mood.x).toBeGreaterThan(0);
-    expect(mood.y).toBeGreaterThan(0);
+  it("puts you upper right, the hand upper left and the Mood lower right on a lone electron", () => {
+    const { you, hand, mood } = electronMarks(14);
+    expect([Math.sign(you.x), Math.sign(you.y)]).toEqual([1, -1]);
+    expect([Math.sign(hand.x), Math.sign(hand.y)]).toEqual([-1, -1]);
+    expect([Math.sign(mood.x), Math.sign(mood.y)]).toEqual([1, 1]);
+  });
+
+  it("turns the marks to the free side in a cluster, the you star first", () => {
+    const right = electronMarks(14, 1, { away: 0.3 });
+    expect([Math.sign(right.hand.x), Math.sign(right.hand.y)]).toEqual([1, 1]);
+    const yours = electronMarks(14, 1, { away: 0.3, you: true });
+    expect([Math.sign(yours.you.x), Math.sign(yours.you.y)]).toEqual([1, 1]);
+    expect([yours.hand.x, yours.hand.y]).not.toEqual([yours.you.x, yours.you.y]);
+    expect(Math.sign(yours.hand.x)).toBe(1);
+  });
+
+  it("bites only its own disc in a crowded orbit (15 people on Neutral)", () => {
+    const layout = layoutOrbit(2, 15, false);
+    const discs = [...layout.seats, ...(layout.extra ? [layout.extra] : [])];
+    const reach = ELECTRON_RADIUS + 1;
+    layout.seats.forEach((seat, i) => {
+      for (const you of [false, true]) {
+        const marks = electronMarks(ELECTRON_RADIUS, 358 / 326, {
+          away: markAway(layout, seat),
+          you,
+        });
+        const at = (m: { x: number; y: number }) => ({ x: seat.x + m.x, y: seat.y + m.y });
+        const hand = at(marks.hand);
+        const outline = star(marks.you).map(at);
+        discs.forEach((other, j) => {
+          if (j === i) return;
+          // The free side holds one mark: someone else's hand, or your star.
+          if (!you) {
+            expect(handCrosses(hand, marks.hand, other, reach), `hand of ${i} on ${j}`).toBe(false);
+          }
+          if (you) {
+            for (const p of outline) {
+              expect(
+                Math.hypot(other.x - p.x, other.y - p.y),
+                `star of ${i} on ${j}`,
+              ).toBeGreaterThanOrEqual(reach);
+            }
+          }
+        });
+      }
+    });
   });
 });
+
+/** Whether a diamond centred at `c` with half-diagonals rx, ry overlaps a disc. */
+function handCrosses(
+  c: { x: number; y: number },
+  { rx, ry }: { rx: number; ry: number },
+  disc: { x: number; y: number },
+  r: number,
+): boolean {
+  // Sample the diamond's edges and test each point against the disc.
+  const corners = [
+    { x: c.x, y: c.y - ry },
+    { x: c.x + rx, y: c.y },
+    { x: c.x, y: c.y + ry },
+    { x: c.x - rx, y: c.y },
+  ];
+  for (let k = 0; k < 4; k++) {
+    const a = corners[k]!;
+    const b = corners[(k + 1) % 4]!;
+    for (let t = 0; t <= 1; t += 0.05) {
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t;
+      if (Math.hypot(x - disc.x, y - disc.y) < r) return true;
+    }
+  }
+  return Math.abs(disc.x - c.x) / rx + Math.abs(disc.y - c.y) / ry < 1;
+}

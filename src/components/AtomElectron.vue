@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // One person as an electron in a drawing (AtomicOrbitLanguage.md): an ink-outlined disc
-// with initials, their Mood at the lower right, a numbered sky diamond for a raised hand,
-// the compass star at the upper right when it's you, and the spark ring while they have
-// the Floor. Lives inside an SVG; the drawing around it is hidden from screen readers,
-// which hear the people from the page's text instead. Its text sizes come from the
-// drawing's root (useDiagramText), so they never render below 12px; `unit` scales the
-// marks that hold text along with it.
+// with initials, their Mood, a numbered sky diamond for a raised hand, the compass star
+// on the rim when it's you, and the spark ring while they have the Floor. Every diagram
+// draws its people with this. Lives inside an SVG; the drawing around it is hidden from
+// screen readers, which hear the people from the page's text instead. Its text sizes come
+// from the drawing's root (useDiagram), so they never render below 12px, and the marks
+// that hold text scale with them (design/shapes.ts electronMarks).
 import { computed } from "vue";
 import { electronMarks } from "../design/shapes";
 import { initials } from "../lib/electron";
+import { useDiagramUnit } from "../lib/useDiagram";
 import { MOODS, type Mood } from "../room/mood";
 import ShapeGlyph from "./ShapeGlyph.vue";
 
@@ -26,12 +27,15 @@ const props = defineProps<{
   /** A Host or Co-Host who isn't Playing, seeing a choice before the reveal. */
   peek?: boolean;
   radius?: number;
-  /** Drawing units per CSS px of text, from the drawing's useDiagramText. */
-  unit?: number;
+  /** The free side in a cluster (radians), which its marks face; see electronMarks. */
+  away?: number;
 }>();
 
+const unit = useDiagramUnit();
 const r = computed(() => props.radius ?? 13);
-const marks = computed(() => electronMarks(r.value, props.unit ?? 1));
+const marks = computed(() =>
+  electronMarks(r.value, unit.value, { away: props.away, you: props.you }),
+);
 const label = computed(() => (props.name.startsWith("+") ? props.name : initials(props.name)));
 const emoji = computed(() => MOODS.find((m) => m.id === props.mood)?.emoji ?? null);
 </script>

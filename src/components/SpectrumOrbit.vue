@@ -7,8 +7,8 @@
 // the group of them is named with every count.
 import { Toggle, ToggleGroup } from "@ui-sdk/vue/toggle";
 import { computed, ref, watch } from "vue";
-import { compassPoints, electronMarks } from "../design/shapes";
-import { type FloorMarks, initials } from "../lib/electron";
+import { compassPoints } from "../design/shapes";
+import type { FloorMarks } from "../lib/electron";
 import {
   ELECTRON_RADIUS,
   labelPoint,
@@ -23,12 +23,13 @@ import {
   VIEW,
   CENTER,
   ARC_RADIUS,
+  markAway,
 } from "../lib/orbit";
-import { useDiagramText } from "../lib/useDiagramText";
-import { MOODS, type Mood } from "../room/mood";
+import { useDiagram } from "../lib/useDiagram";
+import type { Mood } from "../room/mood";
 import { nearestNotch, SPECTRUM_NOTCHES } from "../room/spectrum";
 import Electron from "./Electron.vue";
-import ShapeGlyph from "./ShapeGlyph.vue";
+import AtomElectron from "./AtomElectron.vue";
 
 const props = defineProps<{
   people: { personId: string; nickname: string; position: number }[];
@@ -54,12 +55,7 @@ const BURST = Array.from({ length: 8 }, (_, i) => {
 const BUTTON_MAX = 96;
 
 // Text sized apart from the drawing, so it never renders below 12px (design/diagramText.ts).
-const stage = ref<HTMLElement | null>(null);
-const text = useDiagramText(stage, VIEW.width);
-const electronMark = computed(() => electronMarks(ELECTRON_RADIUS, text.unit.value));
-
-const moodEmoji = (personId: string) =>
-  MOODS.find((m) => m.id === props.moods[personId])?.emoji ?? null;
+const { root, vars } = useDiagram(VIEW.width, () => props.youId);
 
 const yourNotch = computed(() =>
   props.youId !== null && props.yourPosition !== null ? nearestNotch(props.yourPosition) : null,
@@ -140,13 +136,12 @@ const summary = computed(() =>
 const listed = computed(() => orbits.value.find((orbit) => orbit.fallback) ?? null);
 
 const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
-const poleClass = (notch: number) =>
-  notch < 2 ? "is-disagree" : notch > 2 ? "is-agree" : "is-neutral";
+const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree" : "surface");
 </script>
 
 <template>
   <div class="dr-orbit" :style="{ '--pill-max': pct(PILL_MAX_WIDTH, VIEW.width) }">
-    <div ref="stage" class="dr-orbit__stage" :style="text.vars.value">
+    <div ref="root" class="dr-orbit__stage" :style="vars">
       <svg
         class="dr-orbit__drawing"
         :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`"
@@ -213,55 +208,27 @@ const poleClass = (notch: number) =>
               :class="{ 'is-bobbing': !orbit.isOpen }"
               :style="electron.bob"
             >
-              <circle
-                v-if="marks(electron.person.personId).speaking"
-                class="dr-orbit__speaking"
-                r="19"
+              <AtomElectron
+                :x="0"
+                :y="0"
+                :radius="ELECTRON_RADIUS"
+                :name="electron.person.nickname"
+                :fill="poleFill(orbit.index)"
+                :mood="moods[electron.person.personId] ?? null"
+                :you="electron.person.you"
+                :away="markAway(orbit.layout, electron)"
+                v-bind="marks(electron.person.personId)"
               />
-              <circle class="dr-orbit__disc" :class="poleClass(orbit.index)" :r="ELECTRON_RADIUS" />
-              <text
-                class="dr-orbit__initials"
-                :class="poleClass(orbit.index)"
-                dominant-baseline="central"
-              >
-                {{ initials(electron.person.nickname) }}
-              </text>
-              <text
-                v-if="moodEmoji(electron.person.personId)"
-                class="dr-orbit__mood"
-                :x="electronMark.mood.x"
-                :y="electronMark.mood.y"
-                dominant-baseline="central"
-              >
-                {{ moodEmoji(electron.person.personId) }}
-              </text>
-              <ShapeGlyph
-                v-if="electron.person.you"
-                name="you"
-                :x="electronMark.you.x"
-                :y="electronMark.you.y"
-                :size="electronMark.you.r * 2"
-              />
-              <g
-                v-if="marks(electron.person.personId).hand"
-                :transform="`translate(${electronMark.hand.x} ${electronMark.hand.y})`"
-              >
-                <path class="dr-orbit__hand" :d="electronMark.hand.d" />
-                <text class="dr-orbit__hand-number" dominant-baseline="central">
-                  {{ marks(electron.person.personId).hand }}
-                </text>
-              </g>
             </g>
           </g>
-          <g
+          <AtomElectron
             v-if="orbit.extra"
-            :transform="`translate(${orbit.extra.x.toFixed(2)} ${orbit.extra.y.toFixed(2)})`"
-          >
-            <circle class="dr-orbit__disc is-neutral" :r="ELECTRON_RADIUS" />
-            <text class="dr-orbit__initials is-neutral" dominant-baseline="central">
-              +{{ orbit.layout.overflow }}
-            </text>
-          </g>
+            :x="orbit.extra.x"
+            :y="orbit.extra.y"
+            :radius="ELECTRON_RADIUS"
+            :name="`+${orbit.layout.overflow}`"
+            fill="surface"
+          />
 
           <text
             class="dr-orbit__label"

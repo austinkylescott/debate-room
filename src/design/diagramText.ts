@@ -3,7 +3,7 @@
 // along with everything else, so text set at 12 drawing units renders at 11px when the
 // drawing is 92% of its design width. Each size here is what the text renders at, never
 // less: the drawing's text grows in drawing units as the drawing shrinks (DESIGN.md's
-// 12px Floor Rule). useDiagramText.ts measures the drawing and applies these.
+// 12px Floor Rule). lib/useDiagram.ts measures the drawing and applies these.
 
 /** Rendered sizes, in CSS px, for every kind of text a diagram draws. */
 export const DIAGRAM_TEXT = {
@@ -24,13 +24,20 @@ export const DIAGRAM_TEXT = {
 export type DiagramTextKind = keyof typeof DIAGRAM_TEXT;
 
 /**
+ * How wide a full-width diagram renders at 390: the 358px content column less a card's
+ * 16px padding on each side. Text assumes this width until the drawing is measured, so the
+ * first paint on a phone is never below 12px.
+ */
+export const PHONE_DIAGRAM_WIDTH = 326;
+
+/**
  * Drawing units per rendered CSS px for text, never under 1: text keeps its design size
  * on a drawing at full width or wider, and grows in drawing units on a narrower one.
- * Before the drawing is measured (rendered 0), the design size.
+ * Before the drawing is measured (rendered 0), it's taken to be at its phone width.
  */
 export function textUnit(viewWidth: number, renderedWidth: number): number {
-  if (!(renderedWidth > 0)) return 1;
-  return Math.max(1, viewWidth / renderedWidth);
+  const width = renderedWidth > 0 ? renderedWidth : Math.min(viewWidth, PHONE_DIAGRAM_WIDTH);
+  return Math.max(1, viewWidth / width);
 }
 
 /** What `px` of diagram text renders at, in CSS px, on a drawing this wide. */

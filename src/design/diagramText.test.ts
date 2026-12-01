@@ -1,7 +1,13 @@
 // Diagram text is sized apart from the drawing (DESIGN.md's 12px Floor Rule): an SVG scales
 // its text with it, so text set in drawing units shrinks when the drawing does.
 import { describe, expect, it } from "vite-plus/test";
-import { DIAGRAM_TEXT, diagramTextVars, renderedPx, textUnit } from "./diagramText";
+import {
+  DIAGRAM_TEXT,
+  PHONE_DIAGRAM_WIDTH,
+  diagramTextVars,
+  renderedPx,
+  textUnit,
+} from "./diagramText";
 
 /** Every diagram, its drawing's width, and how wide it renders in a 358px content column. */
 const DIAGRAMS = [
@@ -41,8 +47,11 @@ describe("diagram text", () => {
     expect(renderedPx(12, 358, 326)).toBeCloseTo(12);
   });
 
-  it("falls back to the design size before the drawing has been measured", () => {
-    expect(textUnit(358, 0)).toBe(1);
+  it("assumes the phone's width before the drawing has been measured, so 390 never flashes small", () => {
+    expect(textUnit(358, 0)).toBeCloseTo(358 / PHONE_DIAGRAM_WIDTH);
+    const unmeasured = parseFloat(diagramTextVars(358, 0)["--dr-text-initials"] ?? "0");
+    expect(unmeasured * (PHONE_DIAGRAM_WIDTH / 358)).toBeCloseTo(12);
+    expect(textUnit(86, 0)).toBe(1);
   });
 
   it("hands each size to CSS as a custom property in drawing units", () => {

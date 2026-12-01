@@ -67,7 +67,7 @@ const chairChoices = computed(() =>
     const seated = person.personId === chair.value?.challenger.personId;
     return {
       value: person.personId,
-      label: seated ? `${person.nickname} (in the chair)` : person.nickname,
+      label: seated ? `${person.nickname} (in the Chair)` : person.nickname,
       disabled: seated,
     };
   }),
@@ -91,7 +91,7 @@ const advanceLabel = computed(() => {
     <h1>{{ stage.prompt.text }}</h1>
 
     <template v-if="!over">
-      <!-- The Center as the nucleus, the chair on its bond, the Challengers on the shell -->
+      <!-- The Center as the nucleus, the Chair on its bond, the Challengers on the shell -->
       <SurroundedAtom
         :surrounded="surrounded"
         :moods="stage.moods"
@@ -99,7 +99,7 @@ const advanceLabel = computed(() => {
         :you-id="personId"
       />
 
-      <!-- The Center and the chair, by name, with the exchange timer and the votes -->
+      <!-- The Center and the Chair, by name, with the Exchange timer and the votes -->
       <div class="pair surrounded">
         <div class="seat">
           <p class="eyebrow">Center</p>
@@ -113,7 +113,7 @@ const advanceLabel = computed(() => {
           <p v-else class="muted">Waiting for a Center to step up</p>
         </div>
         <div class="seat">
-          <p class="eyebrow">The chair</p>
+          <p class="eyebrow">The Chair</p>
           <template v-if="chair">
             <Electron
               :name="chair.challenger.nickname"
@@ -148,12 +148,12 @@ const advanceLabel = computed(() => {
         <template v-else-if="isCenter">
           <p class="muted">You're the Center: defend the Prompt.</p>
           <button v-if="chair" type="button" @click="send({ type: 'yield-chair' })">
-            Yield this exchange
+            Yield this Exchange
           </button>
         </template>
         <template v-else-if="inChair">
           <p class="muted">You have the chair. Make your case.</p>
-          <button type="button" @click="send({ type: 'yield-chair' })">Yield the chair</button>
+          <button type="button" @click="send({ type: 'yield-chair' })">Yield the Chair</button>
         </template>
         <template v-else>
           <button
@@ -162,10 +162,10 @@ const advanceLabel = computed(() => {
             type="button"
             @click="send({ type: 'take-chair' })"
           >
-            Take the chair
+            Take the Chair
           </button>
           <p v-else-if="!chair" class="muted">
-            You just had the chair. Someone else needs a turn first.
+            You just had the Chair. Someone else needs a turn first.
           </p>
           <button
             v-if="canVote"
@@ -178,14 +178,14 @@ const advanceLabel = computed(() => {
         </template>
       </div>
       <p v-else-if="isSpectator" class="muted">
-        You're a Spectator: you watch the chair and the votes.
+        You're a Spectator: you watch the Chair and the votes.
       </p>
       <p v-else-if="!isHost" class="muted">
         You joined mid-Prompt: you'll be in from the next one.
       </p>
 
       <p v-if="surrounded.cooldown && !onCooldown" class="muted small">
-        {{ surrounded.cooldown.nickname }} just had the chair and waits for someone else's turn.
+        {{ surrounded.cooldown.nickname }} just had the Chair and waits for someone else's turn.
       </p>
 
       <ul v-if="surrounded.exchanges.length" class="moves small">
@@ -201,7 +201,7 @@ const advanceLabel = computed(() => {
     <template v-if="surrounded.summary">
       <h2>
         {{ surrounded.summary.exchanges }}
-        {{ surrounded.summary.exchanges === 1 ? "exchange" : "exchanges" }}
+        {{ surrounded.summary.exchanges === 1 ? "Exchange" : "Exchanges" }}
       </h2>
       <table v-if="surrounded.exchanges.length" class="summary">
         <tbody>
@@ -227,14 +227,14 @@ const advanceLabel = computed(() => {
         />
         <SelectField
           v-if="surrounded.center"
-          label="Put in the chair"
+          label="Put in the Chair"
           placeholder="Choose a Challenger"
           :options="chairChoices"
           :model-value="null"
           @update:model-value="(id) => id && send({ type: 'seat-challenger', personId: id })"
         />
         <button v-if="chair" type="button" @click="send({ type: 'end-exchange' })">
-          End this exchange
+          End this Exchange
         </button>
       </template>
       <button

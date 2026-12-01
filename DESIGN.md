@@ -177,7 +177,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Tertiary
 
-- **Avocado** (avocado), **Atomic Pink** (pink) and **Sky** (sky): the rest of the five shape fills, with on-avocado, on-pink and on-sky for text on them. Sky is also the raised-hand diamond's fixed fill.
+- **Avocado** (avocado), **Atomic Pink** (pink, at most one shape per screen) and **Sky** (sky): the rest of the five shape fills, with on-avocado, on-pink and on-sky for text on them. Sky is also the raised-hand diamond's fixed fill.
 - **On- tokens:** every fill has one, dark enough for 4.5:1 on that fill in both themes: Espresso (#1a0f08) on the warm fills (on-mustard, on-pink, on-primary) and Deep Ink (#10181c) on the cool ones (on-teal, on-avocado, on-sky).
 - **Poles:** Disagree is a deep teal-blue (disagree) and Agree is mustard (agree), each outlined in ink, with on-disagree and on-agree for initials. They differ strongly in lightness so they hold for colour-blind viewers.
 - **Tags:** Chill (chill, with a ● shape) and Spicy (spicy, with a ▲ shape). The word is always written out.
@@ -196,7 +196,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 **The Fill-Only Rule.** mustard, teal, avocado, pink and sky never colour text. Text on a coloured shape uses that shape's on- token. Components use tokens only: no raw hex, rgb or named colours.
 
-**The Varying Fill Rule.** A shape's job is fixed; its fill varies. The amoeba always holds the Prompt and the kidney always holds the Floor, but their fills (and every other abstract shape's) rotate through mustard, teal, avocado, pink and sky, per Prompt, Round or surface, so neighbours differ (`shapeFill(seed)` in `src/design/shapes.ts`). Orange fills a shape only when that shape means "your move" (`shapeFill(seed, { yourMove: true })`). Fixed fills stay where colour carries meaning: the pole fills (disagree, agree), the sky raised-hand diamond and ink for the marks. On cream paper the fills fall under 3:1, so a shape that carries meaning keeps its 2px ink outline.
+**The Varying Fill Rule.** A shape's job is fixed; its fill varies. The amoeba always holds the Prompt and the kidney always holds the Floor, but their fills (and every other abstract shape's) rotate through mustard, teal, avocado, pink and sky, per Prompt, Round or surface, so neighbours differ (`shapeFill(seed)` in `src/design/shapes.ts`). Orange fills a shape only when that shape means "your move" (`shapeFill(seed, { yourMove: true })`). **Atomic Pink** goes on at most one shape per screen: once one shape is pink, the rest pick from the other four (`shapeFill(seed, { pinkOnScreen: true })`). Fixed fills stay where colour carries meaning: the pole fills (disagree, agree), the sky raised-hand diamond and ink for the marks. On cream paper the fills fall under 3:1, so a shape that carries meaning keeps its 2px ink outline.
 
 ## Typography
 
@@ -238,20 +238,20 @@ The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data, dr
 - **Amoeba** (varies): holds the Prompt. Its outline breathes over about 11s.
 - **Kidney** (varies): holds the Floor.
 - **Leaf with a spine** (disagree, agree): the poles. **Compass star** (primary): your notch on the Spectrum. **Ball starburst** (ink): every other notch.
-- **Compass star, small** (ink, with a ground edge): **you**. It sits at the upper right of your own electron on every diagram (the Spectrum orbit, Middle Ground's atoms, the Surrounded atom, the Floor's queue), so you can find yourself in a crowd.
+- **Compass star, small** (ink, with a ground edge): **you**. A 16px star with fattened diagonals (`COMPASS_SMALL`) so all eight points survive, anchored on the upper-right rim of your own electron on every diagram (the Spectrum orbit, Middle Ground's atoms, the Surrounded atom, the Floor's queue), so you can find yourself in a crowd. It is never the four-point sparkle, which stays a back-layer accent.
 - **Sky diamond** (sky): a raised hand, numbered with its place in the queue. It means nothing else.
 - **Ball-starburst badge** (varies): a number in the calm centre of a ball-tipped starburst: Round numbers and counts, including the votes to remove a Challenger.
 - **Surfboard**: a countdown. **Bowl** (varies; avocado on the Stage): Middle Ground's middle.
-- **Ring and dot**: Surrounded. The Center is the nucleus, the ring its orbit, the dot on the ring the Chair; an empty Chair is a dashed dot, an open seat.
-- **Dashed outer shell**: people waiting, on the edge of an atom.
-- **Format glyphs** (`GLYPHS` and `FORMAT_GLYPH`): **Spectrum** is two leaf poles at the ends of a notched line, **Middle Ground** the bowl hanging between the two Sides, **Surrounded** ring and dot. They name a Format in the Lineup, the Preview, select items and the Recap.
+- **Ring and dot**: Surrounded. The Center is the nucleus, the ring its orbit, the dot on the ring the Chair; an empty Chair is a dashed dot filled with the surface, an open seat the ring stops at.
+- **Dashed outer shell**: people waiting, on the edge of an atom, as surface-filled discs.
+- **Format glyphs** (`GLYPHS` and `FORMAT_GLYPH`): **Spectrum** is two leaf poles at the ends of a notched line, **Middle Ground** the Stage's bowl (avocado, as on the Stage) with the two Sides' balls at its rim, **Surrounded** ring and dot. They name a Format in the Lineup, the Preview, select items and the Recap.
 - **Boomerangs, sparkles, dots, small starbursts**: back-layer accents in the margins.
 
 Outside the big containers, shapes are Vue components usable on any surface: `ShapeIcon` (a glyph as its own small picture, decorative unless given a label), `ShapeGlyph` (a glyph inside a drawing) and `StarburstBadge` (the badge with its number in HTML). The dev-only page at `/_shapes` shows each one, the fill rule and an electron with its marks.
 
-**Electron marks.** Hand upper left, you upper right, Mood lower right (`electronMarks` in `shapes.ts`), placed so none crosses the initials.
+**Electron marks.** On a lone electron: you upper right, hand upper left, Mood lower right (`electronMarks` in `shapes.ts`), none crossing the initials. In a crowd each electron's marks turn to its free side (out of the orbit, or in toward the notch on an inner ring), so a hand or a you star bites only its own disc.
 
-**Diagram text.** Text in a drawing is sized apart from the drawing (`src/design/diagramText.ts`, `useDiagramText`): an SVG scales its text with it, so each drawing measures itself and sets its initials, notch labels, hand numbers and counts in drawing units that render at their design size, never below 12px. Marks that hold text scale with it.
+**Diagram text.** Text in a drawing is sized apart from the drawing (`src/design/diagramText.ts`, `useDiagram`): an SVG scales its text with it, so each drawing measures itself and sets its initials, notch labels, hand numbers and counts in drawing units that render at their design size, never below 12px. Marks that hold text scale with it.
 
 Controls are pills (radius-pill). Cards lean like a boomerang: corners alternate radius-lg and 8px, and neighbouring cards mirror each other.
 

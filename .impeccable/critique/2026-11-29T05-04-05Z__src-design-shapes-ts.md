@@ -23,9 +23,9 @@ heuristics:
     { "n": 9, "score": 3 },
     { "n": 10, "score": 2 },
   ]
-target_identity: "file:/home/user/debate-room/.claude/worktrees/agent-a3baf2d66ada0eb7d/src/design/shapes.ts"
+target_identity: "file:src/design/shapes.ts"
 target_fingerprint: "sha256:e4d56d91d8cc0154f936945ddf7da4ce9680d28e10512113403fb73b7703b373"
-target_path: /home/user/debate-room/.claude/worktrees/agent-a3baf2d66ada0eb7d/src/design/shapes.ts
+target_path: src/design/shapes.ts
 timestamp: 2026-11-29T05-04-05Z
 slug: src-design-shapes-ts
 ---

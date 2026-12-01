@@ -5,10 +5,11 @@
 // ball-starburst badge beside the Chair counts the votes to remove its Challenger (the
 // sky diamond is a raised hand's alone). Names, the exchange timer and the votes in words stay
 // in the seats below; the drawing is summed up for screen readers in one sentence.
-import { computed, ref } from "vue";
-import { seatsOnOrbit } from "../lib/atoms";
+import { computed } from "vue";
+import { awayFrom, seatsOnOrbit } from "../lib/atoms";
+import { BADGE_MIN_SIZE } from "../design/shapes";
 import type { FloorMarks } from "../lib/electron";
-import { useDiagramText } from "../lib/useDiagramText";
+import { useDiagram } from "../lib/useDiagram";
 import type { Mood } from "../room/mood";
 import type { SurroundedView } from "../room/surrounded";
 import AtomElectron from "./AtomElectron.vue";
@@ -29,11 +30,9 @@ const SHELL = { rx: 160, ry: 100 };
 const CHAIR = { x: CENTER.x, y: CENTER.y - INNER };
 const R = 13;
 /** The votes badge, beside the Chair: big enough that its count's calm centre holds 12px. */
-const VOTES = { x: CHAIR.x + 36, y: CHAIR.y - 8, size: 38 };
+const VOTES = { x: CHAIR.x + 36, y: CHAIR.y - 8, size: BADGE_MIN_SIZE };
 
-const root = ref<HTMLElement | null>(null);
-const text = useDiagramText(root, VIEW.width);
-const isYou = (personId: string) => personId === props.youId;
+const { root, unit, vars, isYou } = useDiagram(VIEW.width, () => props.youId);
 
 const chair = computed(() => props.surrounded.chair);
 const waiting = computed(() =>
@@ -65,7 +64,7 @@ const summary = computed(() => {
     class="dr-atoms dr-atoms--surrounded"
     role="img"
     :aria-label="summary"
-    :style="text.vars.value"
+    :style="vars"
   >
     <svg :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`" aria-hidden="true">
       <ellipse
@@ -94,7 +93,6 @@ const summary = computed(() => {
         fill="surface"
         :mood="moods[surrounded.center.personId] ?? null"
         :you="isYou(surrounded.center.personId)"
-        :unit="text.unit.value"
         v-bind="marks(surrounded.center.personId)"
       />
       <circle
@@ -113,12 +111,12 @@ const summary = computed(() => {
           fill="raised"
           :mood="moods[chair.challenger.personId] ?? null"
           :you="isYou(chair.challenger.personId)"
-          :unit="text.unit.value"
+          :away="-Math.PI / 2"
           v-bind="marks(chair.challenger.personId)"
         />
         <g
           v-if="chair.votes.length"
-          :transform="`translate(${VOTES.x} ${VOTES.y}) scale(${text.unit.value.toFixed(4)})`"
+          :transform="`translate(${VOTES.x} ${VOTES.y}) scale(${unit.toFixed(4)})`"
         >
           <ShapeGlyph name="badge" fill="mustard" :size="VOTES.size" />
           <text class="dr-atoms__votes-number" dominant-baseline="central">
@@ -138,7 +136,7 @@ const summary = computed(() => {
         fill="raised"
         :mood="moods[e.person.personId] ?? null"
         :you="isYou(e.person.personId)"
-        :unit="text.unit.value"
+        :away="awayFrom(CENTER, e)"
         v-bind="marks(e.person.personId)"
       />
       <AtomElectron
@@ -147,7 +145,6 @@ const summary = computed(() => {
         :y="shell.extra.y"
         :name="`+${shell.extra.overflow}`"
         fill="surface"
-        :unit="text.unit.value"
       />
     </svg>
   </div>
