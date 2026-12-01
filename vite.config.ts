@@ -18,9 +18,14 @@ export default defineConfig({
   },
   test: {
     // Tests stub CSS out by default; tokens.test.ts reads the theme tokens as text, and
+    // components/diagrams.test.ts reads the component styles for diagram text sizes, and
     // Disclosure.test.ts reads the button and disclosure rules for the 44px target.
     css: {
-      include: [/src\/styles\/tokens\.css/, /src\/styles\/components\/(button|disclosure)\.css/],
+      include: [
+        /src\/styles\/tokens\.css/,
+        /src\/styles\/components\/(button|disclosure)\.css/,
+        /src\/styles\/components\/[\w-]+\.css/,
+      ],
     },
   },
   plugins: lazyPlugins(() => [vue(), cloudflare()]),

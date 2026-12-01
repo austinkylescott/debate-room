@@ -86,3 +86,8 @@ export function seatsInRows(
   }
   return fit(points, count);
 }
+
+/** The direction (radians) from a cluster's centre to a seat: the free side for its marks. */
+export function awayFrom(center: Point, seat: Point): number {
+  return Math.atan2(seat.y - center.y, seat.x - center.x);
+}

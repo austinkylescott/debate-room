@@ -96,6 +96,7 @@ const advanceLabel = computed(() => {
       :moods="stage.moods"
       :marks="marks"
       :peeking="peeking"
+      :you-id="personId"
     />
 
     <!-- The Sides and the middle, by name -->

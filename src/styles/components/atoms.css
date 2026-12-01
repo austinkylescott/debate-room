@@ -47,22 +47,24 @@
   fill: var(--avocado);
 }
 
-/* Surrounded's bond between the Center and the chair: the exchange, whoever has the Floor. */
+/* Surrounded's bond between the Center and the Chair: the exchange, whoever has the Floor. */
 .dr-atoms__bond {
   stroke: var(--primary);
   stroke-width: 3;
   stroke-linecap: round;
 }
 
-.dr-atoms__votes {
-  fill: var(--sky);
+/* An empty Chair: an open seat, drawn as a dashed dot on the inner orbit. */
+.dr-atoms__seat {
+  fill: var(--surface);
   stroke: var(--ink);
-  stroke-width: 1.5;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
 }
 
 .dr-atoms__votes-number {
-  font: 700 11px var(--font-body);
-  fill: var(--ink);
+  font: 400 var(--dr-text-badge, 12px) var(--font-display);
+  fill: var(--on-mustard);
   text-anchor: middle;
 }
 
@@ -108,7 +110,7 @@
 }
 
 .dr-atom-electron__initials {
-  font: 700 11px var(--font-body);
+  font: 700 var(--dr-text-initials, 12px) var(--font-body);
   text-anchor: middle;
 }
 
@@ -123,7 +125,7 @@
 }
 
 .dr-atom-electron__mood {
-  font-size: 12px;
+  font-size: var(--dr-text-mood, 12px);
   text-anchor: middle;
 }
 
@@ -140,7 +142,8 @@
 }
 
 .dr-atom-electron__hand-number {
-  font: 700 9px var(--font-body);
-  fill: var(--ink);
+  font: 700 var(--dr-text-hand, 12px) var(--font-body);
+  /* Text on the sky diamond takes its on- token (Fill-Only Rule): ink is 2:1 on sky in dark. */
+  fill: var(--on-sky);
   text-anchor: middle;
 }

@@ -12,11 +12,15 @@ colors:
   on-primary: "#1a0f08"
   primary-text: "#ff9a63"
   mustard: "#f5b82e"
+  on-mustard: "#1a0f08"
   teal: "#3fb8a9"
   on-teal: "#10181c"
   avocado: "#a3c255"
+  on-avocado: "#10181c"
   pink: "#ef86b4"
+  on-pink: "#1a0f08"
   sky: "#5bb4e4"
+  on-sky: "#10181c"
   disagree: "#1f6f9e"
   on-disagree: "#ffffff"
   agree: "#f5b82e"
@@ -34,11 +38,15 @@ colors:
   on-primary-light: "#1a0f08"
   primary-text-light: "#a3401a"
   mustard-light: "#f2ad1d"
+  on-mustard-light: "#1a0f08"
   teal-light: "#2f8f8a"
   on-teal-light: "#10181c"
   avocado-light: "#8c9a2e"
+  on-avocado-light: "#10181c"
   pink-light: "#e2739f"
+  on-pink-light: "#1a0f08"
   sky-light: "#4aa3d8"
+  on-sky-light: "#10181c"
   disagree-light: "#1f6f9e"
   on-disagree-light: "#ffffff"
   agree-light: "#f5b82e"
@@ -166,16 +174,17 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Primary
 
-- **Burnt Orange Spark** (primary): the "your move" colour. The screen's one primary action (Raise hand, Lock in, Start Round), whoever has the Floor, your own notch, and the Live and Revealed pills. Text on it uses **Espresso** (on-primary). As text on a ground, use **Ember** (primary-text) instead.
+- **Burnt Orange Spark** (primary): the "your move" colour. The screen's one primary action (Raise hand, Lock in, Start Round), whoever has the Floor, your own notch, and the Live and Revealed pills. It fills a shape only when that shape means your move. Text on it uses **Espresso** (on-primary). As text on a ground, use **Ember** (primary-text) instead.
 
 ### Secondary
 
-- **Atomic Teal** (teal): the spark's cool partner. Holds the calmer surfaces: the Floor kidney and countdown boards. Text on it uses on-teal.
-- **Mustard** (mustard): selection, success, locked-in, highlights and boomerangs. Fill only.
+- **Atomic Teal** (teal): the spark's cool partner, and one of the five shape fills. Text on it uses on-teal.
+- **Mustard** (mustard): selection, success, locked-in and highlights, and one of the five shape fills. Text on it uses on-mustard.
 
 ### Tertiary
 
-- **Avocado** (avocado), **Atomic Pink** (pink, at most one shape per screen) and **Sky** (sky: arrows, small shapes, the raised-hand diamond). All fill only.
+- **Avocado** (avocado), **Atomic Pink** (pink, at most one shape per screen) and **Sky** (sky): the rest of the five shape fills, with on-avocado, on-pink and on-sky for text on them. Sky is also the raised-hand diamond's fixed fill.
+- **On- tokens:** every fill has one, dark enough for 4.5:1 on that fill in both themes: Espresso (#1a0f08) on the warm fills (on-mustard, on-pink, on-primary) and Deep Ink (#10181c) on the cool ones (on-teal, on-avocado, on-sky).
 - **Poles:** Disagree is a deep teal-blue (disagree) and Agree is mustard (agree), each outlined in ink, with on-disagree and on-agree for initials. They differ strongly in lightness so they hold for colour-blind viewers.
 - **Tags:** Chill (chill, with a ● shape) and Spicy (spicy, with a ▲ shape). The word is always written out.
 
@@ -192,6 +201,8 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 **The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange.
 
 **The Fill-Only Rule.** mustard, teal, avocado, pink and sky never colour text. Text on a coloured shape uses that shape's on- token. Components use tokens only: no raw hex, rgb or named colours.
+
+**The Varying Fill Rule.** A shape's job is fixed; its fill varies. The amoeba always holds the Prompt and the kidney always holds the Floor, but their fills (and every other abstract shape's) rotate through mustard, teal, avocado, pink and sky, per Prompt, Round or surface, so neighbours differ (`shapeFill(seed)` in `src/design/shapes.ts`). Orange fills a shape only when that shape means "your move" (`shapeFill(seed, { yourMove: true })`). **Atomic Pink** goes on at most one shape per screen: once one shape is pink, the rest pick from the other four (`shapeFill(seed, { pinkOnScreen: true })`). Fixed fills stay where colour carries meaning: the pole fills (disagree, agree), the sky raised-hand diamond and ink for the marks. On cream paper the fills fall under 3:1, so a shape that carries meaning keeps its 2px ink outline.
 
 ## Typography
 
@@ -230,13 +241,25 @@ Flat by design. Depth comes from overlapping shapes, the three ground layers (gr
 
 ## Shapes
 
-The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data. Every shape has one job, so people learn the set:
+The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data, drawn in a 100×100 box centred on 0,0. Every shape has one job, so people learn the set. A shape's job is fixed and its fill varies (the Varying Fill Rule); "varies" below means one of mustard, teal, avocado, pink or sky, with its on- token for any text on it.
 
-- **Amoeba** (primary): holds the Prompt. Its outline breathes over about 11s.
-- **Kidney** (teal): holds the Floor.
-- **Leaf with a spine**: the poles. **Compass star** (primary): your notch. **Ball starburst** (ink): every other notch.
-- **Surfboard**: a countdown. **Bowl** (avocado): Middle Ground's middle. **Ring and dot**: Surrounded's Center and chair.
+- **Amoeba** (varies): holds the Prompt. Its outline breathes over about 11s.
+- **Kidney** (varies): holds the Floor.
+- **Leaf with a spine** (disagree, agree): the poles. **Compass star** (primary): your notch on the Spectrum. **Ball starburst** (ink): every other notch.
+- **Compass star, small** (ink, with a ground edge): **you**. A 16px star with fattened diagonals (`COMPASS_SMALL`) so all eight points survive, anchored on the upper-right rim of your own electron on every diagram (the Spectrum orbit, Middle Ground's atoms, the Surrounded atom, the Floor's queue), so you can find yourself in a crowd. It is never the four-point sparkle, which stays a back-layer accent.
+- **Sky diamond** (sky): a raised hand, numbered with its place in the queue. It means nothing else.
+- **Ball-starburst badge** (varies): a number in the calm centre of a ball-tipped starburst: Round numbers and counts, including the votes to remove a Challenger.
+- **Surfboard**: a countdown. **Bowl** (varies; avocado on the Stage): Middle Ground's middle.
+- **Ring and dot**: Surrounded. The Center is the nucleus, the ring its orbit, the dot on the ring the Chair; an empty Chair is a dashed dot filled with the surface, an open seat the ring stops at.
+- **Dashed outer shell**: people waiting, on the edge of an atom, as surface-filled discs.
+- **Format glyphs** (`GLYPHS` and `FORMAT_GLYPH`): **Spectrum** is two leaf poles at the ends of a notched line, **Middle Ground** the Stage's bowl (avocado, as on the Stage) with the two Sides' balls at its rim, **Surrounded** ring and dot. They name a Format in the Lineup, the Preview, select items and the Recap.
 - **Boomerangs, sparkles, dots, small starbursts**: back-layer accents in the margins.
+
+Outside the big containers, shapes are Vue components usable on any surface: `ShapeIcon` (a glyph as its own small picture, decorative unless given a label), `ShapeGlyph` (a glyph inside a drawing) and `StarburstBadge` (the badge with its number in HTML). The dev-only page at `/_shapes` shows each one, the fill rule and an electron with its marks.
+
+**Electron marks.** On a lone electron: you upper right, hand upper left, Mood lower right (`electronMarks` in `shapes.ts`), none crossing the initials. In a crowd each electron's marks turn to its free side (out of the orbit, or in toward the notch on an inner ring), so a hand or a you star bites only its own disc.
+
+**Diagram text.** Text in a drawing is sized apart from the drawing (`src/design/diagramText.ts`, `useDiagram`): an SVG scales its text with it, so each drawing measures itself and sets its initials, notch labels, hand numbers and counts in drawing units that render at their design size, never below 12px. Marks that hold text scale with it.
 
 Controls are pills (radius-pill). Cards lean like a boomerang: corners alternate radius-lg and 8px, and neighbouring cards mirror each other.
 

@@ -92,61 +92,8 @@
   }
 }
 
-.dr-orbit__speaking {
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 3;
-}
-
-.dr-orbit__disc {
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-
-.dr-orbit__disc.is-disagree {
-  fill: var(--disagree);
-}
-.dr-orbit__disc.is-agree {
-  fill: var(--agree);
-}
-.dr-orbit__disc.is-neutral {
-  fill: var(--surface);
-}
-
-.dr-orbit__initials {
-  font: 700 11px var(--font-body);
-  text-anchor: middle;
-}
-
-.dr-orbit__initials.is-disagree {
-  fill: var(--on-disagree);
-}
-.dr-orbit__initials.is-agree {
-  fill: var(--on-agree);
-}
-.dr-orbit__initials.is-neutral {
-  fill: var(--ink);
-}
-
-.dr-orbit__mood {
-  font-size: 12px;
-  text-anchor: middle;
-}
-
-.dr-orbit__hand {
-  fill: var(--sky);
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-
-.dr-orbit__hand-number {
-  font: 700 9px var(--font-body);
-  fill: var(--ink);
-  text-anchor: middle;
-}
-
 .dr-orbit__label {
-  font: 600 12px var(--font-body);
+  font: 600 var(--dr-text-label, 12px) var(--font-body);
   fill: var(--muted);
   text-anchor: middle;
 }
@@ -159,6 +106,11 @@
   font: 400 15px var(--font-display);
   fill: var(--ink);
   color: var(--ink);
+}
+
+/* In the drawing, the count is sized apart from it (design/diagramText.ts). */
+.dr-orbit__label .dr-orbit__count {
+  font-size: var(--dr-text-count, 15px);
 }
 
 .dr-orbit__pill {

@@ -120,6 +120,15 @@ async function coHostRoom(baseURL: string) {
 
 const extra: Surface[] = [
   {
+    // The shape vocabulary page (dev only): every glyph, the fill rule and an electron's marks.
+    id: "90-shape-vocabulary",
+    async open(page) {
+      await page.goto("/_shapes");
+      await expect(page.getByRole("heading", { name: "Shape vocabulary" })).toBeVisible();
+      return null;
+    },
+  },
+  {
     id: "01b-home-empty-submit",
     async open(page) {
       await page.goto("/");

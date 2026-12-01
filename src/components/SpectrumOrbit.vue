@@ -8,7 +8,7 @@
 import { Toggle, ToggleGroup } from "@ui-sdk/vue/toggle";
 import { computed, ref, watch } from "vue";
 import { compassPoints } from "../design/shapes";
-import { type FloorMarks, initials } from "../lib/electron";
+import type { FloorMarks } from "../lib/electron";
 import {
   ELECTRON_RADIUS,
   labelPoint,
@@ -23,10 +23,13 @@ import {
   VIEW,
   CENTER,
   ARC_RADIUS,
+  markAway,
 } from "../lib/orbit";
-import { MOODS, type Mood } from "../room/mood";
+import { useDiagram } from "../lib/useDiagram";
+import type { Mood } from "../room/mood";
 import { nearestNotch, SPECTRUM_NOTCHES } from "../room/spectrum";
 import Electron from "./Electron.vue";
+import AtomElectron from "./AtomElectron.vue";
 
 const props = defineProps<{
   people: { personId: string; nickname: string; position: number }[];
@@ -51,8 +54,8 @@ const BURST = Array.from({ length: 8 }, (_, i) => {
 /** The widest an orbit's button gets, in the drawing's units, so neighbours never overlap. */
 const BUTTON_MAX = 96;
 
-const moodEmoji = (personId: string) =>
-  MOODS.find((m) => m.id === props.moods[personId])?.emoji ?? null;
+// Text sized apart from the drawing, so it never renders below 12px (design/diagramText.ts).
+const { vars } = useDiagram(VIEW.width, () => props.youId);
 
 const yourNotch = computed(() =>
   props.youId !== null && props.yourPosition !== null ? nearestNotch(props.yourPosition) : null,
@@ -133,13 +136,12 @@ const summary = computed(() =>
 const listed = computed(() => orbits.value.find((orbit) => orbit.fallback) ?? null);
 
 const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
-const poleClass = (notch: number) =>
-  notch < 2 ? "is-disagree" : notch > 2 ? "is-agree" : "is-neutral";
+const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree" : "surface");
 </script>
 
 <template>
   <div class="dr-orbit" :style="{ '--pill-max': pct(PILL_MAX_WIDTH, VIEW.width) }">
-    <div class="dr-orbit__stage">
+    <div ref="diagram" class="dr-orbit__stage" :style="vars">
       <svg
         class="dr-orbit__drawing"
         :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`"
@@ -206,33 +208,27 @@ const poleClass = (notch: number) =>
               :class="{ 'is-bobbing': !orbit.isOpen }"
               :style="electron.bob"
             >
-              <circle
-                v-if="marks(electron.person.personId).speaking"
-                class="dr-orbit__speaking"
-                r="19"
+              <AtomElectron
+                :x="0"
+                :y="0"
+                :radius="ELECTRON_RADIUS"
+                :name="electron.person.nickname"
+                :fill="poleFill(orbit.index)"
+                :mood="moods[electron.person.personId] ?? null"
+                :you="electron.person.you"
+                :away="markAway(orbit.layout, electron)"
+                v-bind="marks(electron.person.personId)"
               />
-              <circle class="dr-orbit__disc" :class="poleClass(orbit.index)" :r="ELECTRON_RADIUS" />
-              <text class="dr-orbit__initials" :class="poleClass(orbit.index)" y="4">
-                {{ initials(electron.person.nickname) }}
-              </text>
-              <text v-if="moodEmoji(electron.person.personId)" class="dr-orbit__mood" x="11" y="16">
-                {{ moodEmoji(electron.person.personId) }}
-              </text>
-              <g v-if="marks(electron.person.personId).hand" transform="translate(-13 -12)">
-                <path class="dr-orbit__hand" d="M0,-9 L6,0 L0,9 L-6,0Z" />
-                <text class="dr-orbit__hand-number" y="3.5">
-                  {{ marks(electron.person.personId).hand }}
-                </text>
-              </g>
             </g>
           </g>
-          <g
+          <AtomElectron
             v-if="orbit.extra"
-            :transform="`translate(${orbit.extra.x.toFixed(2)} ${orbit.extra.y.toFixed(2)})`"
-          >
-            <circle class="dr-orbit__disc is-neutral" :r="ELECTRON_RADIUS" />
-            <text class="dr-orbit__initials is-neutral" y="4">+{{ orbit.layout.overflow }}</text>
-          </g>
+            :x="orbit.extra.x"
+            :y="orbit.extra.y"
+            :radius="ELECTRON_RADIUS"
+            :name="`+${orbit.layout.overflow}`"
+            fill="surface"
+          />
 
           <text
             class="dr-orbit__label"
@@ -243,7 +239,7 @@ const poleClass = (notch: number) =>
               v-for="(word, w) in orbit.words"
               :key="w"
               :x="orbit.labelAt.x.toFixed(1)"
-              :dy="w ? 14 : 0"
+              :dy="w ? '1.15em' : 0"
             >
               {{ word
               }}<tspan v-if="w === orbit.words.length - 1" class="dr-orbit__count" dx="4">{{

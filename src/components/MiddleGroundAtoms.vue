@@ -6,8 +6,9 @@
 // Playing sees everyone on their Side and an empty bowl (hard rule 4).
 import { computed } from "vue";
 import { SHAPES } from "../design/shapes";
-import { seatsInRows, seatsOnOrbit } from "../lib/atoms";
+import { awayFrom, seatsInRows, seatsOnOrbit } from "../lib/atoms";
 import type { FloorMarks } from "../lib/electron";
+import { useDiagram } from "../lib/useDiagram";
 import type { MiddleGroundView } from "../room/middle-ground";
 import type { Mood } from "../room/mood";
 import AtomElectron from "./AtomElectron.vue";
@@ -18,6 +19,8 @@ const props = defineProps<{
   marks: (personId: string) => FloorMarks;
   /** A Host or Co-Host who isn't Playing, seeing choices before the reveal. */
   peeking: boolean;
+  /** The viewer, whose electron carries the compass star. */
+  youId?: string | null;
 }>();
 
 const VIEW = { width: 358, height: 272 };
@@ -35,6 +38,8 @@ const BOWL_ROWS = [16, 44].map((depth) => ({
   width: 2 * Math.sqrt(BOWL.radius ** 2 - depth ** 2) - 16,
 }));
 const FILLS = ["disagree", "agree"] as const;
+
+const { vars, isYou } = useDiagram(VIEW.width, () => props.youId);
 
 const placed = computed(() => props.middle.people.filter((p) => p.side !== null));
 const onSide = (side: 0 | 1) => placed.value.filter((p) => p.side === side && p.inMiddle !== true);
@@ -85,7 +90,13 @@ const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
 </script>
 
 <template>
-  <div class="dr-atoms dr-atoms--middle" role="img" :aria-label="summary">
+  <div
+    ref="diagram"
+    class="dr-atoms dr-atoms--middle"
+    role="img"
+    :aria-label="summary"
+    :style="vars"
+  >
     <svg :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`" aria-hidden="true">
       <path
         class="dr-atoms__bowl"
@@ -109,6 +120,8 @@ const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
           :name="e.person.nickname"
           :fill="atom.fill"
           :mood="moods[e.person.personId] ?? null"
+          :you="isYou(e.person.personId)"
+          :away="awayFrom(atom.center, e)"
           v-bind="marks(e.person.personId)"
         />
         <AtomElectron
@@ -128,6 +141,8 @@ const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
         :fill="FILLS[e.person.side ?? 0]"
         :peek="peeking"
         :mood="moods[e.person.personId] ?? null"
+        :you="isYou(e.person.personId)"
+        :away="awayFrom(BOWL, e)"
         v-bind="marks(e.person.personId)"
       />
       <AtomElectron

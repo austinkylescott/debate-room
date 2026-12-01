@@ -99,7 +99,7 @@ button.link.danger {
 
 /*
  * One primary per screen (hard rule 2). When the Stage is waiting on your move (Lock in,
- * Take the chair, picking a Side, your Mood Check-in), the Floor's Raise hand steps down.
+ * Take the Chair, picking a Side, your Mood Check-in), the Floor's Raise hand steps down.
  */
 .stage:has(button.primary, .is-your-move) ~ .floor button.primary {
   --btn-bg: transparent;
