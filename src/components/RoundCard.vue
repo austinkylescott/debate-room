@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ask } from "../lib/ask";
-import { computed, ref } from "vue";
+import { useEditRow } from "../lib/useEditRow";
+import { computed, ref, watch } from "vue";
 import type { Pack } from "../content/packs";
 import {
   DEFAULT_SIDES,
@@ -22,6 +23,13 @@ import ArrowGlyph from "./ArrowGlyph.vue";
 import ChoiceCheckbox from "./ChoiceCheckbox.vue";
 import PromptPicker from "./PromptPicker.vue";
 import SelectField from "./SelectField.vue";
+import TextField from "./TextField.vue";
+
+const PROMPT_MESSAGES = { invalid: "Write the Prompt, or Cancel to keep it as it was." };
+const SIDE_MESSAGES = { invalid: "Give this Side a name, so people know where to stand." };
+const TIMER_MESSAGES = {
+  invalid: `Pick ${MIN_EXCHANGE_SECONDS} to ${MAX_EXCHANGE_SECONDS} seconds, in steps of 5.`,
+};
 
 const props = defineProps<{
   round: Round;
@@ -33,8 +41,6 @@ const props = defineProps<{
 const emit = defineEmits<{ send: [intent: LineupIntent] }>();
 
 const pickerOpen = ref(props.round.prompts.length === 0);
-const editingId = ref<string | null>(null);
-const draft = ref("");
 
 function changeFormat(format: Format) {
   emit("send", { type: "set-round-setup", roundId: props.round.id, setup: defaultSetup(format) });
@@ -73,10 +79,14 @@ function changeSurrounded(change: { centerId?: string | null; exchangeSeconds?: 
   });
 }
 
-function startEdit(prompt: Prompt) {
-  editingId.value = prompt.id;
-  draft.value = prompt.text;
-}
+const card = ref<HTMLElement | null>(null);
+/** Edit swaps the Prompt's row for a form: focus goes to its field, then back to Edit. */
+const {
+  editingId,
+  draft,
+  open: openEdit,
+  close: closeEdit,
+} = useEditRow(card, (id) => `[data-edit-prompt="${CSS.escape(id)}"]`, "editField");
 
 function saveEdit(prompt: Prompt) {
   emit("send", {
@@ -86,8 +96,22 @@ function saveEdit(prompt: Prompt) {
     text: draft.value,
     surprise: prompt.surprise,
   });
-  editingId.value = null;
+  void closeEdit();
 }
+
+// Sides and the Exchange timer save on change. Each sits in its own form so a change
+// runs the field's own check first: a bad value shows its error and isn't sent.
+const sideDrafts = ref<[string, string]>(["", ""]);
+const timerDraft = ref("");
+watch(
+  () => props.round.setup,
+  (setup) => {
+    if (setup.format === "middle-ground") sideDrafts.value = [...setup.sides];
+    if (setup.format === "surrounded") timerDraft.value = String(setup.exchangeSeconds);
+  },
+  { immediate: true },
+);
+const checkAndSave = (event: Event) => (event.target as HTMLInputElement).form?.requestSubmit();
 
 async function confirmRemoveRound() {
   const label = `Round ${props.index + 1} (${FORMAT_NAMES[props.round.setup.format]})`;
@@ -100,8 +124,6 @@ async function confirmRemoveRound() {
     }));
   if (yes) emit("send", { type: "remove-round", roundId: props.round.id });
 }
-
-const value = (event: Event) => (event.target as HTMLInputElement).value;
 
 const formatOptions = FORMATS.map((f) => ({ value: f, label: FORMAT_NAMES[f] }));
 /** Surrounded's Center: someone picked now, or whoever steps up when the Round starts. */
@@ -120,7 +142,7 @@ function pickFormat(format: string | null) {
 </script>
 
 <template>
-  <article class="dr-card dr-card--raised stack">
+  <article ref="card" class="dr-card dr-card--raised stack">
     <header class="round-head">
       <h3 class="dr-card__title">Round {{ index + 1 }}</h3>
       <span class="actions">
@@ -156,24 +178,21 @@ function pickFormat(format: string | null) {
     />
 
     <div v-if="round.setup.format === 'middle-ground'" class="pair">
-      <label class="field">
-        <span>Side 1</span>
-        <input
-          :value="round.setup.sides[0]"
+      <form
+        v-for="which in [0, 1] as const"
+        :key="which"
+        @submit.prevent="changeSide(which, sideDrafts[which])"
+      >
+        <TextField
+          v-model="sideDrafts[which]"
+          :label="`Side ${which + 1}`"
+          :messages="SIDE_MESSAGES"
           :maxlength="SIDE_MAX_LENGTH"
+          pattern=".*\S.*"
           required
-          @change="changeSide(0, value($event))"
+          @change="checkAndSave"
         />
-      </label>
-      <label class="field">
-        <span>Side 2</span>
-        <input
-          :value="round.setup.sides[1]"
-          :maxlength="SIDE_MAX_LENGTH"
-          required
-          @change="changeSide(1, value($event))"
-        />
-      </label>
+      </form>
     </div>
 
     <div v-else-if="round.setup.format === 'surrounded'" class="pair">
@@ -185,27 +204,44 @@ function pickFormat(format: string | null) {
           (id) => changeSurrounded({ centerId: id === VOLUNTEER || id === null ? null : id })
         "
       />
-      <label class="field">
-        <span>Exchange timer (seconds)</span>
-        <input
+      <form @submit.prevent="changeSurrounded({ exchangeSeconds: Number(timerDraft) })">
+        <TextField
+          v-model="timerDraft"
+          label="Exchange timer (seconds)"
+          :messages="TIMER_MESSAGES"
           type="number"
           inputmode="numeric"
-          :value="round.setup.exchangeSeconds"
           :min="MIN_EXCHANGE_SECONDS"
           :max="MAX_EXCHANGE_SECONDS"
           step="5"
           required
-          @change="changeSurrounded({ exchangeSeconds: Number(value($event)) })"
+          @change="checkAndSave"
         />
-      </label>
+      </form>
     </div>
 
     <ol v-if="round.prompts.length > 0" class="prompts">
       <li v-for="(prompt, i) in round.prompts" :key="prompt.id">
-        <form v-if="editingId === prompt.id" class="rename-row" @submit.prevent="saveEdit(prompt)">
-          <input v-model="draft" aria-label="Prompt text" :maxlength="PROMPT_MAX_LENGTH" required />
-          <button type="submit">Save</button>
-          <button type="button" @click="editingId = null">Cancel</button>
+        <form
+          v-if="editingId === prompt.id"
+          class="rename-row"
+          @submit.prevent="saveEdit(prompt)"
+          @keydown.esc="closeEdit()"
+        >
+          <TextField
+            ref="editField"
+            v-model="draft"
+            label="Prompt text"
+            hide-label
+            :messages="PROMPT_MESSAGES"
+            :maxlength="PROMPT_MAX_LENGTH"
+            pattern=".*\S.*"
+            required
+          />
+          <span class="rename-row__actions">
+            <button type="submit">Save</button>
+            <button type="button" @click="closeEdit()">Cancel</button>
+          </span>
         </form>
         <template v-else>
           <span class="name">{{ prompt.text }}</span>
@@ -260,7 +296,14 @@ function pickFormat(format: string | null) {
                 <ArrowGlyph direction="down" />
               </button>
             </template>
-            <button type="button" class="link" @click="startEdit(prompt)">Edit</button>
+            <button
+              type="button"
+              class="link"
+              :data-edit-prompt="prompt.id"
+              @click="openEdit(prompt.id, prompt.text)"
+            >
+              Edit
+            </button>
             <button
               type="button"
               class="link danger"

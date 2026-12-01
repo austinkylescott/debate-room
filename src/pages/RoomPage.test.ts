@@ -1,0 +1,110 @@
+// @vitest-environment jsdom
+// A visitor at the Room's door: joining checks the nickname in the page and shows it's
+// waiting on the Room, and the Host PIN form hands focus back to "I'm the Host" on Back.
+import { mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { nextTick, ref, shallowRef } from "vue";
+import type { Intent, Rejection, View } from "../room/room";
+
+const room = {
+  view: shallowRef<View | null>(null),
+  rejection: shallowRef<Rejection | null>(null),
+  status: ref<"connecting" | "open" | "reconnecting" | "missing" | "removed">("open"),
+  recap: shallowRef(null),
+  send: vi.fn<(intent: Intent) => void>(),
+  reconnect: vi.fn(),
+};
+
+// The Room's connection is the boundary: everything on this side of it is real.
+vi.mock("../lib/useRoom", () => ({ useRoom: () => room }));
+
+const { default: RoomPage } = await import("./RoomPage.vue");
+
+const liveVisitorView: View = {
+  phase: "live",
+  you: { role: "visitor" },
+  runsRoom: false,
+  coHost: null,
+  capacity: { joined: 1, limit: 15 },
+  spectatorCapacity: { joined: 0, limit: 25 },
+  waitingRoom: null,
+  lineup: null,
+  preview: null,
+  stage: null,
+  nextRoundId: null,
+  floor: null,
+  seesRecap: false,
+  expiresAt: Date.UTC(2026, 11, 6),
+};
+
+async function settle() {
+  await nextTick();
+  await new Promise((r) => setTimeout(r));
+}
+
+function visit() {
+  room.view.value = liveVisitorView;
+  return mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+}
+
+const button = (wrapper: ReturnType<typeof visit>, name: string | RegExp) =>
+  wrapper.findAll("button").find((b) => b.text().match(name))!;
+const nicknameInput = (wrapper: ReturnType<typeof visit>) =>
+  wrapper.findAll("input").find((i) => i.attributes("autocomplete") === "nickname")!;
+
+beforeEach(() => {
+  room.rejection.value = null;
+  room.status.value = "open";
+  room.send.mockReset();
+  room.send.mockImplementation(() => (room.rejection.value = null));
+});
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("joining a Live Room", () => {
+  it("asks for a nickname in the page when it's left empty, and doesn't knock", async () => {
+    const wrapper = visit();
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await settle();
+    expect(room.send).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Pick a nickname so people know who you are.");
+    expect(document.activeElement).toBe(nicknameInput(wrapper).element);
+  });
+
+  it("shows it's joining until the Room answers, and sends only once", async () => {
+    const wrapper = visit();
+    await nicknameInput(wrapper).setValue("Ada");
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await settle();
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await settle();
+    expect(room.send).toHaveBeenCalledTimes(1);
+    expect(room.send).toHaveBeenCalledWith({ type: "join", nickname: "Ada", as: "participant" });
+    const join = button(wrapper, /Joining the Room/);
+    expect(join.attributes("aria-busy")).toBe("true");
+
+    room.rejection.value = {
+      code: "nickname-taken",
+      message: 'Someone in this Room is already called "Ada". Pick another nickname.',
+    };
+    await settle();
+    expect(button(wrapper, /^Join$/).attributes("aria-busy")).toBeUndefined();
+    expect(nicknameInput(wrapper).attributes("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(nicknameInput(wrapper).element);
+  });
+});
+
+describe("taking back Host control", () => {
+  it("moves focus to the PIN as the form opens, and back to I'm the Host on Back", async () => {
+    const wrapper = visit();
+    await button(wrapper, "I'm the Host").trigger("click");
+    await settle();
+    expect(document.activeElement?.getAttribute("type")).toBe("password");
+
+    await button(wrapper, /^Back$/).trigger("click");
+    await settle();
+    expect(document.activeElement).toBe(button(wrapper, "I'm the Host").element);
+  });
+});

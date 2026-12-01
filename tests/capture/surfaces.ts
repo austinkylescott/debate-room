@@ -73,6 +73,19 @@ async function openAs(page: Page, room: TestRoom, token: string | null) {
   await expect(page.getByText("Connecting to the Room…")).toHaveCount(0);
 }
 
+/**
+ * Holds back one kind of intent the page sends to the Room, so its button stays busy:
+ * everything else goes through both ways. Set it up before the page opens the Room.
+ */
+async function holdIntent(page: Page, type: string) {
+  await page.routeWebSocket(/\/api\/parties\//, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((message) => {
+      if (!String(message).includes(`"type":"${type}"`)) server.send(message);
+    });
+  });
+}
+
 /** A Room with three Participants and two Prompts played, ended with a Recap. */
 async function endedRoom(baseURL: string) {
   const room = await createRoom(baseURL, { hostNickname: "Robin" });
@@ -106,6 +119,99 @@ async function coHostRoom(baseURL: string) {
 }
 
 const extra: Surface[] = [
+  {
+    id: "01b-home-empty-submit",
+    async open(page) {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Create a Room" }).click();
+      await page.mouse.move(0, 0);
+      return null;
+    },
+  },
+  {
+    id: "01c-home-creating",
+    async open(page) {
+      // The Room is never made: the request is held open, so the button stays busy.
+      await page.route("**/api/rooms", () => new Promise(() => {}));
+      await page.goto("/");
+      await page.getByRole("textbox", { name: "Your nickname" }).fill("Robin");
+      await page.getByLabel("Host PIN").fill("4821");
+      await page.getByRole("button", { name: "Create a Room" }).click();
+      await expect(page.getByRole("button", { name: /Creating your Room/ })).toBeVisible();
+      await page.mouse.move(0, 0);
+      return null;
+    },
+  },
+  {
+    id: "06b-visitor-join-empty-submit",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(room, ["Ada"]);
+      await openRoom(page, room, "visitor");
+      await page.getByRole("button", { name: "Join", exact: true }).click();
+      await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
+    id: "06c-visitor-joining",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(room, ["Ada"]);
+      await holdIntent(page, "join");
+      await openRoom(page, room, "visitor");
+      await page.getByRole("textbox", { name: "Your nickname" }).fill("Grace");
+      await page.getByRole("button", { name: "Join", exact: true }).click();
+      await expect(page.getByRole("button", { name: /Joining the Room/ })).toBeVisible();
+      await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
+    id: "10b-visitor-host-pin-checking",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await holdIntent(page, "claim-host-pin");
+      await openRoom(page, room, "visitor");
+      await page.getByRole("button", { name: "I'm the Host" }).click();
+      await page.getByLabel("Your Host PIN").fill("4821");
+      await page.getByRole("button", { name: "Continue as the Host" }).click();
+      await expect(page.getByRole("button", { name: /Checking your PIN/ })).toBeVisible();
+      await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
+    id: "13c-host-planning-edit-prompt-empty",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+      await page.getByRole("textbox", { name: "Prompt text" }).fill("");
+      await page.locator(".rename-row").getByRole("button", { name: "Save" }).click();
+      await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
+    id: "17b-host-waiting-room-rename-empty",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(room, ["Ada Lovelace", "Linus"]);
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Actions for Ada Lovelace" }).click();
+      // On a phone the actions open as a sheet: let it finish rising before pressing.
+      await page.waitForTimeout(500);
+      await page.getByRole("menuitem", { name: "Rename…" }).click();
+      const field = page.getByRole("textbox", { name: "New nickname for Ada Lovelace" });
+      await expect(field).toBeFocused();
+      await field.fill("");
+      await page.locator(".rename-row").getByRole("button", { name: "Save" }).click();
+      await page.mouse.move(0, 0);
+      return room;
+    },
+  },
   {
     // Two Rounds of two Prompts, so the reorder arrows show enabled and disabled side by side.
     id: "13b-host-planning-reorder",
