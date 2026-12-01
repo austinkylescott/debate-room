@@ -31,7 +31,7 @@ vpx tests/capture/scan.ts '^3' all both --port 9301 --out /tmp/scan.json   # eve
 vpx tests/capture/scan.ts 33 --port 9301 --overlay           # also run the browser overlay
 ```
 
-`scan.ts <surface-id|regex> [390x844|1280x800|all] [dark|light|both]` (defaults `390x844 dark`) seeds each state in a headless Chromium with a DevTools port (`--port`, default 9222), runs `impeccable detect --cdp <port> --target <page> --json`, closes the browser and the Room, and prints one compact JSON line per state:
+`scan.ts <surface-id|regex> [390x844|1280x800|all] [dark|light|both]` (defaults `390x844 dark`) seeds each state in a headless Chromium with a DevTools port (`--port`; a free one when left out, and it stops with an error if the one you give is taken), runs `impeccable detect --cdp <port> --target <page> --json`, closes the browser and the Room, and prints one compact JSON line per state:
 
 ```json
 {
@@ -49,11 +49,11 @@ vpx tests/capture/scan.ts 33 --port 9301 --overlay           # also run the brow
 }
 ```
 
-A surface id (or its number, as `06`) scans that one surface; anything else is a regex over ids, scanned one browser at a time, ending with a summary line of the rules still open (`{"states":4,"open":{"low-contrast":1}}`). `--out <file>` also writes every state as one JSON array. It exits 1 if a state failed to seed or scan (its line carries `error`).
+A surface id (or its number, as `06`) scans that one surface; anything else is a regex over ids, scanned one browser at a time, ending with a summary line of the rules still open (`{"states":4,"open":{"low-contrast":1}}`). `--out <file>` also writes every state as one JSON array. It exits 1 if a state failed to seed or scan (its line carries `error`, and the summary counts `errors`); a detect exit code other than 0 (no findings) or 2 (findings) is a failure, never an empty scan. A bad regex, size or theme stops it with a one-line error. Ctrl-C or `kill` closes the browser, the Room and any live-server it started.
 
-Known false positives carry `fp` with a reason (`false-positives.ts`, unit-tested): `hard-offset-shadow` on cards, `.dr-card`, primary buttons, toasts and dialogs (DESIGN.md's lift); `low-contrast` on text whose centre sits over a filled SVG shape (the detector can't see the fill); `kicker-above-heading` on `p.eyebrow` (the house pattern). Read the findings without `fp`.
+Known false positives carry `fp` with a reason (`false-positives.ts`, unit-tested): `hard-offset-shadow` on cards, `.dr-card`, primary buttons, toasts and dialogs (DESIGN.md's lift); `low-contrast` only when, for every element the selector matches, the first thing painted under the text's centre (past the text itself and anything transparent) is an SVG shape with a visible fill, and the text passes AA against that fill (4.5:1, or 3:1 at 24px or 18.66px bold; a translucent fill must pass over both black and white). Anything opaque in between, no fill, or a failing ratio leaves it open; `kicker-above-heading` on `p.eyebrow` (the house pattern). Read the findings without `fp`.
 
-`--overlay` also starts a private Impeccable live-server on `--overlay-port` (default the DevTools port + 1, in a temporary folder, never the shared one), injects its `detect.js` into the page and adds the `[impeccable]` console lines to the state's `overlay`. If the live-server won't start, it says so and scans without the overlay.
+`--overlay` also starts a private Impeccable live-server on `--overlay-port` (a free port when left out; taken → error), in a temporary folder, never the shared one,, injects its `detect.js` into the page and adds the `[impeccable]` console lines to the state's `overlay`. It only trusts `/health` while its own child process is alive. If the live-server won't start, the scan stops with a one-line error.
 
 It expects `vp dev` on `GAUNTLET_PORT` (default 5199) or `CAPTURE_BASE_URL`, like `hold.ts`.
 
@@ -75,9 +75,9 @@ vp run evidence 108 --base main --all-critiques
 Prints one line per problem and exits 1, or prints `ok`:
 
 - `docs/redesign/<N>/` is over 8 MB.
-- `before/` and `after/` don't hold the same `(surface, width, theme)` captures (format and `--top` tiles ignored). A surface the ticket adds is listed, one id per line, in `docs/redesign/<N>/new-surfaces.txt`; one it retires or renames away from, in `retired-surfaces.txt` (a rename goes in both).
-- A critique snapshot the branch adds or changes (`.impeccable/critique/*.md`) has a `/home/` or `/tmp/` path. `--all-critiques` checks every snapshot; the older ones still carry absolute paths.
-- Copy or a test name the branch adds under `src/` (string literals with a space, template text and copy attributes; not comments, classes or roles) uses one of GLOSSARY.md's `_Avoid_` words, whole word, any case. Skipped: words that are glossary terms themselves (Topic), `viewer` and `turn` (real code identifiers), the phrases "screen reader" and "display font", and Pack content in `src/content/` (Prompts, not copy). The lists are in `evidence-checks.ts`.
+- `before/` or `after/` is missing, both hold no captures, or they don't hold the same `(surface, width, theme)` captures (format and `--top` tiles ignored). A surface the ticket adds is listed, one id per line, in `docs/redesign/<N>/new-surfaces.txt`; one it retires or renames away from, in `retired-surfaces.txt` (a rename goes in both).
+- A critique snapshot the branch adds or changes (`.impeccable/critique/*.md`) (renames included) has an absolute path or a `file:` URL (`/home/`, `/Users/`, `/root/`, `/tmp/`, `/private/`, `/workspace/`, `/var/`, `/mnt/`, `/opt/`, `C:\`). `--all-critiques` checks every snapshot; the older ones still carry absolute paths.
+- Copy or a test name the branch adds under `src/` (string literals with a space, template text and copy attributes; not comments, classes or roles) uses one of GLOSSARY.md's `_Avoid_` words, whole word, any case. Skipped: words that are glossary terms themselves (Topic), `viewer` and `turn` in `*.test.ts` files only (real code identifiers the test names describe; UI copy using them still fails), the phrases "screen reader" and "display font", and Pack content in `src/content/` (Prompts, not copy). The lists are in `evidence-checks.ts`.
 
 ## The surfaces
 

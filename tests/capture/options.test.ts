@@ -36,6 +36,14 @@ describe("captureOptions", () => {
     expect(() => captureOptions({ CAPTURE_FORMAT: "webp" }, cwd)).toThrow(/CAPTURE_FORMAT/);
     expect(() => captureOptions({ CAPTURE_TILE: "grid" }, cwd)).toThrow(/CAPTURE_TILE/);
   });
+
+  it("refuses a JPEG quality outside 1–100 and a bad CAPTURE_ONLY regex", () => {
+    for (const q of ["0", "101", "70.5", "high"])
+      expect(() => captureOptions({ CAPTURE_QUALITY: q }, cwd)).toThrow(/CAPTURE_QUALITY/);
+    expect(captureOptions({ CAPTURE_QUALITY: "1" }, cwd).quality).toBe(1);
+    expect(captureOptions({ CAPTURE_QUALITY: "100" }, cwd).quality).toBe(100);
+    expect(() => captureOptions({ CAPTURE_ONLY: "^(3" }, cwd)).toThrow(/CAPTURE_ONLY/);
+  });
 });
 
 describe("extensionFor", () => {

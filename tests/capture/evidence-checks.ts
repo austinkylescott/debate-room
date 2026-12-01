@@ -60,6 +60,7 @@ export function checkPairs(dir: string): string[] {
     ...(after ? [] : [`${dir}/after/ is missing`]),
   ];
   if (!before || !after) return missing;
+  if (before.size === 0 && after.size === 0) return [`${dir}/before/ and after/ hold no captures`];
   const added = readList(join(dir, "new-surfaces.txt"));
   const retired = readList(join(dir, "retired-surfaces.txt"));
   const surface = (key: string) => key.split("--")[0];
@@ -75,24 +76,28 @@ export function checkPairs(dir: string): string[] {
   return reasons;
 }
 
-/** Critique snapshots stay repo-relative: no `/home/` or `/tmp/` paths. */
+/** An absolute filesystem path (Unix home, root, temp or workspace dirs, a Windows drive) or a file: URL. */
+export const ABSOLUTE_PATH =
+  /file:\/|(^|[^\w.])\/(home|Users|root|tmp|private|workspace|var|mnt|opt)\/|(^|[^\w])[A-Za-z]:[\\/]/;
+
+/** Critique snapshots stay repo-relative: no absolute paths or file: URLs. */
 export function checkCritiquePaths(files: { path: string; text: string }[]): string[] {
   const reasons: string[] = [];
   for (const { path, text } of files) {
     const lines = text.split("\n");
-    const n = lines.findIndex((l) => /\/(home|tmp)\//.test(l));
+    const n = lines.findIndex((l) => ABSOLUTE_PATH.test(l));
     if (n >= 0) reasons.push(`${path}:${n + 1} has an absolute path; make it repo-relative`);
   }
   return reasons;
 }
 
 /**
- * Avoid words that are also real code identifiers, so test names that describe the code
- * would only ever false-positive: `viewer` (the person a view function renders for) and
- * `turn` (a Floor turn in src/room/floor.ts). Glossary terms themselves (Topic) are
- * skipped too, by avoidWords.
+ * Avoid words that are also real code identifiers: `viewer` (the person a view function
+ * renders for) and `turn` (a Floor turn in src/room/floor.ts). Skipped only in *.test.ts
+ * files, whose test names describe that code; UI copy using them still fails. Glossary
+ * terms themselves (Topic) are skipped everywhere, by avoidWords.
  */
-export const AVOID_SKIP = new Set(["viewer", "turn"]);
+export const TEST_ONLY_SKIP = new Set(["viewer", "turn"]);
 
 /** Everyday phrases that contain an Avoid word but mean something else. */
 export const ALLOWED_PHRASES = [/\bscreen[- ]readers?\b/gi, /\bdisplay (font|face|type)s?\b/gi];
@@ -106,7 +111,7 @@ export function avoidWords(glossary: string): string[] {
   for (const m of glossary.matchAll(/^_Avoid_:\s*(.+)$/gm))
     for (const word of m[1].split(","))
       if (word.trim()) words.add(word.trim().toLowerCase().replace(/\.$/, ""));
-  return [...words].filter((w) => !terms.has(w) && !AVOID_SKIP.has(w));
+  return [...words].filter((w) => !terms.has(w));
 }
 
 /** Avoid words used whole-word (case-insensitive) in a piece of copy. */
@@ -202,8 +207,11 @@ export function checkGlossary(
       if (!templates.has(file)) templates.set(file, templateLines(readSource(file)));
       inTemplate = templates.get(file)!.has(line);
     }
+    const fileWords = file.endsWith(".test.ts")
+      ? words.filter((w) => !TEST_ONLY_SKIP.has(w))
+      : words;
     for (const copy of copyIn(text, inTemplate)) {
-      const hits = avoidHits(copy, words);
+      const hits = avoidHits(copy, fileWords);
       if (hits.length)
         reasons.push(
           `${file}:${line} uses ${hits.map((h) => `"${h}"`).join(", ")} in "${copy.trim().slice(0, 60)}" (see GLOSSARY.md)`,

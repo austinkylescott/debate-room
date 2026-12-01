@@ -49,7 +49,7 @@ A ticket's PR gets one diff reviewer, covering standards and spec together: the 
 
 ## Critiques (owner-approved process)
 
-- **Cloud sessions with no human browser tab**: an Impeccable critique whose Assessment B uses CDP scans (`tests/capture/scan.ts`) and skips the overlay is a normal, non-degraded critique. Say "overlay: no human tab" in its Run Notes. Persist it with `critique-storage write`, make its paths repo-relative (`vp run evidence` fails on `/home/` or `/tmp/`), and force-add it (`git add -f .impeccable/critique/<file>`).
+- **Cloud sessions with no human browser tab**: an Impeccable critique whose Assessment B uses CDP scans (`tests/capture/scan.ts`) and skips the overlay is a normal, non-degraded critique. Say "overlay: no human tab" in its Run Notes. Persist it with `critique-storage write`, make its paths repo-relative (`vp run evidence` fails on any absolute path or `file:` URL), and force-add it (`git add -f .impeccable/critique/<file>`).
 - **Once per surface**: re-critique a surface after all of that surface's tickets merge (Phase 5 of #94), not per ticket. The score must not regress from the surface's last snapshot.
 
 ## Checkpoints

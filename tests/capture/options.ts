@@ -30,11 +30,22 @@ export function captureOptions(
     throw new Error(`CAPTURE_FORMAT must be png, png8 or jpeg, not "${format}"`);
   if (env.CAPTURE_TILE && env.CAPTURE_TILE !== "viewport")
     throw new Error(`CAPTURE_TILE takes only "viewport", not "${env.CAPTURE_TILE}"`);
+  const quality = Number(env.CAPTURE_QUALITY ?? 70);
+  if (!Number.isInteger(quality) || quality < 1 || quality > 100)
+    throw new Error(
+      `CAPTURE_QUALITY must be a whole number from 1 to 100, not "${env.CAPTURE_QUALITY}"`,
+    );
+  let only: RegExp | null = null;
+  try {
+    only = env.CAPTURE_ONLY ? new RegExp(env.CAPTURE_ONLY) : null;
+  } catch {
+    throw new Error(`CAPTURE_ONLY "${env.CAPTURE_ONLY}" isn't a valid regex`);
+  }
   return {
     dir,
-    only: env.CAPTURE_ONLY ? new RegExp(env.CAPTURE_ONLY) : null,
+    only,
     format,
-    quality: Number(env.CAPTURE_QUALITY ?? 70),
+    quality,
     tile: env.CAPTURE_TILE === "viewport",
     dpr: Number(env.CAPTURE_DPR ?? (isEvidenceDir(dir, cwd) ? 2 : 1)),
   };

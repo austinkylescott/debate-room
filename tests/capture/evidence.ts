@@ -3,7 +3,7 @@
 //   - docs/redesign/<N>/ is at most 8 MB;
 //   - before/ and after/ hold the same (surface, width, theme) captures, except surfaces
 //     listed in new-surfaces.txt (after only) or retired-surfaces.txt (before only);
-//   - critique snapshots the branch adds or changes have no /home/ or /tmp/ paths
+//   - critique snapshots the branch adds, changes or renames have no absolute paths
 //     (--all-critiques checks every one);
 //   - copy and test names the branch adds under src/ avoid GLOSSARY.md's Avoid words.
 // Usage: vp run evidence <N> [--base <ref>] [--all-critiques]. See tests/capture/README.md.
@@ -48,7 +48,7 @@ const mergeBase = git("merge-base", base, "HEAD").trim();
 const critiques = args.includes("--all-critiques")
   ? readdirSync(`${root}.impeccable/critique`).map((f) => `.impeccable/critique/${f}`)
   : [
-      ...git("diff", "--name-only", "--diff-filter=AM", mergeBase, "--", ".impeccable/critique")
+      ...git("diff", "--name-only", "--diff-filter=AMR", mergeBase, "--", ".impeccable/critique")
         .split("\n")
         .filter(Boolean),
       ...untracked(".impeccable/critique"),

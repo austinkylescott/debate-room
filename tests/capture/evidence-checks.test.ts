@@ -93,9 +93,40 @@ describe("checkPairs", () => {
       expect.stringContaining("after/ is missing"),
     ]);
   });
+
+  it("fails when before/ and after/ are both empty", () => {
+    const dir = fixture({ "before/notes.txt": "", "after/notes.txt": "" });
+    expect(checkPairs(dir)).toEqual([expect.stringContaining("hold no captures")]);
+  });
 });
 
 describe("checkCritiquePaths", () => {
+  it.each([
+    "target_path: /home/user/debate-room/src/A.vue",
+    "target_path: /Users/me/debate-room/src/A.vue",
+    "target_path: /root/debate-room/src/A.vue",
+    "scan: /tmp/scan.json",
+    "scan: /private/var/folders/x/scan.json",
+    "repo: /workspace/debate-room",
+    "log: /var/log/x",
+    'target_identity: "file:/home/user/debate-room/src/A.vue"',
+    "url: file:///Users/me/a.html",
+    "target_path: C:\\Users\\me\\debate-room\\src\\A.vue",
+    "target_path: D:/work/debate-room/src/A.vue",
+  ])("flags %s", (line) => {
+    expect(checkCritiquePaths([{ path: "a.md", text: line }])).toEqual([
+      expect.stringMatching(/^a\.md:1 has an absolute path/),
+    ]);
+  });
+
+  it.each([
+    "target_path: src/components/HostPinForm.vue",
+    "see https://example.com/home/page and color: var(--ink)",
+    "ratio 4.5:1, at 12:30",
+  ])("leaves %s alone", (line) => {
+    expect(checkCritiquePaths([{ path: "a.md", text: line }])).toEqual([]);
+  });
+
   it("fails a snapshot with a /home/ or /tmp/ path, naming the line", () => {
     expect(
       checkCritiquePaths([
@@ -137,10 +168,10 @@ describe("avoidWords", () => {
     expect(words.filter((w) => w === "moderator")).toHaveLength(1);
   });
 
-  it("skips words that are glossary terms or code identifiers", () => {
+  it("skips words that are glossary terms themselves", () => {
     const words = avoidWords(GLOSSARY);
     expect(words).not.toContain("topic");
-    expect(words).not.toContain("turn");
+    expect(words).toContain("turn");
   });
 });
 
@@ -230,6 +261,32 @@ describe("checkGlossary", () => {
       expect.stringMatching(/^src\/A\.vue:2 uses "lobby"/),
       expect.stringMatching(/^src\/A\.vue:5 uses "admin"/),
       expect.stringMatching(/^src\/a\.test\.ts:1 uses "admin"/),
+    ]);
+  });
+
+  it("skips code-identifier words (viewer, turn) only in test files", () => {
+    const vue = `<template>\n  <p>Someone else needs a turn first.</p>\n</template>\n`;
+    const reasons = checkGlossary(
+      [
+        { file: "src/S.vue", line: 2, text: "  <p>Someone else needs a turn first.</p>" },
+        { file: "src/room/s.ts", line: 9, text: `message: "Wait for the viewer to answer",` },
+        {
+          file: "src/room/floor.test.ts",
+          line: 3,
+          text: `it("gives each new turn the set time", () => {`,
+        },
+        {
+          file: "src/room/view.test.ts",
+          line: 4,
+          text: `it("shows a Playing viewer their choice", () => {`,
+        },
+      ],
+      ["turn", "viewer"],
+      () => vue,
+    );
+    expect(reasons).toEqual([
+      expect.stringMatching(/^src\/S\.vue:2 uses "turn"/),
+      expect.stringMatching(/^src\/room\/s\.ts:9 uses "viewer"/),
     ]);
   });
 
