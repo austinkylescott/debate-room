@@ -143,6 +143,7 @@
 
 .dr-atom-electron__hand-number {
   font: 700 var(--dr-text-hand, 12px) var(--font-body);
-  fill: var(--ink);
+  /* Text on the sky diamond takes its on- token (Fill-Only Rule): ink is 2:1 on sky in dark. */
+  fill: var(--on-sky);
   text-anchor: middle;
 }
