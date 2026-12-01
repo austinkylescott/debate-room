@@ -720,6 +720,9 @@ function pinLocked(remainingMs: number): Rejection {
   };
 }
 
+/** The lockout rule in the host's voice, for the PIN form's help: it never drifts from the rule. */
+export const PIN_LOCKOUT_RULE = `After ${PIN_MAX_FAILURES} wrong tries, PIN entry pauses for ${minutes(PIN_LOCKOUT_MS)}.`;
+
 /** "10 minutes", rounded up so a lockout never reads as shorter than it is. */
 function minutes(ms: number): string {
   const count = Math.ceil(ms / 60_000);

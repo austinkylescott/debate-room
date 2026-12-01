@@ -6,7 +6,7 @@
 // Room's own lockout rule (src/room/room.ts) is never a surprise.
 import { computed, onMounted, ref, watch } from "vue";
 import { rejectedField } from "../lib/rejectedField";
-import { PIN_LOCKOUT_MS, PIN_MAX_FAILURES, type Rejection } from "../room/room";
+import { PIN_LOCKOUT_RULE, type Rejection } from "../room/room";
 import BusyButton from "./BusyButton.vue";
 import PinField from "./PinField.vue";
 
@@ -20,10 +20,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ submit: [pin: string]; back: [] }>();
 
-const help =
-  "The PIN you chose when you created this Room. " +
-  `After ${PIN_MAX_FAILURES} wrong tries, PIN entry pauses for ${PIN_LOCKOUT_MS / 60_000} minutes. ` +
-  "Your Host link always gets you in.";
+const help = `The PIN you chose when you created this Room. ${PIN_LOCKOUT_RULE} Your Host link always gets you in.`;
 
 const pin = ref("");
 const field = ref<InstanceType<typeof PinField> | null>(null);
