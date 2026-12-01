@@ -5,6 +5,7 @@ import {
   type Actor,
   type CreateRoomInput,
   type Intent,
+  PIN_LOCKOUT_RULE,
   type RoomState,
   viewFor,
 } from "./room";
@@ -151,9 +152,7 @@ describe("Host PIN recovery", () => {
   it("rejects a wrong PIN, says how many tries are left, and leaves the device a visitor", () => {
     const result = apply(liveRoom(), claimHostWithPin("0000"), newPhone, 10_000);
     expect(result.rejection?.code).toBe("wrong-pin");
-    expect(result.rejection?.message).toBe(
-      "That PIN isn't right. 4 more tries before PIN entry pauses for 10 minutes.",
-    );
+    expect(result.rejection?.message).toBe("That PIN isn't right. 4 tries left.");
     expect(viewFor(result.state, newPhone).you.role).toBe("visitor");
   });
 
@@ -161,24 +160,43 @@ describe("Host PIN recovery", () => {
     const result = apply(lockedOutRoom(), claimHostWithPin(HOST_PIN), newPhone, 10_001);
     expect(result.rejection?.code).toBe("pin-locked");
     expect(result.rejection?.message).toBe(
-      "Too many wrong PINs, so PIN entry is paused for 10 minutes. Your Host link still gets you in.",
+      "PIN entry is paused for 10 more minutes. Your Host link still gets you in.",
     );
     expect(viewFor(result.state, newPhone).you.role).toBe("visitor");
   });
 
-  it("says one more try on the last one, and how long is left of a lockout", () => {
+  it("says one try left on the last one, and how long is left of a lockout", () => {
     const state = Array.from({ length: 3 }).reduce<RoomState>(
       (current) => apply(current, claimHostWithPin("0000"), newPhone, 10_000).state,
       liveRoom(),
     );
-    expect(apply(state, claimHostWithPin("0000"), newPhone, 10_000).rejection?.message).toContain(
-      "1 more try before",
+    expect(apply(state, claimHostWithPin("0000"), newPhone, 10_000).rejection?.message).toBe(
+      "That PIN isn't right. 1 try left.",
     );
     const threeMinutesLater = 10_000 + 3 * 60_000;
     expect(
       apply(lockedOutRoom(), claimHostWithPin(HOST_PIN), newPhone, threeMinutesLater).rejection
         ?.message,
-    ).toContain("paused for 7 minutes");
+    ).toContain("paused for 7 more minutes");
+  });
+
+  it("states the lockout rule from its own numbers, for the PIN form's help", () => {
+    expect(PIN_LOCKOUT_RULE).toBe("After 5 wrong tries, PIN entry pauses for 10 minutes.");
+  });
+
+  it("refuses a PIN on an Ended Room, even the right one: it unlocks nothing there", () => {
+    const ended = run(liveRoom(), [{ type: "end-room" }, hostDevice]);
+    const result = apply(ended, claimHostWithPin(HOST_PIN), newPhone, 10_000);
+    expect(result.rejection?.code).toBe("room-ended");
+    expect(viewFor(result.state, newPhone).you.role).toBe("visitor");
+    expect(result.state.pinFailures).toBe(0);
+  });
+
+  it("still lets the Host back into an Ended Room with the Host link", () => {
+    const ended = run(liveRoom(), [{ type: "end-room" }, hostDevice]);
+    const result = apply(ended, claimHost(), newPhone, 10_000);
+    expect(result.rejection).toBeUndefined();
+    expect(viewFor(result.state, newPhone).you.role).toBe("host");
   });
 
   it("reports the lockout on the attempt that triggers it", () => {

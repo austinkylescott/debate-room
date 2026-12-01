@@ -268,7 +268,7 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 - **Text:** body text wraps `pretty` (no one-word last lines) and headings wrap `balance`.
 - **Shadow Strategy:** lift (see Elevation & Depth).
 - **Selection:** a 3px ink outline, never the spark. Interactive cards are a real button or link.
-- **Foot:** a way in that's only for some people (a visitor's "Created this Room? I'm the Host") sits at the card's foot under a 1px line hairline: a muted lead-in, then a link, so it never competes with the card's primary.
+- **Foot** (`.dr-card__foot`): a way in that's only for some people (a visitor's "Created this Room? I'm the Host") sits at the card's foot under a 1px --line hairline: a muted lead-in, then a link, so it never competes with the card's primary.
 
 ### Inputs / Fields
 

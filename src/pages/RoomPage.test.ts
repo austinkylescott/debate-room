@@ -117,7 +117,7 @@ describe("the Host's way back in", () => {
     const card = wrapper.get("section.card");
     const controls = card.findAll("button");
     expect(controls.at(-1)!.element).toBe(host.element);
-    expect(host.element.closest(".card-foot")?.textContent).toContain("Created this Room?");
+    expect(host.element.closest(".dr-card__foot")?.textContent).toContain("Created this Room?");
   });
 
   it("isn't offered on an Ended Room: a PIN unlocks nothing there", async () => {

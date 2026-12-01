@@ -9,9 +9,9 @@
  *   .dr-card--raised    a card inside another card: raised fill, no shadow
  *   .dr-card__title     its title (display face)
  *   .dr-card__meta      a line of detail under the title (muted)
- *   .card-foot          a way in that's only for some people ("Created this Room? I'm
- *                       the Host"), under a decorative hairline so it never competes
- *                       with the card's own primary
+ *   .dr-card__foot      a way in that's only for some people ("Created this Room? I'm
+ *                       the Host"), under a decorative --line hairline so it never
+ *                       competes with the card's own primary
  *
  * Interactive cards are a real <button> or <a class="dr-card">, never a div with
  * a click handler: hover lifts 2px, focus shows the ring, and .is-selected adds
@@ -45,7 +45,7 @@
   box-shadow: var(--edge);
 }
 
-.card-foot {
+.dr-card__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

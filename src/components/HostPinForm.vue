@@ -20,11 +20,16 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ submit: [pin: string]; back: [] }>();
 
-const help = `The PIN you chose when you created this Room. ${PIN_LOCKOUT_RULE} Your Host link always gets you in.`;
+// The help states the fixed rule; a refusal says only what's true now (the Room words
+// both, and only a lockout mentions the Host link).
+const help = `The PIN you chose when you created this Room. ${PIN_LOCKOUT_RULE}`;
 
 const pin = ref("");
 const field = ref<InstanceType<typeof PinField> | null>(null);
 const onPin = computed(() => rejectedField(props.rejection?.code) === "pin");
+/** PIN entry is paused, so Continue can't succeed: it steps down from the spark, and the
+ * lockout's own next step (the Host link) leads. It stays pressable for when the pause ends. */
+const paused = computed(() => props.rejection?.code === "pin-locked");
 /** Sent, and waiting on the Room: it answers with a refusal or makes this device the Host. */
 const checking = ref(false);
 
@@ -53,7 +58,12 @@ function submit() {
       :error="onPin ? rejection?.message : null"
     />
     <p v-if="rejection && !onPin" class="error" role="alert">{{ rejection.message }}</p>
-    <BusyButton class="primary" type="submit" :busy="checking" busy-label="Checking your PIN…">
+    <BusyButton
+      :class="{ primary: !paused }"
+      type="submit"
+      :busy="checking"
+      busy-label="Checking your PIN…"
+    >
       Continue as the Host
     </BusyButton>
     <button type="button" class="link" @click="emit('back')">Back</button>

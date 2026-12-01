@@ -13,6 +13,7 @@ import {
   type TestRoom,
 } from "../gauntlet/harness/room.ts";
 import { SCREENS } from "../gauntlet/harness/screens.ts";
+import { PIN_MAX_FAILURES } from "../../src/room/room.ts";
 
 export interface Surface {
   /** File-name slug, prefixed with its inventory number. */
@@ -305,8 +306,10 @@ const extra: Surface[] = [
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
       const [guesser] = await join(room, ["Guesser"]);
-      for (let i = 0; i < 5; i++) guesser.send({ type: "claim-host-pin", pin: "0000" });
-      await expect.poll(() => guesser.rejections.length).toBe(5);
+      for (let i = 0; i < PIN_MAX_FAILURES; i++) {
+        guesser.send({ type: "claim-host-pin", pin: "0000" });
+      }
+      await expect.poll(() => guesser.rejections.length).toBe(PIN_MAX_FAILURES);
       await openRoom(page, room, "visitor");
       await page.getByRole("button", { name: "I'm the Host" }).click();
       await page.getByLabel("Your Host PIN").fill("9999");

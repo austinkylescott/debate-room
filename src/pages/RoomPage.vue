@@ -182,7 +182,8 @@ function claimHostWithPin(pin: string) {
 
   <template v-else>
     <!-- Ended: everyone, whatever their role, sees the Recap. There's no Host PIN form:
-         an Ended Room is read-only, so taking back Host control would unlock nothing. -->
+         an Ended Room is read-only and the Room refuses a PIN there, even the right one
+         (only the Host link still gets the Host back in). -->
     <template v-if="view.phase === 'ended'">
       <section class="card">
         <p><span class="dr-tag">Ended</span></p>
@@ -426,7 +427,7 @@ function claimHostWithPin(pin: string) {
         </form>
       </template>
 
-      <p v-if="!hostFormOpen" class="card-foot">
+      <p v-if="!hostFormOpen" class="dr-card__foot">
         <span class="muted">Created this Room?</span>
         <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
           I'm the Host
