@@ -50,6 +50,10 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Design pass
+
+Implementer workflow for design-pass tickets (branches, checkpoints, evidence budget): `docs/agents/design-pass.md`.
+
 ### UI SDK
 
 Every interactive control is built on UI SDK (`@ui-sdk/vue`), per `docs/adr/0003-ui-sdk-for-interactive-components.md`. Before using UI SDK, follow the `ui-sdk` skill and read `node_modules/@ui-sdk/vue/docs/llms.txt`, the docs that match the installed version. To build a new component, also search `node_modules/@ui-sdk/vue/docs/core.md` by heading and read `rendering.md` beside it.
@@ -58,8 +62,10 @@ Every interactive control is built on UI SDK (`@ui-sdk/vue`), per `docs/adr/0003
 
 `DESIGN.md` at the repo root is the visual authority, owned by the `impeccable` skill (`.claude/skills/impeccable`, from `pbakaus/impeccable` v4.11.1, Apache 2.0). Any UI or styling change follows it and goes through `/impeccable` (`critique`, `audit`, `polish`, `bolder`, `layout` and the rest). When the design changes, update `DESIGN.md` with `/impeccable document`, keep `src/styles/tokens.css` in step with its frontmatter (`src/styles/tokens.test.ts` fails if they drift), and keep `.impeccable/design.json` in step with it.
 
-The fixed point is the Atomic style: flat 1950s–70s atomic-age shapes, the warm Googie-era palette, the orbit language and the Spark Rule. Build on and tweak what the app already has; don't replace that world. `PRODUCT.md` doesn't exist yet: `/impeccable init` interviews the owner to write it.
+The fixed point is the Atomic style: flat 1950s–70s atomic-age shapes, the warm Googie-era palette, the orbit language and the Spark Rule. Build on and tweak what the app already has; don't replace that world. `PRODUCT.md` is the product context; read it alongside `DESIGN.md`.
 
 `docs/design/` is the original designer's package, now archived: read it for history and intent, but `DESIGN.md` wins where they differ. The old automated design gauntlet (`tests/gauntlet/`, `vp run gauntlet`) is retired: it's not in CI and not required. Don't run it or add checks to it unless the owner asks; how design gets reviewed will be revisited with Impeccable.
 
-If the skill's launcher (`scripts/impeccable`) can't run, which can happen in a cloud session, follow the skill's "Launcher unavailable" fallback: read `DESIGN.md` (and `PRODUCT.md` once it exists) directly. Update the skill by recopying its folder from a newer upstream release.
+Before/after captures and seeded live Room states to inspect or scan: `tests/capture/README.md`.
+
+If the skill's launcher (`scripts/impeccable`) can't run, which can happen in a cloud session, follow the skill's "Launcher unavailable" fallback: read `DESIGN.md` and `PRODUCT.md` directly. Update the skill by recopying its folder from a newer upstream release.
