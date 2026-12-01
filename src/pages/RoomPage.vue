@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RadioGroup } from "@ui-sdk/vue/radio";
-import { computed, ref, useId, watch } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
+import BusyButton from "../components/BusyButton.vue";
 import ChoiceCheckbox from "../components/ChoiceCheckbox.vue";
 import ChoiceRadio from "../components/ChoiceRadio.vue";
 import Disclosure from "../components/Disclosure.vue";
@@ -33,6 +34,10 @@ const send = useRoomToasts(room);
 
 const nickname = ref("");
 const hostFormOpen = ref(false);
+/** The "I'm the Host" button the PIN form swaps in for: focus goes back to it on Back. */
+const hostTrigger = ref<HTMLButtonElement | null>(null);
+/** Asked to join, and waiting on the Room to let this device in or refuse it. */
+const joining = ref(false);
 const limitDraft = ref(DEFAULT_PARTICIPANT_LIMIT);
 const hostPlaying = ref(false);
 
@@ -63,12 +68,14 @@ const setJoinAs = (role: string | null) => {
 const fieldRejected = computed(() => rejectedField(rejection.value?.code));
 const fieldError = (field: "nickname" | "limit") =>
   fieldRejected.value === field ? (rejection.value?.message ?? null) : null;
-// Visitors see refusals next to the form they just used, and the Host sees a refused
-// Participant limit on its field; everyone else sees them in a card.
+// Visitors see refusals next to the form they just used, the Host sees a refused
+// Participant limit on its field, and a refused rename shows on its row; everyone else
+// sees them in a card.
 const rejectionInline = computed(
   () =>
     (you.value?.role === "visitor" && (hostFormOpen.value || view.value?.phase === "live")) ||
-    (you.value?.role === "host" && fieldRejected.value === "limit"),
+    (you.value?.role === "host" && fieldRejected.value === "limit") ||
+    Boolean(view.value?.runsRoom && fieldRejected.value === "nickname"),
 );
 
 watch(
@@ -86,6 +93,30 @@ watch(
     if (full) joinAs.value = "spectator";
   },
   { immediate: true },
+);
+
+async function closeHostForm() {
+  hostFormOpen.value = false;
+  await nextTick();
+  hostTrigger.value?.focus();
+}
+
+function join() {
+  if (joining.value) return;
+  joining.value = true;
+  send({ type: "join", nickname: nickname.value, as: joinAs.value });
+}
+
+// A refusal, a dropped connection or getting in all end the wait.
+watch([rejection, status, () => you.value?.role], ([refused, connection, role]) => {
+  if (refused || connection !== "open" || role !== "visitor") joining.value = false;
+});
+
+/** Someone running the Room is already in it, so a nickname refusal can only be a rename's. */
+const renameError = computed(() =>
+  view.value?.runsRoom && fieldRejected.value === "nickname"
+    ? (rejection.value?.message ?? null)
+    : null,
 );
 
 function renamePerson(personId: string, newNickname: string) {
@@ -157,13 +188,16 @@ function claimHostWithPin(pin: string) {
         <h1>This Room has ended</h1>
         <p>The Recap stays here until {{ expiresOn }}. Download it to keep it.</p>
         <p v-if="view.you.role === 'visitor' && !hostFormOpen">
-          <button type="button" class="link" @click="hostFormOpen = true">I'm the Host</button>
+          <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
+            I'm the Host
+          </button>
         </p>
         <HostPinForm
           v-if="view.you.role === 'visitor' && hostFormOpen"
           :rejection="rejection"
+          :online="status === 'open'"
           @submit="claimHostWithPin"
-          @back="hostFormOpen = false"
+          @back="closeHostForm"
         />
       </section>
       <RecapPanel v-if="recap" :room-id="roomId" :events="recap" />
@@ -346,8 +380,9 @@ function claimHostWithPin(pin: string) {
         <h1>Take back Host control</h1>
         <HostPinForm
           :rejection="rejection"
+          :online="status === 'open'"
           @submit="claimHostWithPin"
-          @back="hostFormOpen = false"
+          @back="closeHostForm"
         />
       </template>
       <template v-else-if="view.phase === 'planning'">
@@ -367,7 +402,7 @@ function claimHostWithPin(pin: string) {
         <Notice v-else-if="participantsFull" tone="warning">
           The Participant places are all taken, but you can watch as a Spectator.
         </Notice>
-        <form class="stack" @submit.prevent="send({ type: 'join', nickname, as: joinAs })">
+        <form class="stack" @submit.prevent="join">
           <NicknameField v-model="nickname" :error="fieldError('nickname')" />
           <fieldset class="join-as">
             <legend :id="joinAsLegend" class="field__label">Join as</legend>
@@ -396,12 +431,16 @@ function claimHostWithPin(pin: string) {
           <p v-if="rejection && fieldRejected !== 'nickname'" class="error" role="alert">
             {{ rejection.message }}
           </p>
-          <button class="primary" type="submit">Join</button>
+          <BusyButton class="primary" type="submit" :busy="joining" busy-label="Joining the Room…">
+            Join
+          </BusyButton>
         </form>
       </template>
 
       <p v-if="!hostFormOpen">
-        <button type="button" class="link" @click="hostFormOpen = true">I'm the Host</button>
+        <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
+          I'm the Host
+        </button>
       </p>
     </section>
 
@@ -425,6 +464,7 @@ function claimHostWithPin(pin: string) {
         :can-manage="view.runsRoom"
         :is-host="view.you.role === 'host'"
         can-be-co-hosts
+        :rename-error="renameError"
         @rename="renamePerson"
         @remove="removePerson"
         @grant="(id) => send({ type: 'grant-co-host', personIds: [id] })"
@@ -447,6 +487,7 @@ function claimHostWithPin(pin: string) {
         :you-id="personId"
         :can-manage="view.runsRoom"
         :is-host="view.you.role === 'host'"
+        :rename-error="renameError"
         @rename="renamePerson"
         @remove="removePerson"
       />

@@ -7,6 +7,9 @@ import { packOptions } from "../lib/selectOptions";
 import { type Format, FORMAT_NAMES, type NewPrompt, PROMPT_MAX_LENGTH } from "../room/lineup";
 import ChoiceCheckbox from "./ChoiceCheckbox.vue";
 import SelectField from "./SelectField.vue";
+import TextField from "./TextField.vue";
+
+const WRITTEN_MESSAGES = { invalid: "Write your Prompt first, then add it." };
 
 const props = defineProps<{ format: Format }>();
 // The Pack is passed along so a Middle Ground Round can take its suggested Sides.
@@ -125,15 +128,15 @@ function addWritten() {
 
     <template v-else>
       <form class="stack" @submit.prevent="addWritten">
-        <label class="field">
-          <span>Your Prompt</span>
-          <input
-            v-model="draft"
-            :maxlength="PROMPT_MAX_LENGTH"
-            placeholder="e.g. Group chats should have a mute-all button"
-            required
-          />
-        </label>
+        <TextField
+          v-model="draft"
+          label="Your Prompt"
+          :messages="WRITTEN_MESSAGES"
+          :maxlength="PROMPT_MAX_LENGTH"
+          placeholder="e.g. Group chats should have a mute-all button"
+          pattern=".*\S.*"
+          required
+        />
         <ChoiceCheckbox v-model:checked="draftSurprise">
           Surprise Prompt (hidden in the Preview)
         </ChoiceCheckbox>

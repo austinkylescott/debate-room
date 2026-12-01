@@ -17,8 +17,11 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   test: {
-    // Tests stub CSS out by default; tokens.test.ts reads the theme tokens as text.
-    css: { include: [/src\/styles\/tokens\.css/] },
+    // Tests stub CSS out by default; tokens.test.ts reads the theme tokens as text, and
+    // Disclosure.test.ts reads the button and disclosure rules for the 44px target.
+    css: {
+      include: [/src\/styles\/tokens\.css/, /src\/styles\/components\/(button|disclosure)\.css/],
+    },
   },
   plugins: lazyPlugins(() => [vue(), cloudflare()]),
 });
