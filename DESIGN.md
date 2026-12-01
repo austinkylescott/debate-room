@@ -252,7 +252,7 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 
 - **Shape:** a full pill (radius-pill), 2px border, at least 44px tall.
 - **Primary:** the spark, full width and 52px, on-primary text, a 4px ink offset. One per screen: when the Stage is waiting on your move, the Floor's Raise hand steps down to secondary.
-- **Secondary:** transparent with an ink outline, as wide as its words (only the primary spans the column). **Danger:** a spicy outline, never filled. **Link:** quiet underlined text whose words sit on the text edge, still a 44×44px target; a standalone link (`.dr-link`) is the same. A destructive link is underlined spicy text, never a pill. An icon link (the reorder arrows: 20px ink strokes, 2.5 wide, round caps, like the disclosure marker) has no underline, and a list of one shows no arrows.
+- **Secondary:** transparent with an ink outline, as wide as its words (only the primary spans the column). **Danger:** a spicy outline, never filled. **Link:** quiet underlined text whose words sit on the text edge, still a 44×44px target (start-aligned, so even "Back" sits on the edge); a standalone link (`.dr-link`) is the same. A Back or Cancel beside a primary is a link. A destructive link is underlined spicy text, never a pill. An icon link (the reorder arrows: 20px ink strokes, 2.5 wide, round caps, like the disclosure marker) has no underline, and a list of one shows no arrows.
 - **Disclosure:** a show-and-hide section (UI SDK Collapsible, never a bare `<details>`): a 44px secondary pill led by a round-tipped ink plus that folds to a minus while open.
 - **Hover / Active:** rises 1px with a 5px offset; presses 3px down to a 1px offset. **Disabled:** raised fill, muted dashed border. A disabled link goes quieter instead: no fill, no ring, no underline, faded, so it never outshines an enabled one.
 
@@ -268,6 +268,7 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 - **Text:** body text wraps `pretty` (no one-word last lines) and headings wrap `balance`.
 - **Shadow Strategy:** lift (see Elevation & Depth).
 - **Selection:** a 3px ink outline, never the spark. Interactive cards are a real button or link.
+- **Foot:** a way in that's only for some people (a visitor's "Created this Room? I'm the Host") sits at the card's foot under a 1px line hairline: a muted lead-in, then a link, so it never competes with the card's primary.
 
 ### Inputs / Fields
 
