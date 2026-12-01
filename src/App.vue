@@ -33,8 +33,8 @@ function goHome(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="app-frame">
-    <header class="app-bar">
+  <div class="dr-app">
+    <header class="dr-app__bar">
       <a
         class="dr-wordmark"
         href="/"
@@ -54,7 +54,7 @@ function goHome(event: MouseEvent) {
         <p><a class="dr-link" href="/" @click.prevent="navigate('/')">Create a Room</a></p>
       </section>
     </main>
-    <div class="app-settings">
+    <div class="dr-app__settings">
       <ThemeToggle />
     </div>
   </div>

@@ -970,7 +970,7 @@
       {
         "name": "emblem-spin",
         "value": "40s linear infinite",
-        "purpose": "The hero atom emblem turns once (wordmark.css); none under reduced motion."
+        "purpose": "The hero atom emblem turns once (app-bar.css); none under reduced motion."
       },
       {
         "name": "orbit-bob",

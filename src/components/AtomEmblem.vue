@@ -2,7 +2,7 @@
 // The Debate Room emblem (GLYPHS.atom): an ink nucleus, three dashed orbits and an
 // electron on each. Small in the app bar beside the wordmark; large as the hero on the
 // front door and the edge states, where it turns slowly unless motion is reduced.
-// Decorative unless given a `label`. Styled by styles/components/wordmark.css.
+// Decorative unless given a `label`. Styled by styles/components/app-bar.css.
 import ShapeIcon from "./ShapeIcon.vue";
 
 const SIZES = { bar: 40, hero: 160 } as const;

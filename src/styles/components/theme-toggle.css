@@ -1,20 +1,10 @@
 /*
  * Theme toggle (#67): System, Dark or Light. Quiet since #98: it sits at the right of the
- * app bar (wordmark.css) but after the page in the Tab order, with no frame of its own and
+ * app bar (app-bar.css) but after the page in the Tab order, with no frame of its own and
  * muted words, so the wordmark and the page's own content lead.
  * UI SDK SegmentedControl (a radio group); its items are <button>s, so button.css applies
  * and is undone here. Selection is ink on raised with the edge (never the spark).
  */
-
-.app-bar + .shell {
-  padding-top: var(--space-2);
-}
-
-@media (min-width: 720px) {
-  .app-bar + .shell {
-    padding-top: var(--space-6);
-  }
-}
 
 [data-slot="segmented-control"].theme-toggle {
   position: relative;
