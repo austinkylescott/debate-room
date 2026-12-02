@@ -275,6 +275,17 @@ export const GLYPHS = {
       return { d: circlePath(7, Math.cos(a) * 40, Math.sin(a) * 40), paint: "hollow" };
     }),
   ],
+  /**
+   * A Surprise Prompt: its amoeba with an ink veil drawn over the top, the scalloped hem
+   * showing the Prompt is there but covered. Never the sparkle, which means "selected".
+   */
+  veiled: [
+    { d: placePath(SHAPES.amoeba, { scale: 0.9 }), paint: "fill" },
+    {
+      d: "M-40,-46 L40,-46 L40,4 C40,16 13.3,16 13.3,4 C13.3,16 -13.3,16 -13.3,4 C-13.3,16 -40,16 -40,4Z",
+      paint: "ink",
+    },
+  ],
   /** The ball-starburst badge: a Round number or a count sits in its calm centre. */
   badge: badge(),
   /** The compass star: you, on any diagram. */

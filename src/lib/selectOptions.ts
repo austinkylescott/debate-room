@@ -1,11 +1,14 @@
 // What SelectField.vue lists: options, optionally grouped, and the Pack lists two
 // screens share (the Prompt picker and "a whole night of one Format").
 import { INTENSITY_NAMES, type TopicPacks } from "../content/packs";
+import type { GlyphName } from "../design/shapes";
 
 export interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+  /** A glyph shown beside the label, in the list and on the trigger (a Format's glyph). */
+  glyph?: GlyphName;
 }
 
 export interface SelectOptionGroup {

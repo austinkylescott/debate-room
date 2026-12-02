@@ -6,6 +6,7 @@
  *   .dr-select              the select's trigger: looks like the text inputs (on ground,
  *                           muted outline, as approved for fields on #52)
  *   .dr-menu                a listbox or action menu: surface card with the ink ring
+ *   .dr-menu__title         the list's title, when its field's label alone is ambiguous
  *   .dr-menu__item          44px rows; [data-highlighted] raised, [data-selected] bold
  *                           with the ink sparkle, .dr-menu__item--danger spicy,
  *                           [data-disabled] muted with the reason in its label
@@ -44,6 +45,7 @@
 }
 
 .dr-select__value {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -52,6 +54,11 @@
 
 .dr-select__value[data-placeholder] {
   color: var(--muted);
+}
+
+/* A chosen Format's glyph leads the trigger, as it leads its item in the list. */
+.dr-select > .dr-shape-icon {
+  margin-left: -4px;
 }
 
 .dr-select__chevron {
@@ -89,6 +96,28 @@
   max-height: 70vh;
   padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+/* The list title on a select that would otherwise be ambiguous ("Round 2 · Format"). */
+.dr-menu__title {
+  margin: 0;
+  padding: 8px 12px 10px;
+  color: var(--ink);
+  font: 400 18px/1.2 var(--font-display);
+}
+
+/* A Prompt's actions open under the Prompt itself, in quotes, wrapped not cut. */
+.dr-menu__title--quote {
+  font: 600 15px/1.35 var(--font-body);
+  text-wrap: pretty;
+}
+
+.dr-menu__title--quote::before {
+  content: "“";
+}
+
+.dr-menu__title--quote::after {
+  content: "”";
 }
 
 .dr-menu__item {

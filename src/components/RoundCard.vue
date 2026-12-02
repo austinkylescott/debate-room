@@ -1,8 +1,19 @@
 <script setup lang="ts">
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuItemIndicator,
+  MenuSeparator,
+  MenuTrigger,
+} from "@ui-sdk/vue/menu";
 import { ask } from "../lib/ask";
+import { useMenuPresentation } from "../lib/mediaQuery";
 import { useEditRow } from "../lib/useEditRow";
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import type { Pack } from "../content/packs";
+import { FORMAT_GLYPH, type ShapeFill } from "../design/shapes";
 import {
   DEFAULT_SIDES,
   defaultSetup,
@@ -20,9 +31,9 @@ import {
 } from "../room/lineup";
 import type { WaitingRoomPerson } from "../room/room";
 import ArrowGlyph from "./ArrowGlyph.vue";
-import ChoiceCheckbox from "./ChoiceCheckbox.vue";
 import PromptPicker from "./PromptPicker.vue";
 import SelectField from "./SelectField.vue";
+import ShapeIcon from "./ShapeIcon.vue";
 import TextField from "./TextField.vue";
 
 const PROMPT_MESSAGES = { invalid: "Write the Prompt, or Cancel to keep it as it was." };
@@ -31,16 +42,38 @@ const TIMER_MESSAGES = {
   invalid: `Pick ${MIN_EXCHANGE_SECONDS} to ${MAX_EXCHANGE_SECONDS} seconds, in steps of 5.`,
 };
 
-const props = defineProps<{
-  round: Round;
-  index: number;
-  count: number;
-  /** Who can be picked as a Surrounded Center. */
-  people: WaitingRoomPerson[];
-}>();
+const props = withDefaults(
+  defineProps<{
+    round: Round;
+    index: number;
+    count: number;
+    /** Who can be picked as a Surrounded Center. */
+    people: WaitingRoomPerson[];
+    /** The Round's varying fill (its badge on the rundown), for its Format glyph. */
+    fill?: ShapeFill;
+  }>(),
+  { fill: "mustard" },
+);
 const emit = defineEmits<{ send: [intent: LineupIntent] }>();
 
+const number = computed(() => props.index + 1);
+const presentation = useMenuPresentation();
+
 const pickerOpen = ref(props.round.prompts.length === 0);
+const picker = useTemplateRef<{ focus(): void }>("picker");
+const pickButton = useTemplateRef<HTMLButtonElement>("pickButton");
+
+async function openPicker() {
+  pickerOpen.value = true;
+  await nextTick();
+  picker.value?.focus();
+}
+
+async function closePicker() {
+  pickerOpen.value = false;
+  await nextTick();
+  pickButton.value?.focus();
+}
 
 function changeFormat(format: Format) {
   emit("send", { type: "set-round-setup", roundId: props.round.id, setup: defaultSetup(format) });
@@ -80,13 +113,13 @@ function changeSurrounded(change: { centerId?: string | null; exchangeSeconds?: 
 }
 
 const card = ref<HTMLElement | null>(null);
-/** Edit swaps the Prompt's row for a form: focus goes to its field, then back to Edit. */
+/** Edit swaps the Prompt's row for a form: focus goes to its field, then back to its menu. */
 const {
   editingId,
   draft,
   open: openEdit,
   close: closeEdit,
-} = useEditRow(card, (id) => `[data-edit-prompt="${CSS.escape(id)}"]`, "editField");
+} = useEditRow(card, (id) => `[data-prompt-id="${CSS.escape(id)}"] .dr-menu-trigger`, "editField");
 
 function saveEdit(prompt: Prompt) {
   emit("send", {
@@ -97,6 +130,38 @@ function saveEdit(prompt: Prompt) {
     surprise: prompt.surprise,
   });
   void closeEdit();
+}
+
+function setSurprise(prompt: Prompt, surprise: boolean) {
+  emit("send", {
+    type: "edit-prompt",
+    roundId: props.round.id,
+    promptId: prompt.id,
+    text: prompt.text,
+    surprise,
+  });
+}
+
+// Editing waits until the menu has closed and handed focus back, so the field takes focus
+// after it rather than having it taken away.
+let afterClose: (() => void) | null = null;
+
+function act(prompt: Prompt, i: number, action: unknown) {
+  const move = (toIndex: number) =>
+    emit("send", { type: "move-prompt", roundId: props.round.id, promptId: prompt.id, toIndex });
+  if (action === "up") move(i - 1);
+  else if (action === "down") move(i + 1);
+  else if (action === "edit") afterClose = () => void openEdit(prompt.id, prompt.text);
+  else if (action === "remove") {
+    emit("send", { type: "remove-prompt", roundId: props.round.id, promptId: prompt.id });
+  }
+}
+
+function onMenuSettled(open: boolean) {
+  if (open) return;
+  const next = afterClose;
+  afterClose = null;
+  next?.();
 }
 
 // Sides and the Exchange timer save on change. Each sits in its own form so a change
@@ -114,7 +179,7 @@ watch(
 const checkAndSave = (event: Event) => (event.target as HTMLInputElement).form?.requestSubmit();
 
 async function confirmRemoveRound() {
-  const label = `Round ${props.index + 1} (${FORMAT_NAMES[props.round.setup.format]})`;
+  const label = `Round ${number.value} (${FORMAT_NAMES[props.round.setup.format]})`;
   const yes =
     props.round.prompts.length === 0 ||
     (await ask({
@@ -125,7 +190,11 @@ async function confirmRemoveRound() {
   if (yes) emit("send", { type: "remove-round", roundId: props.round.id });
 }
 
-const formatOptions = FORMATS.map((f) => ({ value: f, label: FORMAT_NAMES[f] }));
+const formatOptions = FORMATS.map((f) => ({
+  value: f,
+  label: FORMAT_NAMES[f],
+  glyph: FORMAT_GLYPH[f],
+}));
 /** Surrounded's Center: someone picked now, or whoever steps up when the Round starts. */
 const VOLUNTEER = "volunteer";
 const centerOptions = computed(() => [
@@ -139,19 +208,28 @@ const isFormat = (value: string | null): value is Format =>
 function pickFormat(format: string | null) {
   if (isFormat(format)) changeFormat(format);
 }
+
+const promptCount = computed(() => {
+  const n = props.round.prompts.length;
+  return n === 0 ? "No Prompts yet" : `${n} ${n === 1 ? "Prompt" : "Prompts"}`;
+});
+const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
 </script>
 
 <template>
-  <article ref="card" class="dr-card dr-card--raised stack">
-    <header class="round-head">
-      <h3 class="dr-card__title">Round {{ index + 1 }}</h3>
-      <span class="actions">
+  <article ref="card" class="dr-card dr-card--raised dr-round stack">
+    <header class="dr-round__head">
+      <div class="dr-round__name">
+        <h3 class="dr-card__title">Round {{ number }}</h3>
+        <span class="count">{{ promptCount }}</span>
+      </div>
+      <span class="dr-round__actions">
         <template v-if="count > 1">
           <button
             type="button"
             class="link icon"
             :disabled="index === 0"
-            :aria-label="`Move Round ${index + 1} up`"
+            :aria-label="`Move Round ${number} up`"
             @click="emit('send', { type: 'move-round', roundId: round.id, toIndex: index - 1 })"
           >
             <ArrowGlyph direction="up" />
@@ -160,44 +238,53 @@ function pickFormat(format: string | null) {
             type="button"
             class="link icon"
             :disabled="index === count - 1"
-            :aria-label="`Move Round ${index + 1} down`"
+            :aria-label="`Move Round ${number} down`"
             @click="emit('send', { type: 'move-round', roundId: round.id, toIndex: index + 1 })"
           >
             <ArrowGlyph direction="down" />
           </button>
         </template>
-        <button type="button" class="link danger" @click="confirmRemoveRound">Remove</button>
+        <button
+          type="button"
+          class="link danger"
+          :aria-label="`Remove Round ${number}`"
+          @click="confirmRemoveRound"
+        >
+          Remove
+        </button>
       </span>
     </header>
 
     <SelectField
       label="Format"
+      :list-title="`Round ${number} · Format`"
       :options="formatOptions"
+      :glyph-fill="fill"
       :model-value="round.setup.format"
       @update:model-value="pickFormat"
     />
 
-    <div v-if="round.setup.format === 'middle-ground'" class="pair">
-      <form
-        v-for="which in [0, 1] as const"
-        :key="which"
-        @submit.prevent="changeSide(which, sideDrafts[which])"
-      >
-        <TextField
-          v-model="sideDrafts[which]"
-          :label="`Side ${which + 1}`"
-          :messages="SIDE_MESSAGES"
-          :maxlength="SIDE_MAX_LENGTH"
-          pattern=".*\S.*"
-          required
-          @change="checkAndSave"
-        />
-      </form>
+    <div v-if="round.setup.format === 'middle-ground'" class="dr-sides">
+      <template v-for="which in [0, 1] as const" :key="which">
+        <span v-if="which === 1" class="dr-sides__vs" aria-hidden="true">vs</span>
+        <form @submit.prevent="changeSide(which, sideDrafts[which])">
+          <TextField
+            v-model="sideDrafts[which]"
+            :label="`Side ${which + 1}`"
+            :messages="SIDE_MESSAGES"
+            :maxlength="SIDE_MAX_LENGTH"
+            pattern=".*\S.*"
+            required
+            @change="checkAndSave"
+          />
+        </form>
+      </template>
     </div>
 
     <div v-else-if="round.setup.format === 'surrounded'" class="pair">
       <SelectField
         label="Center"
+        :list-title="`Round ${number} · Center`"
         :options="centerOptions"
         :model-value="round.setup.centerId ?? VOLUNTEER"
         @update:model-value="
@@ -221,7 +308,12 @@ function pickFormat(format: string | null) {
     </div>
 
     <ol v-if="round.prompts.length > 0" class="prompts">
-      <li v-for="(prompt, i) in round.prompts" :key="prompt.id">
+      <li
+        v-for="(prompt, i) in round.prompts"
+        :key="prompt.id"
+        :data-prompt-id="prompt.id"
+        :class="{ 'is-surprise': prompt.surprise }"
+      >
         <form
           v-if="editingId === prompt.id"
           class="rename-row"
@@ -244,84 +336,88 @@ function pickFormat(format: string | null) {
           </span>
         </form>
         <template v-else>
-          <span class="name">{{ prompt.text }}</span>
-          <ChoiceCheckbox
-            inline
-            :checked="prompt.surprise"
-            @update:checked="
-              (surprise: boolean) =>
-                emit('send', {
-                  type: 'edit-prompt',
-                  roundId: round.id,
-                  promptId: prompt.id,
-                  text: prompt.text,
-                  surprise,
-                })
-            "
+          <span class="name">
+            {{ prompt.text }}
+            <span v-if="prompt.surprise" class="dr-surprise">
+              <ShapeIcon name="veiled" :fill="fill" :size="20" />
+              Surprise
+            </span>
+          </span>
+          <Menu
+            :presentation="presentation"
+            @action="(value: unknown) => act(prompt, i, value)"
+            @open-change-complete="onMenuSettled"
           >
-            Surprise
-          </ChoiceCheckbox>
-          <span class="actions">
-            <template v-if="round.prompts.length > 1">
-              <button
-                type="button"
-                class="link icon"
-                :disabled="i === 0"
-                aria-label="Move Prompt up"
-                @click="
-                  emit('send', {
-                    type: 'move-prompt',
-                    roundId: round.id,
-                    promptId: prompt.id,
-                    toIndex: i - 1,
-                  })
-                "
+            <MenuTrigger class="dr-menu-trigger" :aria-label="`Actions for “${prompt.text}”`">
+              <span aria-hidden="true">⋯</span>
+            </MenuTrigger>
+            <MenuContent class="dr-menu" :aria-label="`Actions for “${prompt.text}”`">
+              <!-- Each item already names the Prompt, so the title is for sighted people only. -->
+              <p class="dr-menu__title dr-menu__title--quote" aria-hidden="true">
+                {{ prompt.text }}
+              </p>
+              <MenuItem
+                v-if="i > 0"
+                class="dr-menu__item"
+                value="up"
+                :aria-label="`Move up “${prompt.text}”`"
               >
                 <ArrowGlyph direction="up" />
-              </button>
-              <button
-                type="button"
-                class="link icon"
-                :disabled="i === round.prompts.length - 1"
-                aria-label="Move Prompt down"
-                @click="
-                  emit('send', {
-                    type: 'move-prompt',
-                    roundId: round.id,
-                    promptId: prompt.id,
-                    toIndex: i + 1,
-                  })
-                "
+                Move up
+              </MenuItem>
+              <MenuItem
+                v-if="i < round.prompts.length - 1"
+                class="dr-menu__item"
+                value="down"
+                :aria-label="`Move down “${prompt.text}”`"
               >
                 <ArrowGlyph direction="down" />
-              </button>
-            </template>
-            <button
-              type="button"
-              class="link"
-              :data-edit-prompt="prompt.id"
-              @click="openEdit(prompt.id, prompt.text)"
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              class="link danger"
-              @click="
-                emit('send', { type: 'remove-prompt', roundId: round.id, promptId: prompt.id })
-              "
-            >
-              Remove
-            </button>
-          </span>
+                Move down
+              </MenuItem>
+              <MenuItem class="dr-menu__item" value="edit" :aria-label="`Edit “${prompt.text}”`">
+                Edit…
+              </MenuItem>
+              <MenuCheckboxItem
+                class="dr-menu__item"
+                value="surprise"
+                :checked="prompt.surprise"
+                :aria-label="`Surprise Prompt “${prompt.text}”`"
+                @checked-change="(surprise: boolean) => setSurprise(prompt, surprise)"
+              >
+                <ShapeIcon name="veiled" :fill="fill" :size="24" />
+                Surprise Prompt
+                <MenuItemIndicator class="dr-menu__check">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+                </MenuItemIndicator>
+              </MenuCheckboxItem>
+              <MenuSeparator class="dr-menu__sep" />
+              <MenuItem
+                class="dr-menu__item dr-menu__item--danger"
+                value="remove"
+                :aria-label="`Remove “${prompt.text}”`"
+              >
+                Remove
+              </MenuItem>
+            </MenuContent>
+          </Menu>
         </template>
       </li>
     </ol>
-    <p v-else class="muted">No Prompts yet.</p>
 
-    <PromptPicker v-if="pickerOpen" :format="round.setup.format" @add="addPrompts" />
-    <button type="button" class="link" @click="pickerOpen = !pickerOpen">
-      {{ pickerOpen ? "Done adding Prompts" : "Add Prompts" }}
+    <PromptPicker
+      v-if="pickerOpen"
+      ref="picker"
+      :format="round.setup.format"
+      :round="number"
+      :added="addedTexts"
+      @add="addPrompts"
+      @done="closePicker"
+    />
+    <button v-else ref="pickButton" type="button" class="dr-round__pick" @click="openPicker">
+      <svg class="dr-plus" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M10 4v12M4 10h12" />
+      </svg>
+      Pick Prompts
     </button>
   </article>
 </template>
