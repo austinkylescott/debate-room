@@ -7,6 +7,9 @@
  */
 
 [data-slot="segmented-control"].theme-toggle {
+  /* The chosen theme's pill, centred in each 44px item. */
+  --theme-toggle-pill-height: 32px;
+
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -46,10 +49,13 @@
 .theme-toggle [data-slot="segmented-control-indicator"] {
   position: absolute;
   z-index: -1;
-  top: calc(var(--segmented-control-indicator-top) + 6px);
+  top: calc(
+    var(--segmented-control-indicator-top) +
+      (var(--segmented-control-indicator-height) - var(--theme-toggle-pill-height)) / 2
+  );
   left: var(--segmented-control-indicator-left);
   width: var(--segmented-control-indicator-width);
-  height: calc(var(--segmented-control-indicator-height) - 12px);
+  height: var(--theme-toggle-pill-height);
   border-radius: var(--radius-pill);
   background: var(--raised);
   box-shadow: var(--edge);

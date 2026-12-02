@@ -5,7 +5,7 @@
 // Decorative unless given a `label`. Styled by styles/components/app-bar.css.
 import ShapeIcon from "./ShapeIcon.vue";
 
-const SIZES = { bar: 40, hero: 160 } as const;
+const SIZES = { bar: 44, hero: 160 } as const;
 
 withDefaults(defineProps<{ size?: keyof typeof SIZES; label?: string }>(), {
   size: "bar",

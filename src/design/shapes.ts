@@ -249,7 +249,7 @@ function middleGround(): GlyphPart[] {
 }
 
 /** The emblem's orbits: ellipses turned a third of a half-turn apart round an ink nucleus. */
-const ATOM = { rx: 38, ry: 15, turns: [0, 60, 120], nucleus: 12, electron: 10 };
+const ATOM = { rx: 38, ry: 15, turns: [0, 60, 120], nucleus: 12, electron: 6 };
 /**
  * One electron per orbit, at the orbit's far end, so the three sit a third of a turn apart.
  * No orange (nothing here is your move) and no pink (the screen keeps its one pink).

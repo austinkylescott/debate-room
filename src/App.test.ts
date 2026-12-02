@@ -38,6 +38,17 @@ describe("the app bar", () => {
     expect(route.value.name).toBe("home");
   });
 
+  it.each(["ctrlKey", "metaKey"] as const)(
+    "leaves a %s click to the browser, for a new tab",
+    async (key) => {
+      await app();
+      const click = new MouseEvent("click", { bubbles: true, cancelable: true, [key]: true });
+      wordmark().dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(false);
+      expect(route.value.name).toBe("not-found");
+    },
+  );
+
   it("marks the wordmark as the current page on Home", async () => {
     navigate("/");
     await app();

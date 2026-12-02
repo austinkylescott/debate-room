@@ -30,7 +30,7 @@
   grid-column: 1 / -1;
   width: 100%;
   box-sizing: border-box;
-  padding-top: var(--space-2);
+  padding-top: var(--space-3);
 }
 
 @media (min-width: 720px) {
@@ -57,7 +57,9 @@
   white-space: nowrap;
 }
 
+/* Room below the baseline, so the overflow that makes the ellipsis doesn't clip the hover underline. */
 .dr-wordmark__name {
+  padding-block: var(--space-1);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -71,10 +73,11 @@
 /* ---------- The emblem ---------- */
 .dr-emblem--bar [data-paint="dashed"] {
   stroke-width: 1.5px;
-  stroke-dasharray: 3 2;
+  stroke-dasharray: 5 3;
+  stroke-linecap: round;
 }
 .dr-emblem--bar [data-paint="fill"] {
-  stroke-width: 1.5px;
+  stroke-width: 1px;
 }
 
 .dr-emblem--hero [data-paint="dashed"] {
