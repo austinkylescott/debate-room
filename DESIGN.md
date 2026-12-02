@@ -253,6 +253,7 @@ The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data, dr
 - **Ring and dot**: Surrounded. The Center is the nucleus, the ring its orbit, the dot on the ring the Chair; an empty Chair is a dashed dot filled with the surface, an open seat the ring stops at.
 - **Dashed outer shell**: people waiting, on the edge of an atom, as surface-filled discs.
 - **Format glyphs** (`GLYPHS` and `FORMAT_GLYPH`): **Spectrum** is two leaf poles at the ends of a notched line, **Middle Ground** the Stage's bowl (avocado, as on the Stage) with the two Sides' balls at its rim, **Surrounded** ring and dot. They name a Format in the Lineup, the Preview, select items and the Recap.
+- **Atom emblem** (`GLYPHS.atom`, `AtomEmblem`): the app's mark. An ink nucleus, three dashed orbits a third of a half-turn apart and one small electron on each (half the nucleus), in mustard, teal and avocado: never orange (nothing in it is your move) and never pink (the screen keeps its one pink). The ink strokes hold 3:1 on every ground layer in both themes, and each electron keeps its ink outline. Two sizes: **bar** (44px, beside the wordmark, still, with longer dashes so the orbits stay distinct where they cross) and **hero** (160px, on the front door and the edge states, turning once in 40s like the hairline atom, and still under reduced motion). Decorative unless given a label.
 - **Boomerangs, sparkles, dots, small starbursts**: back-layer accents in the margins.
 
 Outside the big containers, shapes are Vue components usable on any surface: `ShapeIcon` (a glyph as its own small picture, decorative unless given a label), `ShapeGlyph` (a glyph inside a drawing) and `StarburstBadge` (the badge with its number in HTML). The dev-only page at `/_shapes` shows each one, the fill rule and an electron with its marks.
@@ -278,6 +279,11 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 - **Secondary:** transparent with an ink outline, as wide as its words (only the primary spans the column). **Danger:** a spicy outline, never filled. **Link:** quiet underlined text whose words sit on the text edge, still a 44×44px target (start-aligned, so even "Back" sits on the edge); a standalone link (`.dr-link`) is the same. A Back or Cancel beside a primary is a link. A destructive link is underlined spicy text, never a pill. An icon link (the reorder arrows: 20px ink strokes, 2.5 wide, round caps, like the disclosure marker) has no underline, and a list of one shows no arrows.
 - **Disclosure:** a show-and-hide section (UI SDK Collapsible, never a bare `<details>`): a 44px secondary pill led by a round-tipped ink plus that folds to a minus while open.
 - **Hover / Active:** rises 1px with a 5px offset; presses 3px down to a 1px offset. **Disabled:** raised fill, muted dashed border. A disabled link goes quieter instead: no fill, no ring, no underline, faded, so it never outshines an enabled one.
+
+### App bar
+
+- **Wordmark:** leads the bar on every screen: the atom emblem at bar size and "Debate Room" in Righteous at the title size, ink, as one link Home (44px tall, the 3px focus ring, underlined only on hover, `aria-current="page"` on Home).
+- **Theme toggle:** quiet. Muted Jost label words with no frame of their own; the chosen theme is ink on a small raised pill with the edge. It sits at the bar's right but comes after the page in the DOM, so the wordmark and the page's own content come first in the Tab order. Every item is still a 44px target.
 
 ### Chips (Tags)
 

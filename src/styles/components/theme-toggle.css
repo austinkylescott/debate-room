@@ -1,37 +1,19 @@
 /*
- * Theme toggle (#67): System, Dark or Light, in the app bar at the top right of every
- * screen. Not designed in the handoff: built from the core tokens, pending design review.
+ * Theme toggle (#67): System, Dark or Light. Quiet since #98: it sits at the right of the
+ * app bar (app-bar.css) but after the page in the Tab order, with no frame of its own and
+ * muted words, so the wordmark and the page's own content lead.
  * UI SDK SegmentedControl (a radio group); its items are <button>s, so button.css applies
- * and is undone here. Selection is ink on raised (hard rule 2: never the spark).
+ * and is undone here. Selection is ink on raised with the edge (never the spark).
  */
 
-.app-bar {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-4) 0;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.app-bar + .shell {
-  padding-top: var(--space-2);
-}
-
-@media (min-width: 720px) {
-  .app-bar + .shell {
-    padding-top: var(--space-6);
-  }
-}
-
 [data-slot="segmented-control"].theme-toggle {
+  /* The chosen theme's pill, centred in each 44px item. */
+  --theme-toggle-pill-height: 32px;
+
   position: relative;
   isolation: isolate;
   display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border: 2px solid var(--muted);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
+  gap: 0;
 }
 
 .theme-toggle [data-slot="segmented-control-item"] {
@@ -41,7 +23,7 @@
 
   min-height: 44px;
   min-width: 44px;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   box-shadow: none;
   font: 600 13px/16px var(--font-body);
   white-space: nowrap;
@@ -63,16 +45,20 @@
   --btn-fg: var(--ink);
 }
 
+/* The chosen theme: a small raised pill with the edge, inside the 44px target. */
 .theme-toggle [data-slot="segmented-control-indicator"] {
   position: absolute;
   z-index: -1;
-  top: var(--segmented-control-indicator-top);
+  top: calc(
+    var(--segmented-control-indicator-top) +
+      (var(--segmented-control-indicator-height) - var(--theme-toggle-pill-height)) / 2
+  );
   left: var(--segmented-control-indicator-left);
   width: var(--segmented-control-indicator-width);
-  height: var(--segmented-control-indicator-height);
-  border: 2px solid var(--ink);
+  height: var(--theme-toggle-pill-height);
   border-radius: var(--radius-pill);
   background: var(--raised);
+  box-shadow: var(--edge);
   transition-property: top, left, width, height;
   transition-duration: 200ms;
   transition-timing-function: ease;
