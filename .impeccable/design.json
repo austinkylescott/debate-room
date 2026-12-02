@@ -968,6 +968,11 @@
         "purpose": "The hairline atom turns once (orbit.css)."
       },
       {
+        "name": "emblem-spin",
+        "value": "40s linear infinite",
+        "purpose": "The hero atom emblem turns once (app-bar.css); none under reduced motion."
+      },
+      {
         "name": "orbit-bob",
         "value": "6s + 1.3s per electron, ease-in-out alternate",
         "purpose": "Electrons in closed orbits bob 3px (orbit.css, SpectrumOrbit.vue)."
@@ -1135,6 +1140,13 @@
       "description": "Picking Prompts: the add button rides in a bar stuck to the bottom of the screen, raised with a 1.5px muted top line, Done beside it. The button is secondary (never the spark) with a mustard count pill ringed in ink.",
       "html": "<div class=\"ds-add-bar\"><button class=\"ds-add-bar__done\">Done</button><button class=\"ds-add-bar__add\">Add <span class=\"ds-count-pill\">2</span> Prompts</button></div>",
       "css": ".ds-add-bar { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1.5px solid var(--muted); background: var(--raised); } .ds-add-bar__done { min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: 600 1rem/1.2 var(--font-body); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } .ds-add-bar__add { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); } .ds-count-pill { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--mustard); color: var(--on-mustard); box-shadow: 0 0 0 1.5px var(--ink); font: 700 14px/1 var(--font-body); }"
+    },
+    {
+      "name": "Wordmark",
+      "kind": "custom",
+      "description": "Leads the app bar on every screen: the atom emblem (ink nucleus, small dashed orbits, mustard, teal and avocado electrons; no orange, no pink) and \"Debate Room\" in Righteous at the title size, one link Home.",
+      "html": "<a class=\"ds-wordmark\" href=\"/\"><svg viewBox=\"-50 -50 100 100\" width=\"44\" height=\"44\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"3.75\" stroke-dasharray=\"11.4 6.8\" stroke-linecap=\"round\"><ellipse rx=\"38\" ry=\"15\"/><ellipse rx=\"38\" ry=\"15\" transform=\"rotate(60)\"/><ellipse rx=\"38\" ry=\"15\" transform=\"rotate(120)\"/></g><circle r=\"12\" fill=\"var(--ink)\"/><g stroke=\"var(--ink)\" stroke-width=\"2.3\"><circle cx=\"-38\" r=\"6\" fill=\"var(--mustard)\"/><circle cx=\"19\" cy=\"32.9\" r=\"6\" fill=\"var(--teal)\"/><circle cx=\"19\" cy=\"-32.9\" r=\"6\" fill=\"var(--avocado)\"/></g></svg>Debate Room</a>",
+      "css": ".ds-wordmark { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font: 400 20px/24px var(--font-display); text-decoration: none; white-space: nowrap; } .ds-wordmark:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } .ds-wordmark:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
     }
   ],
   "narrative": {

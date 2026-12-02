@@ -7,6 +7,7 @@ import { FORMAT_GLYPH, SHAPE_FILLS, shapeFill, type GlyphName } from "../design/
 import { ELECTRON_RADIUS } from "../lib/orbit";
 import type { Mood } from "../room/mood";
 import AtomElectron from "../components/AtomElectron.vue";
+import AtomEmblem from "../components/AtomEmblem.vue";
 import ShapeIcon from "../components/ShapeIcon.vue";
 import StarburstBadge from "../components/StarburstBadge.vue";
 
@@ -48,6 +49,18 @@ const SPACING = 64;
         Every shape has one job. Its fill varies across mustard, teal, avocado, pink and sky (pink
         on one shape per screen); orange fills a shape only when it means your move.
       </p>
+    </section>
+
+    <section class="card">
+      <h2>The atom emblem</h2>
+      <p class="muted">
+        Ink nucleus, dashed orbits, an electron in each of three fills: no orange, no pink. Small
+        beside the wordmark; large as the hero, turning slowly unless motion is reduced.
+      </p>
+      <div class="dr-shapes__emblems">
+        <AtomEmblem size="hero" />
+        <AtomEmblem />
+      </div>
     </section>
 
     <section class="card">
@@ -198,6 +211,13 @@ const SPACING = 64;
   color: var(--muted);
   font: 600 12px/16px var(--font-body);
   text-align: center;
+}
+
+.dr-shapes__emblems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-6);
 }
 
 .dr-shapes__fills {
