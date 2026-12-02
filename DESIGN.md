@@ -213,7 +213,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Hierarchy
 
-- **Prompt** (Righteous 400, 30px/34px): the Prompt on the Stage, always the largest thing there. A Spicy Prompt switches to Jost 700 so it reads as serious, not mocked.
+- **Prompt** (Righteous 400, 30px/34px): the Prompt on the Stage, always the largest thing there. A Spicy Prompt (one from a Spicy Pack) switches to Jost 700, and its amoeba and accents hold still, so it reads as serious, not mocked. It wraps balanced and sits only in the amoeba's calm centre.
 - **Count** (Righteous 400, 40px/40px): countdowns, with tabular figures in a fixed-width box so digits don't jitter.
 - **Title** (Righteous 400, 20px/24px): screen and card titles.
 - **Body text** (Jost 500, 16px/24px): body copy and status lines.
@@ -243,7 +243,7 @@ Flat by design. Depth comes from overlapping shapes, the three ground layers (gr
 
 The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data, drawn in a 100×100 box centred on 0,0. Every shape has one job, so people learn the set. A shape's job is fixed and its fill varies (the Varying Fill Rule); "varies" below means one of mustard, teal, avocado, pink or sky, with its on- token for any text on it.
 
-- **Amoeba** (varies): holds the Prompt. Its outline breathes over about 11s.
+- **Amoeba** (varies by Prompt, never orange: the Prompt isn't your move): holds the Prompt on every Format's Stage (`PromptAmoeba.vue`). It is drawn around the Prompt, growing with a long one, so the text stays in its calm centre (`AMOEBA_CALM` in `src/design/promptAmoeba.ts`, clear of the edge in every breathing frame). Its outline breathes over about 11s (CSS, so the motion preference stops it), and on cream paper it keeps a 2px ink edge. Beside the Middle Ground bowl it steps around avocado. Around it sit small accents only (a sparkle, dots, a small starburst, one small leaf in another fill, never pink), never a second big shape.
 - **Kidney** (varies): holds the Floor.
 - **Leaf with a spine** (disagree, agree): the poles. **Compass star** (primary): your notch on the Spectrum. **Ball starburst** (ink): every other notch.
 - **Compass star, small** (ink, with a ground edge): **you**. A 16px star with fattened diagonals (`COMPASS_SMALL`) so all eight points survive, anchored on the upper-right rim of your own electron on every diagram (the Spectrum orbit, Middle Ground's atoms, the Surrounded atom, the Floor's queue), so you can find yourself in a crowd. It is never the four-point sparkle, which stays a back-layer accent.

@@ -3,6 +3,7 @@
 // heading, a Spicy Prompt is set seriously and holds still, and the fill is never the spark.
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vite-plus/test";
+import type { ShapeFill } from "../design/shapes";
 import css from "../styles/components/prompt-amoeba.css?raw";
 import PromptAmoeba from "./PromptAmoeba.vue";
 
@@ -11,7 +12,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function amoeba(prompt: { id: string; text: string; spicy: boolean }, avoid?: string[]) {
+function amoeba(prompt: { id: string; text: string; spicy: boolean }, avoid?: ShapeFill[]) {
   const style = document.createElement("style");
   style.textContent = css;
   document.head.append(style);

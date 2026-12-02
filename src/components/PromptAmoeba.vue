@@ -137,7 +137,10 @@ const style = computed(() => ({
         '--delay': `${shape.delay ?? 0}s`,
       }"
     >
-      <AtomShape :kind="shape.kind" :fill="shape.coloured ? 'dr-prompt__accent-fill' : undefined" />
+      <AtomShape
+        :kind="shape.kind"
+        :fill="shape.coloured ? 'dr-prompt__accent-fill' : 'fill-ink'"
+      />
     </svg>
     <svg
       class="dr-prompt__shape"

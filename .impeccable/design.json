@@ -892,7 +892,7 @@
     "typographyMeta": {
       "prompt": {
         "displayName": "Prompt",
-        "purpose": "The Prompt on the Stage, always the largest thing there. A Spicy Prompt switches to Jost 700 so it reads as serious, not mocked."
+        "purpose": "The Prompt on the Stage, always the largest thing there, wrapped balanced in the amoeba's calm centre. A Spicy Prompt (one from a Spicy Pack) switches to Jost 700, and its amoeba and accents hold still, so it reads as serious, not mocked."
       },
       "count": {
         "displayName": "Count",
@@ -954,13 +954,13 @@
     "motion": [
       {
         "name": "breathe",
-        "value": "11s (Prompt amoeba), 12s (Floor kidney), spline-eased, infinite",
-        "purpose": "Container outlines morph between nudged paths (ShapeZone.vue)."
+        "value": "11s (Prompt amoeba, CSS d keyframes; still on a Spicy Prompt), 12s (Floor kidney, SMIL), spline-eased, infinite",
+        "purpose": "Container outlines morph between nudged paths (PromptAmoeba.vue and prompt-amoeba.css for the amoeba, ShapeZone.vue for the kidney)."
       },
       {
         "name": "drift",
         "value": "14s–20s ease-in-out alternate, per-shape negative delays",
-        "purpose": "Back-layer shapes drift a few pixels (zone.css)."
+        "purpose": "Back-layer shapes drift a few pixels (zone.css; the Prompt's small accents too, held still on a Spicy Prompt)."
       },
       {
         "name": "orbit-spin",

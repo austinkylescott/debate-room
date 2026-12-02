@@ -405,6 +405,29 @@ const extra: Surface[] = [
     },
   },
   {
+    // A Prompt from a Spicy Pack: Jost 700 in a still amoeba (#99).
+    id: "39-spectrum-spicy-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada] = await join(room, ["Ada", "Linus"]);
+      await room.host.act(
+        {
+          type: "add-round",
+          setup: { format: "spectrum" },
+          prompts: [{ text: "Voting should be compulsory", surprise: false, spicy: true }],
+        },
+        (view) => (view.lineup?.length ?? 0) > 0,
+      );
+      await room.host.act(
+        { type: "start-round", hostPlaying: false },
+        (view) => view.stage?.format === "spectrum",
+      );
+      await ada.until((view) => view.stage?.format === "spectrum", "the Round to start");
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
     id: "42-middle-ground-revealed-participant",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
