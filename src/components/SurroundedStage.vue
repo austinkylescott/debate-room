@@ -89,7 +89,11 @@ const advanceLabel = computed(() => {
 <template>
   <section class="card stage">
     <p class="eyebrow">Surrounded · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}</p>
-    <PromptAmoeba :prompt="stage.prompt" />
+    <PromptAmoeba
+      :prompt="stage.prompt"
+      :round-id="stage.roundId"
+      :prompt-number="stage.promptNumber"
+    />
 
     <template v-if="!over">
       <!-- The Center as the nucleus, the Chair on its bond, the Challengers on the shell -->

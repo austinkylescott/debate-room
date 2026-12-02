@@ -2,98 +2,76 @@
 // The Prompt on every Format's Stage, held in the amoeba (DESIGN.md "Shapes"). Three layers:
 // a few small accents drifting behind, the amoeba breathing, and the Prompt in its calm
 // centre, which never moves. The amoeba is drawn around the Prompt: it measures the text
-// and grows to keep every line inside the calm centre (design/promptAmoeba.ts). Its fill
-// varies by Prompt and is never the spark. A Spicy Prompt is set in Jost 700 and the
+// and grows to keep every line inside the calm centre (design/promptAmoeba.ts). A very long
+// Prompt, or one with a word too long for the calm centre, steps down a type size first. Its
+// fill varies by Prompt and is never the spark. A Spicy Prompt is set in Jost 700 and the
 // shapes hold still, so it reads as serious, not mocked.
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
+import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
 import {
   AMOEBA_CALM_INSET,
   amoebaFrame,
   amoebaFrames,
+  fitPromptType,
+  PROMPT_ACCENTS,
+  PROMPT_TYPE_STEPS,
   promptAccentFill,
   promptFill,
 } from "../design/promptAmoeba";
 import { ON_FILL, SHAPES, type ShapeFill } from "../design/shapes";
+import { useMeasured } from "../lib/useMeasured";
 import AtomShape from "./AtomShape.vue";
 
 const props = defineProps<{
   prompt: { id: string; text: string; spicy: boolean };
+  /** Where the Prompt is played, which picks its fill. */
+  roundId: string;
+  promptNumber: number;
   /** A neighbouring big shape's fixed fill, for the amoeba to step around. */
   avoid?: readonly ShapeFill[];
 }>();
 
-const fill = computed(() => promptFill(props.prompt.id, { avoid: props.avoid ?? [] }));
-const accent = computed(() => promptAccentFill(props.prompt.id, { avoid: props.avoid ?? [] }));
-
-interface Accent {
-  kind: InstanceType<typeof AtomShape>["$props"]["kind"];
-  /** Painted with the accent fill, or ink. */
-  coloured?: boolean;
-  /** Centre, in percent of the amoeba's box; size in px; turn in degrees. */
-  x: number;
-  y: number;
-  size: number;
-  rotate?: number;
-  /** The drift: seconds per swing, how far (px) and how much it turns, and its head start. */
-  d: number;
-  dx: number;
-  dy: number;
-  dr: number;
-  delay?: number;
-}
-
-// Small shapes only, in the corners the amoeba leaves empty (DESIGN.md: back-layer accents).
-const ACCENTS: Accent[] = [
-  { kind: "sparkle", x: 5, y: 14, size: 20, d: 14, dx: 6, dy: 8, dr: 30, delay: -6 },
-  { kind: "dots", x: 91, y: 9, size: 18, d: 12, dx: -8, dy: 6, dr: 0 },
-  {
-    kind: "leaf-spine",
-    coloured: true,
-    x: 4,
-    y: 72,
-    size: 30,
-    rotate: -30,
-    d: 17,
-    dx: 8,
-    dy: -10,
-    dr: -12,
-    delay: -8,
-  },
-  { kind: "burst", x: 94, y: 86, size: 32, d: 15, dx: -6, dy: -8, dr: 20, delay: -2 },
-];
+const place = computed(() => ({ roundId: props.roundId, promptNumber: props.promptNumber }));
+const fill = computed(() => promptFill(place.value, { avoid: props.avoid ?? [] }));
+const accent = computed(() => promptAccentFill(place.value, { avoid: props.avoid ?? [] }));
 
 const [rest = SHAPES.amoeba, ...breaths] = amoebaFrames();
 const pathVars = Object.fromEntries(
   [rest, ...breaths].map((frame, i) => [`--amoeba-${i}`, `path("${frame}")`]),
 );
 
-// The box the amoeba is drawn in, and the Prompt's height: measured once mounted and again
-// whenever either changes (a narrower screen, the display face loading in).
+// The box the amoeba is drawn in, and the Prompt's height.
 const root = useTemplateRef<HTMLElement>("root");
 const text = useTemplateRef<HTMLElement>("text");
-const width = ref(358);
-const textHeight = ref(68);
-let observer: ResizeObserver | null = null;
+const { width } = useMeasured(root, { width: 358, height: 0 });
+const { height: textHeight } = useMeasured(text, { width: 0, height: 68 });
 
-function measure() {
-  if (root.value) width.value = root.value.getBoundingClientRect().width;
-  if (text.value) textHeight.value = text.value.getBoundingClientRect().height;
+// The Prompt's type step: tried at each size on the heading itself, then handed back to Vue.
+const type = ref<{ size: number; lineHeight: number; breakWords: boolean }>({
+  ...PROMPT_TYPE_STEPS[0],
+  breakWords: false,
+});
+
+function fit() {
+  const heading = text.value;
+  if (!heading) return;
+  const kept = heading.style.cssText;
+  type.value = fitPromptType((size) => {
+    const step = PROMPT_TYPE_STEPS.find((s) => s.size === size) ?? PROMPT_TYPE_STEPS[0];
+    heading.style.fontSize = `${step.size}px`;
+    heading.style.lineHeight = `${step.lineHeight}px`;
+    heading.style.overflowWrap = "normal";
+    const lines = Math.round(heading.getBoundingClientRect().height / step.lineHeight);
+    return { lines, overflows: heading.scrollWidth > heading.clientWidth + 1 };
+  });
+  heading.style.cssText = kept;
 }
 
 onMounted(() => {
-  measure();
-  if (typeof ResizeObserver === "undefined") return;
-  observer = new ResizeObserver(([first, second]) => {
-    for (const entry of [first, second]) {
-      if (!entry) continue;
-      if (entry.target === root.value) width.value = entry.contentRect.width;
-      if (entry.target === text.value) textHeight.value = entry.contentRect.height;
-    }
-  });
-  if (root.value) observer.observe(root.value);
-  if (text.value) observer.observe(text.value);
+  fit();
+  // The display face may load after the first fit, and changes every word's width.
+  void document.fonts?.ready.then(fit);
 });
-onBeforeUnmount(() => observer?.disconnect());
+watch([width, () => props.prompt.text, () => props.prompt.spicy], fit, { flush: "post" });
 
 const frame = computed(() => amoebaFrame(width.value, textHeight.value));
 
@@ -107,18 +85,19 @@ const style = computed(() => ({
   paddingBottom: `${frame.value.padBottom}px`,
   ...pathVars,
 }));
+
+// The Prompt size itself comes from the stylesheet; only a smaller step is set here.
+const textStyle = computed(() =>
+  type.value.size === PROMPT_TYPE_STEPS[0].size
+    ? {}
+    : { fontSize: `${type.value.size}px`, lineHeight: `${type.value.lineHeight}px` },
+);
 </script>
 
 <template>
-  <div
-    ref="root"
-    class="dr-prompt"
-    :class="{ 'is-spicy': prompt.spicy }"
-    :style="style"
-    :data-still="prompt.spicy ? '' : undefined"
-  >
+  <div ref="root" class="dr-prompt" :class="{ 'is-spicy': prompt.spicy }" :style="style">
     <svg
-      v-for="(shape, i) in ACCENTS"
+      v-for="(shape, i) in PROMPT_ACCENTS"
       :key="i"
       class="dr-prompt__accent"
       viewBox="-50 -50 100 100"
@@ -151,6 +130,13 @@ const style = computed(() => ({
     >
       <path :d="rest" />
     </svg>
-    <h1 ref="text" class="dr-prompt__text">{{ prompt.text }}</h1>
+    <h1
+      ref="text"
+      class="dr-prompt__text"
+      :class="{ 'is-breaking': type.breakWords }"
+      :style="textStyle"
+    >
+      {{ prompt.text }}
+    </h1>
   </div>
 </template>

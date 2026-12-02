@@ -230,7 +230,11 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
 <template>
   <section class="card stage">
     <p class="eyebrow">Spectrum · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}</p>
-    <PromptAmoeba :prompt="stage.prompt" />
+    <PromptAmoeba
+      :prompt="stage.prompt"
+      :round-id="stage.roundId"
+      :prompt-number="stage.promptNumber"
+    />
     <template v-if="spectrum.step === 'revealed'">
       <p class="dr-stage-status">
         <span class="dr-tag dr-tag--revealed">✦ Revealed</span>

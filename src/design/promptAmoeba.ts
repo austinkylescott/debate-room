@@ -42,21 +42,109 @@ export function amoebaFrame(
   return { height, padTop, padBottom: height - padTop - textHeight };
 }
 
-/** A Prompt id's seed: its number ("pr12" is 12), so Prompts added together differ in turn. */
-function seedOf(id: string): number {
-  const number = id.match(/\d+$/)?.[0];
-  if (number) return Number(number);
-  let sum = 0;
-  for (let i = 0; i < id.length; i++) sum += id.charCodeAt(i);
-  return sum;
+/** A small back-layer accent around the amoeba. */
+export interface PromptAccent {
+  kind: "sparkle" | "dots" | "leaf-spine" | "burst";
+  /** Painted with the accent fill, or ink. */
+  coloured?: boolean;
+  /** Centre, in percent of the amoeba's box; size in px; turn in degrees. */
+  x: number;
+  y: number;
+  size: number;
+  rotate?: number;
+  /** The drift: seconds per swing, how far (px) and how much it turns, and its head start. */
+  d: number;
+  dx: number;
+  dy: number;
+  dr: number;
+  delay?: number;
+}
+
+/**
+ * Small shapes only, in the corners the amoeba leaves empty (DESIGN.md: back-layer accents).
+ * Each stays clear of the outline and the calm centre however far it drifts and however the
+ * amoeba stretches (promptAmoeba.test.ts).
+ */
+export const PROMPT_ACCENTS: readonly PromptAccent[] = [
+  { kind: "sparkle", x: 4, y: 10, size: 20, d: 14, dx: 6, dy: 8, dr: 30, delay: -6 },
+  { kind: "dots", x: 93, y: 6, size: 18, d: 12, dx: -8, dy: 6, dr: 0 },
+  {
+    kind: "leaf-spine",
+    coloured: true,
+    x: 3,
+    y: 88,
+    size: 30,
+    rotate: -30,
+    d: 17,
+    dx: 6,
+    dy: -6,
+    dr: -12,
+    delay: -8,
+  },
+  { kind: "burst", x: 96, y: 88, size: 32, d: 15, dx: -6, dy: -6, dr: 20, delay: -2 },
+];
+
+/**
+ * The Prompt's type sizes, largest first: the Prompt size (DESIGN.md, 30/34), then one and
+ * two steps down, never below the title size. Lines stay 4px apart in every step.
+ */
+export const PROMPT_TYPE_STEPS = [
+  { size: 30, lineHeight: 34 },
+  { size: 24, lineHeight: 28 },
+  { size: 20, lineHeight: 24 },
+] as const;
+
+/** The most lines a Prompt runs to before it steps down a size. */
+export const PROMPT_MAX_LINES = 5;
+
+/**
+ * The largest step at which the Prompt runs to no more than PROMPT_MAX_LINES lines and every
+ * word fits whole in the calm centre. `measure` sets the Prompt at a size and reports its
+ * line count and whether a word overflows. If a word still overflows at the smallest step,
+ * that step breaks words: the last resort, so text never crosses the amoeba's edge.
+ */
+export function fitPromptType(measure: (size: number) => { lines: number; overflows: boolean }): {
+  size: number;
+  lineHeight: number;
+  breakWords: boolean;
+} {
+  for (const step of PROMPT_TYPE_STEPS) {
+    const { lines, overflows } = measure(step.size);
+    if (!overflows && lines <= PROMPT_MAX_LINES) return { ...step, breakWords: false };
+  }
+  const smallest = PROMPT_TYPE_STEPS[PROMPT_TYPE_STEPS.length - 1]!;
+  return { ...smallest, breakWords: measure(smallest.size).overflows };
+}
+
+/** Where a Prompt is played: its Round, and its 1-based place in that Round. */
+export interface PromptPlace {
+  roundId: string;
+  promptNumber: number;
+}
+
+/**
+ * The seed for a Prompt's fill: its Round's number ("r4" is 4) plus its place in the Round.
+ * Back-to-back Prompts of a Round are always one apart, however their ids were handed out
+ * (added in separate batches, reordered, or from Packs that share a number), so their fills
+ * always differ; and Rounds open on different fills.
+ */
+function seedOf({ roundId, promptNumber }: PromptPlace): number {
+  const number = roundId.match(/\d+$/)?.[0];
+  let round = 0;
+  if (number) round = Number(number);
+  else for (let i = 0; i < roundId.length; i++) round += roundId.charCodeAt(i);
+  return round + promptNumber - 1;
 }
 
 /**
  * The amoeba's fill for a Prompt: the same for everyone, different from the Prompt before,
  * and never orange. `avoid` steps around a neighbouring big shape's fixed fill.
  */
-export function promptFill(id: string, { avoid = [] }: { avoid?: readonly ShapeFill[] } = {}) {
-  return shapeFill(seedOf(id), { avoid });
+export function promptFill(
+  place: PromptPlace,
+  { avoid = [] }: { avoid?: readonly ShapeFill[] } = {},
+): ShapeFill {
+  return shapeFill(seedOf(place), { avoid });
 }
 
 /**
@@ -64,11 +152,11 @@ export function promptFill(id: string, { avoid = [] }: { avoid?: readonly ShapeF
  * so the amoeba stays the only pink shape when it is pink.
  */
 export function promptAccentFill(
-  id: string,
+  place: PromptPlace,
   { avoid = [] }: { avoid?: readonly ShapeFill[] } = {},
 ): ShapeFill {
-  return shapeFill(seedOf(id) + 2, {
+  return shapeFill(seedOf(place) + 2, {
     pinkOnScreen: true,
-    avoid: [...avoid, promptFill(id, { avoid })],
+    avoid: [...avoid, promptFill(place, { avoid })],
   });
 }

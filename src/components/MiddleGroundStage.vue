@@ -84,7 +84,12 @@ const advanceLabel = computed(() => {
     <p class="eyebrow">
       Middle Ground · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}
     </p>
-    <PromptAmoeba :prompt="stage.prompt" :avoid="['avocado']" />
+    <PromptAmoeba
+      :prompt="stage.prompt"
+      :round-id="stage.roundId"
+      :prompt-number="stage.promptNumber"
+      :avoid="['avocado']"
+    />
     <Notice v-if="middle.step === 'choosing' && middle.choicesVisible" tone="host" glyph="👁">
       <b>Only you can see this.</b> You're running the Room and not Playing, so choices show before
       the reveal.

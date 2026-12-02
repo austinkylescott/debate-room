@@ -12,11 +12,17 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function amoeba(prompt: { id: string; text: string; spicy: boolean }, avoid?: ShapeFill[]) {
+function amoeba(
+  prompt: { id: string; text: string; spicy: boolean },
+  { promptNumber = 1, avoid }: { promptNumber?: number; avoid?: ShapeFill[] } = {},
+) {
   const style = document.createElement("style");
   style.textContent = css;
   document.head.append(style);
-  return mount(PromptAmoeba, { props: { prompt, avoid }, attachTo: document.body });
+  return mount(PromptAmoeba, {
+    props: { prompt, roundId: "r1", promptNumber, avoid },
+    attachTo: document.body,
+  });
 }
 
 const chill = { id: "pr4", text: "Pineapple belongs on pizza", spicy: false };
@@ -45,6 +51,9 @@ const fillOf = (root: Element) =>
 const inkOf = (root: Element) =>
   (root as HTMLElement).style.getPropertyValue("--prompt-ink").match(/var\(--([\w-]+)\)/)?.[1];
 
+/** The drawings that move: the amoeba's outline and the accents behind it. */
+const moving = () => [...document.querySelectorAll(".dr-prompt__shape path, .dr-prompt__accent")];
+
 describe("the Prompt amoeba", () => {
   it("holds the Prompt as the Stage's heading", () => {
     amoeba(chill);
@@ -62,35 +71,49 @@ describe("the Prompt amoeba", () => {
     expect(declared(heading(), "font-weight")).toBe("700");
   });
 
-  it("sets the Prompt at 30/34 with balanced lines", () => {
+  it("sets the Prompt at 30/34 with balanced lines, keeping words whole", () => {
     amoeba(chill);
     const style = getComputedStyle(heading());
     expect(style.fontSize).toBe("30px");
     expect(style.lineHeight).toBe("34px");
-    expect(css).toMatch(/text-wrap:\s*balance/);
+    expect(declared(heading(), "text-wrap")).toBe("balance");
+    expect(declared(heading(), "overflow-wrap")).toBe("normal");
   });
 
-  it("holds a Spicy Prompt's amoeba and accents still", () => {
-    const wrapper = amoeba(spicy);
-    expect(wrapper.find("[data-still]").exists()).toBe(true);
+  it("breathes and drifts a Chill Prompt's shapes, and holds a Spicy Prompt's still", () => {
+    amoeba(chill);
+    const drawings = moving();
+    expect(drawings.length).toBeGreaterThan(1);
+    for (const drawing of drawings) expect(declared(drawing, "animation")).not.toBe("none");
     document.body.innerHTML = "";
-    expect(amoeba(chill).find("[data-still]").exists()).toBe(false);
+    amoeba(spicy);
+    for (const drawing of moving()) expect(declared(drawing, "animation")).toBe("none");
   });
 
   it("is never filled orange, and its text takes the fill's on- token", () => {
-    for (let i = 1; i <= 10; i++) {
+    for (let promptNumber = 1; promptNumber <= 10; promptNumber++) {
       document.body.innerHTML = "";
-      const root = amoeba({ ...chill, id: `pr${i}` }).element;
+      const root = amoeba(chill, { promptNumber }).element;
       const fill = fillOf(root);
       expect(fill).toMatch(/^(mustard|teal|avocado|pink|sky)$/);
       expect(inkOf(root)).toBe(`on-${fill}`);
     }
   });
 
-  it("steps around a neighbouring shape's fill", () => {
-    for (let i = 1; i <= 10; i++) {
+  it("changes fill from one Prompt of the Round to the next", () => {
+    const fills = [1, 2, 3].map((promptNumber) => {
       document.body.innerHTML = "";
-      expect(fillOf(amoeba({ ...chill, id: `pr${i}` }, ["avocado"]).element)).not.toBe("avocado");
+      return fillOf(amoeba(chill, { promptNumber }).element);
+    });
+    expect(fills[0]).not.toBe(fills[1]);
+    expect(fills[1]).not.toBe(fills[2]);
+  });
+
+  it("steps around a neighbouring shape's fill", () => {
+    for (let promptNumber = 1; promptNumber <= 10; promptNumber++) {
+      document.body.innerHTML = "";
+      const root = amoeba(chill, { promptNumber, avoid: ["avocado"] }).element;
+      expect(fillOf(root)).not.toBe("avocado");
     }
   });
 

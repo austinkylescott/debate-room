@@ -6,6 +6,10 @@
  *   .dr-prompt__text     the Prompt, only in the calm centre (side insets here, top and
  *                        bottom padding set by the component from design/promptAmoeba.ts)
  *   .is-spicy            Jost 700, and everything holds still
+ *   .is-breaking         a word too long for the calm centre may split (last resort)
+ *
+ * Words stay whole: a very long Prompt or word steps the type down first (24/28, 20/24,
+ * set inline by the component), so the Prompt size here is 30/34.
  *
  * The fill comes from the component as --prompt-fill, with --prompt-ink (its on- token) for
  * the text and --prompt-accent for the one coloured accent: never the spark.
@@ -72,8 +76,14 @@
   line-height: 34px;
   text-align: center;
   text-wrap: balance;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   hyphens: manual;
+}
+
+/* The last resort, for a word too long for the calm centre even at the smallest step
+   (PromptAmoeba.vue steps the type down first): split it rather than cross the edge. */
+.dr-prompt .dr-prompt__text.is-breaking {
+  overflow-wrap: anywhere;
 }
 
 .dr-prompt.is-spicy .dr-prompt__text {

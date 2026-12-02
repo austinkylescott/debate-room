@@ -6,8 +6,6 @@ import { breatheValues, SHAPES } from "../design/shapes";
 import { usePrefersReducedMotion } from "../lib/reducedMotion";
 import AtomShape from "./AtomShape.vue";
 
-defineProps<{ variant: "floor" }>();
-
 interface Drift {
   kind: InstanceType<typeof AtomShape>["$props"]["kind"];
   fill?: string;
@@ -66,7 +64,7 @@ const breathe = breatheValues(shape, 3.5);
 </script>
 
 <template>
-  <div class="dr-zone" :class="`dr-zone--${variant}`">
+  <div class="dr-zone dr-zone--floor">
     <svg
       v-for="(drift, i) in drifts"
       :key="i"

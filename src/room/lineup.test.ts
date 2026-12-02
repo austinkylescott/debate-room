@@ -391,7 +391,7 @@ describe("Spicy Prompts", () => {
     expect(lineup(edited)[0].prompts[0]).toMatchObject({ spicy: true });
   });
 
-  it("travel over the wire, and a malformed Spicy flag is dropped", () => {
+  it("travel over the wire, and an intent with a malformed Spicy flag is rejected", () => {
     const intent: Intent = addRound(spectrum, [fromSpicyPack]);
     expect(parseIntent(JSON.parse(JSON.stringify(intent)))).toEqual(intent);
     const malformed = { ...intent, prompts: [{ ...fromSpicyPack, spicy: "yes" }] };
