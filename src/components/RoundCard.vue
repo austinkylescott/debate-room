@@ -8,6 +8,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@ui-sdk/vue/menu";
+import { afterMenuCloses } from "../lib/afterMenuCloses";
 import { ask } from "../lib/ask";
 import { useMenuPresentation } from "../lib/mediaQuery";
 import { useEditRow } from "../lib/useEditRow";
@@ -31,6 +32,8 @@ import {
 } from "../room/lineup";
 import type { WaitingRoomPerson } from "../room/room";
 import ArrowGlyph from "./ArrowGlyph.vue";
+import CheckGlyph from "./CheckGlyph.vue";
+import MoreGlyph from "./MoreGlyph.vue";
 import PromptPicker from "./PromptPicker.vue";
 import SelectField from "./SelectField.vue";
 import ShapeIcon from "./ShapeIcon.vue";
@@ -142,26 +145,18 @@ function setSurprise(prompt: Prompt, surprise: boolean) {
   });
 }
 
-// Editing waits until the menu has closed and handed focus back, so the field takes focus
-// after it rather than having it taken away.
-let afterClose: (() => void) | null = null;
+// Editing opens once the menu has handed focus back.
+const menu = afterMenuCloses();
 
 function act(prompt: Prompt, i: number, action: unknown) {
   const move = (toIndex: number) =>
     emit("send", { type: "move-prompt", roundId: props.round.id, promptId: prompt.id, toIndex });
   if (action === "up") move(i - 1);
   else if (action === "down") move(i + 1);
-  else if (action === "edit") afterClose = () => void openEdit(prompt.id, prompt.text);
+  else if (action === "edit") menu.later(() => void openEdit(prompt.id, prompt.text));
   else if (action === "remove") {
     emit("send", { type: "remove-prompt", roundId: props.round.id, promptId: prompt.id });
   }
-}
-
-function onMenuSettled(open: boolean) {
-  if (open) return;
-  const next = afterClose;
-  afterClose = null;
-  next?.();
 }
 
 // Sides and the Exchange timer save on change. Each sits in its own form so a change
@@ -211,7 +206,7 @@ function pickFormat(format: string | null) {
 
 const promptCount = computed(() => {
   const n = props.round.prompts.length;
-  return n === 0 ? "No Prompts yet" : `${n} ${n === 1 ? "Prompt" : "Prompts"}`;
+  return n === 0 ? "No Prompts" : `${n} ${n === 1 ? "Prompt" : "Prompts"}`;
 });
 const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
 </script>
@@ -346,10 +341,10 @@ const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
           <Menu
             :presentation="presentation"
             @action="(value: unknown) => act(prompt, i, value)"
-            @open-change-complete="onMenuSettled"
+            @open-change-complete="menu.settled"
           >
             <MenuTrigger class="dr-menu-trigger" :aria-label="`Actions for “${prompt.text}”`">
-              <span aria-hidden="true">⋯</span>
+              <MoreGlyph />
             </MenuTrigger>
             <MenuContent class="dr-menu" :aria-label="`Actions for “${prompt.text}”`">
               <!-- Each item already names the Prompt, so the title is for sighted people only. -->
@@ -387,7 +382,7 @@ const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
                 <ShapeIcon name="veiled" :fill="fill" :size="24" />
                 Surprise Prompt
                 <MenuItemIndicator class="dr-menu__check">
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+                  <CheckGlyph />
                 </MenuItemIndicator>
               </MenuCheckboxItem>
               <MenuSeparator class="dr-menu__sep" />

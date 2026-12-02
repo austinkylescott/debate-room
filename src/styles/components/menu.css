@@ -187,11 +187,15 @@
   border-top: 1.5px dashed var(--line);
 }
 
-/* The Waiting Room's "…" trigger for each person. */
+/* The ⋯ trigger on a person's or a Prompt's actions. */
 button.dr-menu-trigger {
   padding-inline: 12px;
-  font-size: 1.25rem;
-  line-height: 1;
+}
+
+.dr-more {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
 }
 
 .dr-dialog__backdrop {

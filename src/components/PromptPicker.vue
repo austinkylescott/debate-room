@@ -8,6 +8,7 @@ import { type Intensity, INTENSITY_NAMES, type Pack, PACKS, packsByTopic } from 
 import { customPrompts, forgetCustomPrompt, saveCustomPrompt } from "../lib/customPrompts";
 import { packOptions } from "../lib/selectOptions";
 import { type Format, FORMAT_NAMES, type NewPrompt, PROMPT_MAX_LENGTH } from "../room/lineup";
+import CheckGlyph from "./CheckGlyph.vue";
 import ChoiceCheckbox from "./ChoiceCheckbox.vue";
 import SelectField from "./SelectField.vue";
 import TextField from "./TextField.vue";
@@ -192,7 +193,7 @@ function addWritten() {
           <li v-for="text in customPrompts" :key="text" class="saved">
             <span>{{ text }}</span>
             <span v-if="isAdded(text)" class="dr-tag dr-tag--added">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+              <CheckGlyph />
               Added
             </span>
             <template v-else>
