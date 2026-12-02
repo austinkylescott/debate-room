@@ -153,14 +153,19 @@ const canRemove = (person: WaitingRoomPerson) =>
       <template v-else>
         <!-- The Host and Co-Host tags say the role in words, so no role badge on the disc. -->
         <Electron :name="person.nickname" layout="row" :spectator="spectators" />
-        <span v-if="person.isHost" class="dr-tag dr-tag--host">
-          <svg viewBox="0 0 14 14" aria-hidden="true">
-            <path d="M1,11 L2,4 L5,7 L7,2 L9,7 L12,4 L13,11Z" />
-          </svg>
-          Host
+        <span
+          v-if="person.isHost || person.isCoHost || person.id === youId"
+          class="dr-people__tags"
+        >
+          <span v-if="person.isHost" class="dr-tag dr-tag--host">
+            <svg viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M1,11 L2,4 L5,7 L7,2 L9,7 L12,4 L13,11Z" />
+            </svg>
+            Host
+          </span>
+          <span v-if="person.isCoHost" class="dr-tag dr-tag--cohost">Co-Host</span>
+          <span v-if="person.id === youId" class="dr-tag dr-tag--outline">You</span>
         </span>
-        <span v-if="person.isCoHost" class="dr-tag dr-tag--cohost">Co-Host</span>
-        <span v-if="person.id === youId" class="dr-tag dr-tag--outline">You</span>
         <Menu
           v-if="canManage"
           :presentation="presentation"

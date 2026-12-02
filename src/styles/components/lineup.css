@@ -68,21 +68,35 @@
   margin: 0;
 }
 
-/* The arrows and the Round's ⋯ stay on the title's line at 390, each still 44px. */
+/* The Round's own controls, the arrows and its ⋯, as one group in a quiet pill, centred on
+   the header, so its ⋯ reads as the Round's and not as one more Prompt's. Each is 44px. */
 .dr-round__actions {
   display: flex;
-  gap: 0 4px;
+  align-self: center;
   margin-left: auto;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--edge-quiet);
 }
 
-/* Picking Prompts takes the whole column: the card drops the spine's gutter and its number
-   sits on the card's corner, still on the spine. */
+/* Picking Prompts takes the whole column: the spine and its gutter go, and the Round's
+   number moves inside the card, before "Round N", with clear space all round. */
 .dr-rundown__round:has(.dr-picker) {
   padding-left: 0;
 }
 
+.dr-rundown__round:has(.dr-picker)::before,
+.dr-rundown__round:has(+ .dr-rundown__round .dr-picker)::before {
+  display: none;
+}
+
+.dr-rundown__round:has(.dr-picker) .dr-rundown__badge {
+  top: calc(var(--space-4) + 2px);
+  left: var(--space-4);
+}
+
 .dr-rundown__round:has(.dr-picker) .dr-round__head {
-  padding-left: calc(var(--badge) - var(--space-2));
+  min-height: 44px;
+  padding-left: calc(var(--badge) + var(--space-3));
 }
 
 /* "Pick Prompts" leads with the disclosure's round-tipped plus. */
