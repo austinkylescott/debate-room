@@ -892,7 +892,7 @@
     "typographyMeta": {
       "prompt": {
         "displayName": "Prompt",
-        "purpose": "The Prompt on the Stage, always the largest thing there, wrapped balanced in the amoeba's calm centre. A Spicy Prompt (one from a Spicy Pack) switches to Jost 700, and its amoeba and accents hold still, so it reads as serious, not mocked."
+        "purpose": "The Prompt on the Stage, always the largest thing there, wrapped balanced in the amoeba's calm centre, words whole (a very long Prompt or word steps down to 24/28, then 20/24). A Spicy Prompt (one from a Spicy Pack) switches to Jost 700, and its amoeba and accents hold still, so it reads as serious, not mocked."
       },
       "count": {
         "displayName": "Count",

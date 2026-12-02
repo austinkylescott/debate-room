@@ -13,6 +13,7 @@ import {
   type TestRoom,
 } from "../gauntlet/harness/room.ts";
 import { SCREENS } from "../gauntlet/harness/screens.ts";
+import type { RoundSetup } from "../../src/room/lineup.ts";
 import { PIN_MAX_FAILURES } from "../../src/room/room.ts";
 
 export interface Surface {
@@ -117,6 +118,33 @@ async function coHostRoom(baseURL: string) {
   room.host.send({ type: "grant-co-host", personIds: [ada.personId] });
   await granted;
   return { room, ada };
+}
+
+/**
+ * Plans a Round of `dropped` Prompts and removes it before planning and starting the real
+ * one, so the real Round's id (and the amoeba's fill, which it seeds) moves on.
+ */
+async function startAfterDroppedRound(
+  room: TestRoom,
+  setup: RoundSetup,
+  dropped: number,
+  prompts: string[],
+) {
+  await planRound(
+    room,
+    setup,
+    Array.from({ length: dropped }, (_, i) => `Planned and dropped ${i + 1}`),
+  );
+  const droppedId = room.host.view?.lineup?.[0]?.id ?? "";
+  await room.host.act(
+    { type: "remove-round", roundId: droppedId },
+    (view) => (view.lineup?.length ?? 1) === 0,
+  );
+  await planRound(room, setup, prompts);
+  await room.host.act(
+    { type: "start-round", hostPlaying: false },
+    (view) => view.stage?.format === setup.format,
+  );
 }
 
 const extra: Surface[] = [
@@ -428,6 +456,44 @@ const extra: Surface[] = [
     },
   },
   {
+    // Prompt 2 of the same Round: the amoeba's fill moves on (#99).
+    id: "39b-spectrum-prompt-two-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      await startRound(room, { format: "spectrum" });
+      ada.send({ type: "lock-in", position: 20 });
+      linus.send({ type: "lock-in", position: 80 });
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "reveal",
+      );
+      await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+      ada.send({ type: "set-mood", mood: "amused" });
+      linus.send({ type: "set-mood", mood: "thinking" });
+      await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
+      await room.host.act({ type: "advance" }, (v) => v.stage?.promptNumber === 2);
+      await ada.until((v) => v.stage?.promptNumber === 2, "Prompt 2");
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    // A long Prompt: the amoeba grows round four lines or more, words whole (#99). A
+    // Round planned and dropped first makes this Round r4, so the amoeba is sky.
+    id: "39c-spectrum-long-prompt-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada] = await join(room, ["Ada", "Linus"]);
+      await startAfterDroppedRound(room, { format: "spectrum" }, 2, [
+        "Everyone should spend a year working a job they would never choose, because it teaches more than any degree",
+      ]);
+      await ada.until((view) => view.stage?.format === "spectrum", "the Round to start");
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
     id: "42-middle-ground-revealed-participant",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
@@ -479,6 +545,24 @@ const extra: Surface[] = [
         ),
       );
       await openRoom(page, room, "host");
+      return room;
+    },
+  },
+  {
+    // A long word in the Prompt: the type steps down so it stays whole (#99). A Round
+    // planned and dropped first makes this Round r5, so the amoeba is mustard.
+    id: "54-surrounded-long-word-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada] = await join(room, ["Ada", "Linus", "Grace"]);
+      await startAfterDroppedRound(
+        room,
+        { format: "surrounded", centerId: null, exchangeSeconds: 90 },
+        3,
+        ["Microtransactions are quietly ruining videogames for everyone"],
+      );
+      await ada.until((view) => view.stage?.format === "surrounded", "the Round to start");
+      await openRoom(page, room, ada);
       return room;
     },
   },
