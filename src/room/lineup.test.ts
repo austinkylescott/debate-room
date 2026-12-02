@@ -361,6 +361,53 @@ describe("Surprise Prompts", () => {
   });
 });
 
+describe("Spicy Prompts", () => {
+  const fromSpicyPack: NewPrompt = {
+    text: "Voting should be compulsory",
+    surprise: false,
+    spicy: true,
+  };
+
+  it("stay Spicy when added from a Spicy Pack, and a written Prompt is Chill", () => {
+    const state = run(planningRoom(), [
+      addRound(spectrum, [fromSpicyPack, { text: "Cereal is a soup", surprise: false }]),
+      hostDevice,
+    ]);
+    expect(lineup(state)[0].prompts.map((p) => p.spicy === true)).toEqual([true, false]);
+  });
+
+  it("stay Spicy when the Host rewords one", () => {
+    const state = run(planningRoom(), [addRound(spectrum, [fromSpicyPack]), hostDevice]);
+    const edited = run(state, [
+      {
+        type: "edit-prompt",
+        roundId: roundId(state, 0),
+        promptId: promptId(state, 0, 0),
+        text: "Voting should be required",
+        surprise: false,
+      },
+      hostDevice,
+    ]);
+    expect(lineup(edited)[0].prompts[0]).toMatchObject({ spicy: true });
+  });
+
+  it("travel over the wire, and a malformed Spicy flag is dropped", () => {
+    const intent: Intent = addRound(spectrum, [fromSpicyPack]);
+    expect(parseIntent(JSON.parse(JSON.stringify(intent)))).toEqual(intent);
+    const malformed = { ...intent, prompts: [{ ...fromSpicyPack, spicy: "yes" }] };
+    expect(parseIntent(malformed)).toBeNull();
+  });
+
+  it("aren't marked in the Preview, so a Surprise Prompt gives nothing away", () => {
+    const state = run(planningRoom(), [
+      addRound(spectrum, [{ ...fromSpicyPack, surprise: true }, fromSpicyPack]),
+      hostDevice,
+    ]);
+    const preview = viewFor(state, strangerDevice).preview;
+    expect(JSON.stringify(preview)).not.toMatch(/spicy/i);
+  });
+});
+
 describe("the Preview", () => {
   function preview(state: RoomState, viewer: Actor = strangerDevice) {
     const rounds = viewFor(state, viewer).preview;

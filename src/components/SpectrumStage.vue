@@ -16,7 +16,7 @@ import { notchesCrossed, SPECTRUM_MAX, SPECTRUM_MIN, SPECTRUM_NOTCHES } from "..
 import Electron from "./Electron.vue";
 import MoodPanel from "./MoodPanel.vue";
 import Notice from "./Notice.vue";
-import ShapeZone from "./ShapeZone.vue";
+import PromptAmoeba from "./PromptAmoeba.vue";
 import SpectrumOrbit from "./SpectrumOrbit.vue";
 import SpectrumSummary from "./SpectrumSummary.vue";
 
@@ -230,10 +230,8 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
 <template>
   <section class="card stage">
     <p class="eyebrow">Spectrum · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}</p>
+    <PromptAmoeba :prompt="stage.prompt" />
     <template v-if="spectrum.step === 'revealed'">
-      <ShapeZone variant="prompt">
-        <h1>{{ stage.prompt.text }}</h1>
-      </ShapeZone>
       <p class="dr-stage-status">
         <span class="dr-tag dr-tag--revealed">✦ Revealed</span>
         <span>
@@ -251,7 +249,6 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
         :crossed-notch="crossedNotch"
       />
     </template>
-    <h1 v-else>{{ stage.prompt.text }}</h1>
     <Notice
       v-if="spectrum.step === 'positioning' && spectrum.positionsVisible"
       tone="host"

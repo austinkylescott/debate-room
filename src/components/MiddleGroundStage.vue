@@ -7,6 +7,7 @@ import Electron from "./Electron.vue";
 import MiddleGroundAtoms from "./MiddleGroundAtoms.vue";
 import MoodPanel from "./MoodPanel.vue";
 import Notice from "./Notice.vue";
+import PromptAmoeba from "./PromptAmoeba.vue";
 
 const props = defineProps<{
   stage: Extract<StageView, { format: "middle-ground" }>;
@@ -83,7 +84,7 @@ const advanceLabel = computed(() => {
     <p class="eyebrow">
       Middle Ground · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}
     </p>
-    <h1>{{ stage.prompt.text }}</h1>
+    <PromptAmoeba :prompt="stage.prompt" :avoid="['avocado']" />
     <Notice v-if="middle.step === 'choosing' && middle.choicesVisible" tone="host" glyph="👁">
       <b>Only you can see this.</b> You're running the Room and not Playing, so choices show before
       the reveal.
