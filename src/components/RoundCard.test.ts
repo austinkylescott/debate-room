@@ -98,6 +98,15 @@ describe("a Prompt's actions", () => {
   });
 });
 
+describe("a Round's actions", () => {
+  it("offer to remove the Round, named by its number", async () => {
+    card();
+    document.querySelector<HTMLElement>('[aria-label="Actions for Round 1"]')!.click();
+    await settle();
+    expect(menuItems()).toEqual(["Remove Round 1…"]);
+  });
+});
+
 describe("picking Prompts", () => {
   it("is its own step, marking the Prompts already in the Round as Added", async () => {
     card();
@@ -111,6 +120,22 @@ describe("picking Prompts", () => {
     )!;
     expect(row.textContent).toContain("Added");
     expect(row.querySelector('[role="checkbox"]')?.hasAttribute("data-disabled")).toBe(true);
+  });
+
+  it("hands focus back to Pick Prompts on Done", async () => {
+    card();
+    const pick = () =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+        (b) => b.textContent?.trim() === "Pick Prompts",
+      );
+    pick()!.click();
+    await settle();
+    [...document.querySelectorAll<HTMLButtonElement>(".dr-add-bar button")]
+      .find((b) => b.textContent?.trim() === "Done")!
+      .click();
+    await settle();
+    expect(document.querySelector(".dr-picker")).toBeNull();
+    expect(document.activeElement).toBe(pick());
   });
 
   it("keeps the add button in a bar that counts what's picked", async () => {
@@ -138,7 +163,7 @@ describe("picking Prompts", () => {
 });
 
 describe("editing a Prompt", () => {
-  it("puts focus on the Prompt's field, and back on its Edit on Cancel", async () => {
+  it("puts focus on the Prompt's field, and back on its actions on Cancel", async () => {
     card();
     await choose(1, "Edit");
     expect(document.activeElement).toBe(rowField());
@@ -149,7 +174,7 @@ describe("editing a Prompt", () => {
     expect(document.activeElement).toBe(editButton(1));
   });
 
-  it("goes back to Edit on Escape", async () => {
+  it("goes back to its actions on Escape", async () => {
     card();
     await choose(0, "Edit");
     rowField().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -158,7 +183,7 @@ describe("editing a Prompt", () => {
     expect(document.activeElement).toBe(editButton(0));
   });
 
-  it("saves the new text and goes back to Edit", async () => {
+  it("saves the new text and goes back to its actions", async () => {
     const wrapper = card();
     await choose(0, "Edit");
     type(rowField(), "Pineapple is fine");

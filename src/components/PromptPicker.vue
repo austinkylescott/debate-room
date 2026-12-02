@@ -3,7 +3,7 @@
 // a bar stuck to the bottom of the screen while the list scrolls, so on a phone it's never
 // far away. Prompts already in the Round show as Added and can't be picked twice.
 import { CheckboxGroup } from "@ui-sdk/vue/checkbox";
-import { computed, ref, useId, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 import { type Intensity, INTENSITY_NAMES, type Pack, PACKS, packsByTopic } from "../content/packs";
 import { customPrompts, forgetCustomPrompt, saveCustomPrompt } from "../lib/customPrompts";
 import { packOptions } from "../lib/selectOptions";
@@ -14,6 +14,7 @@ import SelectField from "./SelectField.vue";
 import TextField from "./TextField.vue";
 
 const WRITTEN_MESSAGES = { invalid: "Write your Prompt first, then add it." };
+const ALREADY_ADDED = "That one's already in this Round. Write another, or pick from a Pack.";
 
 const props = defineProps<{
   format: Format;
@@ -34,7 +35,10 @@ const draft = ref("");
 const draftSurprise = ref(false);
 
 const pack = computed(() => PACKS.find((p) => p.id === source.value));
-const isAdded = (text: string) => props.added.includes(text);
+const tidy = (text: string) => text.trim().replace(/\s+/g, " ");
+const isAdded = (text: string) => props.added.includes(tidy(text));
+/** Writing in a Prompt the Round already has: refused on the field (which clears as they type). */
+const writtenError = ref<string | null>(null);
 
 const sourceOptions = computed(() => [
   ...packOptions(topics.value),
@@ -88,16 +92,26 @@ function tick(value: string[]) {
   picked.value = value.filter((text) => !isAdded(text));
 }
 
-function addPicked() {
+// The add button disables once its picks clear: focus goes back to the step's title.
+async function addPicked() {
   emit(
     "add",
     picked.value.map((text) => ({ text, surprise: false })),
     pack.value,
   );
   picked.value = [];
+  await nextTick();
+  title.value?.focus();
 }
 
-function addWritten() {
+async function addWritten() {
+  writtenError.value = null;
+  if (isAdded(draft.value)) {
+    // Set afresh each time, so a second try says it again.
+    await nextTick();
+    writtenError.value = ALREADY_ADDED;
+    return;
+  }
   saveCustomPrompt(draft.value);
   emit("add", [{ text: draft.value, surprise: draftSurprise.value }]);
   draft.value = "";
@@ -152,7 +166,7 @@ function addWritten() {
           :key="prompt.text"
           :value="prompt.text"
           :disabled="isAdded(prompt.text)"
-          :class="{ 'is-added': isAdded(prompt.text) }"
+          :class="{ 'dr-picker__added': isAdded(prompt.text) }"
         >
           {{ prompt.text }}
           <template v-if="isAdded(prompt.text)" #hint>Added to this Round</template>
@@ -177,6 +191,7 @@ function addWritten() {
           v-model="draft"
           label="Your Prompt"
           :messages="WRITTEN_MESSAGES"
+          :error="writtenError"
           :maxlength="PROMPT_MAX_LENGTH"
           placeholder="e.g. Group chats should have a mute-all button"
           pattern=".*\S.*"
@@ -196,24 +211,23 @@ function addWritten() {
               <CheckGlyph />
               Added
             </span>
-            <template v-else>
-              <button
-                type="button"
-                class="link"
-                :aria-label="`Add “${text}”`"
-                @click="emit('add', [{ text, surprise: false }])"
-              >
-                Add
-              </button>
-              <button
-                type="button"
-                class="link danger"
-                :aria-label="`Forget “${text}”`"
-                @click="forgetCustomPrompt(text)"
-              >
-                Forget
-              </button>
-            </template>
+            <button
+              v-else
+              type="button"
+              class="link"
+              :aria-label="`Add “${text}”`"
+              @click="emit('add', [{ text, surprise: false }])"
+            >
+              Add
+            </button>
+            <button
+              type="button"
+              class="link danger"
+              :aria-label="`Forget “${text}”`"
+              @click="forgetCustomPrompt(text)"
+            >
+              Forget
+            </button>
           </li>
         </ul>
       </div>

@@ -184,7 +184,7 @@ describe("glyphs", () => {
     expect(paints).not.toContain("outline");
   });
 
-  it("draws a Surprise Prompt as its amoeba under an ink veil, never the selected sparkle", () => {
+  it("draws a Surprise Prompt as its amoeba behind an ink veil, never the selected sparkle", () => {
     const [prompt, ...veil] = GLYPHS.veiled;
     expect(prompt?.paint).toBe("fill");
     expect(commands(prompt?.d ?? "")).toBe(commands(SHAPES.amoeba));

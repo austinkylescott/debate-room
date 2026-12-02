@@ -187,9 +187,19 @@
   border-top: 1.5px dashed var(--line);
 }
 
-/* The ⋯ trigger on a person's or a Prompt's actions. */
+/* The ⋯ trigger on a person's, a Round's or a Prompt's actions: quiet, with no ring until
+   it's hovered, open or focused, so a list of rows doesn't become a column of pills. */
 button.dr-menu-trigger {
+  --btn-bd: transparent;
+
   padding-inline: 12px;
+}
+
+button.dr-menu-trigger:where(:hover, [data-open]) {
+  --btn-bd: var(--ink);
+
+  transform: none;
+  box-shadow: none;
 }
 
 .dr-more {

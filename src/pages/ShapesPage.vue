@@ -20,6 +20,7 @@ const MARKS: { glyph: GlyphName; job: string }[] = [
   { glyph: "surrounded-empty", job: "An empty Chair: an open, dashed seat" },
   { glyph: "shell", job: "The dashed outer shell: people waiting" },
   { glyph: "you", job: "The compass star: you" },
+  { glyph: "veiled", job: "The veiled amoeba: a Surprise Prompt" },
 ];
 /** Electrons at the Spectrum orbit's size, one mark at a time and then all together. */
 const ELECTRONS: {
@@ -76,6 +77,13 @@ const SPACING = 64;
         <li class="dr-shapes__item">
           <StarburstBadge :value="2" label="Round 2" :size="56" />
           The ball-starburst badge: Round numbers and counts
+        </li>
+      </ul>
+      <h3>A Surprise Prompt at 20px and 24px, as the Lineup shows it</h3>
+      <ul class="dr-shapes__row">
+        <li v-for="size in [20, 24]" :key="size">
+          <ShapeIcon name="veiled" :fill="shapeFill(size)" :size="size" />
+          Surprise
         </li>
       </ul>
       <h3>On an electron, at the Stage's size</h3>

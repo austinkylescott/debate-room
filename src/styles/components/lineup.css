@@ -59,19 +59,30 @@
   flex-direction: column;
 }
 
+.dr-round__count {
+  color: var(--muted);
+  font: 500 13px/16px var(--font-body);
+}
+
 .dr-round__head .dr-card__title {
   margin: 0;
 }
 
-/* Tight, so the arrows and Remove stay on the title's line at 390. Each is still 44px. */
+/* The arrows and the Round's ⋯ stay on the title's line at 390, each still 44px. */
 .dr-round__actions {
   display: flex;
   gap: 0 4px;
   margin-left: auto;
 }
 
-.dr-round__actions button.link.danger {
-  margin-left: 4px;
+/* Picking Prompts takes the whole column: the card drops the spine's gutter and its number
+   sits on the card's corner, still on the spine. */
+.dr-rundown__round:has(.dr-picker) {
+  padding-left: 0;
+}
+
+.dr-rundown__round:has(.dr-picker) .dr-round__head {
+  padding-left: calc(var(--badge) - var(--space-2));
 }
 
 /* "Pick Prompts" leads with the disclosure's round-tipped plus. */
@@ -144,18 +155,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The row's ⋯ is quiet: no ring until it's hovered, pressed or focused. */
 .prompts button.dr-menu-trigger {
-  --btn-bd: transparent;
-
   flex: none;
-}
-
-.prompts button.dr-menu-trigger:where(:hover, [data-open]) {
-  --btn-bd: var(--ink);
-
-  transform: none;
-  box-shadow: none;
 }
 
 .prompts .rename-row {
@@ -205,21 +206,21 @@
 }
 
 /* Already in this Round: ticked, settled and quiet, not dashed like a choice you can't make. */
-.choice:has(.is-added) {
+.choice:has(.dr-picker__added) {
   border-style: solid;
   border-color: var(--line);
   background: var(--surface);
   cursor: default;
 }
 
-.choice:has(.is-added) [data-slot="checkbox"] {
+.choice:has(.dr-picker__added) [data-slot="checkbox"] {
   border-style: solid;
   border-color: var(--muted);
   background: var(--muted);
   color: var(--surface);
 }
 
-.choice:has(.is-added) .choice__hint {
+.choice:has(.dr-picker__added) .choice__hint {
   color: var(--ink);
   font-weight: 600;
 }

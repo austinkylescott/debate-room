@@ -2,18 +2,17 @@
 import { ask } from "../lib/ask";
 import { ref } from "vue";
 import { PACKS, packsByTopic } from "../content/packs";
-import { packOptions } from "../lib/selectOptions";
+import { formatOptions, packOptions } from "../lib/selectOptions";
 import {
   defaultSetup,
   type Format,
-  FORMAT_NAMES,
   FORMATS,
   type LineupIntent,
   MAX_ROUNDS,
   type Round,
 } from "../room/lineup";
 import type { WaitingRoomPerson } from "../room/room";
-import { FORMAT_GLYPH, shapeFill } from "../design/shapes";
+import { shapeFill } from "../design/shapes";
 import Disclosure from "./Disclosure.vue";
 import RoundCard from "./RoundCard.vue";
 import SelectField from "./SelectField.vue";
@@ -25,11 +24,6 @@ const emit = defineEmits<{ send: [intent: LineupIntent] }>();
 const newFormat = ref<Format>("spectrum");
 const shortcutFormat = ref<Format>("middle-ground");
 const shortcutPack = ref(PACKS[0]?.id);
-const formatOptions = FORMATS.map((f) => ({
-  value: f,
-  label: FORMAT_NAMES[f],
-  glyph: FORMAT_GLYPH[f],
-}));
 /** Each Round's fill down the rundown, so neighbours differ; no pink, as it's one per screen. */
 const roundFill = (i: number) => shapeFill(i, { pinkOnScreen: true });
 const packChoices = packOptions(packsByTopic(PACKS));

@@ -1,7 +1,8 @@
 // What SelectField.vue lists: options, optionally grouped, and the Pack lists two
 // screens share (the Prompt picker and "a whole night of one Format").
 import { INTENSITY_NAMES, type TopicPacks } from "../content/packs";
-import type { GlyphName } from "../design/shapes";
+import { FORMAT_GLYPH, type GlyphName } from "../design/shapes";
+import { FORMAT_NAMES, FORMATS } from "../room/lineup";
 
 export interface SelectOption {
   value: string;
@@ -15,6 +16,13 @@ export interface SelectOptionGroup {
   group: string;
   options: SelectOption[];
 }
+
+/** The Formats, each with its glyph: every Format select in the Lineup. */
+export const formatOptions: SelectOption[] = FORMATS.map((format) => ({
+  value: format,
+  label: FORMAT_NAMES[format],
+  glyph: FORMAT_GLYPH[format],
+}));
 
 /** Packs under their topic, each as "Food Fights · Chill". */
 export function packOptions(topics: TopicPacks[]): SelectOptionGroup[] {

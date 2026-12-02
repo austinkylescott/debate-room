@@ -9,12 +9,13 @@ import {
   MenuTrigger,
 } from "@ui-sdk/vue/menu";
 import { afterMenuCloses } from "../lib/afterMenuCloses";
+import { formatOptions } from "../lib/selectOptions";
 import { ask } from "../lib/ask";
 import { useMenuPresentation } from "../lib/mediaQuery";
 import { useEditRow } from "../lib/useEditRow";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import type { Pack } from "../content/packs";
-import { FORMAT_GLYPH, type ShapeFill } from "../design/shapes";
+import { SHAPES, type ShapeFill } from "../design/shapes";
 import {
   DEFAULT_SIDES,
   defaultSetup,
@@ -32,7 +33,6 @@ import {
 } from "../room/lineup";
 import type { WaitingRoomPerson } from "../room/room";
 import ArrowGlyph from "./ArrowGlyph.vue";
-import CheckGlyph from "./CheckGlyph.vue";
 import MoreGlyph from "./MoreGlyph.vue";
 import PromptPicker from "./PromptPicker.vue";
 import SelectField from "./SelectField.vue";
@@ -145,7 +145,7 @@ function setSurprise(prompt: Prompt, surprise: boolean) {
   });
 }
 
-// Editing opens once the menu has handed focus back.
+// Editing a Prompt and confirming a Round's removal open once the menu has handed focus back.
 const menu = afterMenuCloses();
 
 function act(prompt: Prompt, i: number, action: unknown) {
@@ -185,11 +185,6 @@ async function confirmRemoveRound() {
   if (yes) emit("send", { type: "remove-round", roundId: props.round.id });
 }
 
-const formatOptions = FORMATS.map((f) => ({
-  value: f,
-  label: FORMAT_NAMES[f],
-  glyph: FORMAT_GLYPH[f],
-}));
 /** Surrounded's Center: someone picked now, or whoever steps up when the Round starts. */
 const VOLUNTEER = "volunteer";
 const centerOptions = computed(() => [
@@ -216,7 +211,7 @@ const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
     <header class="dr-round__head">
       <div class="dr-round__name">
         <h3 class="dr-card__title">Round {{ number }}</h3>
-        <span class="count">{{ promptCount }}</span>
+        <span class="dr-round__count">{{ promptCount }}</span>
       </div>
       <span class="dr-round__actions">
         <template v-if="count > 1">
@@ -239,14 +234,25 @@ const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
             <ArrowGlyph direction="down" />
           </button>
         </template>
-        <button
-          type="button"
-          class="link danger"
-          :aria-label="`Remove Round ${number}`"
-          @click="confirmRemoveRound"
+        <Menu
+          :presentation="presentation"
+          @action="(value: unknown) => value === 'remove' && menu.later(confirmRemoveRound)"
+          @open-change-complete="menu.settled"
         >
-          Remove
-        </button>
+          <MenuTrigger class="dr-menu-trigger" :aria-label="`Actions for Round ${number}`">
+            <MoreGlyph />
+          </MenuTrigger>
+          <MenuContent class="dr-menu" :aria-label="`Actions for Round ${number}`">
+            <p class="dr-menu__title" aria-hidden="true">Round {{ number }}</p>
+            <MenuItem
+              class="dr-menu__item dr-menu__item--danger"
+              value="remove"
+              :aria-label="`Remove Round ${number}…`"
+            >
+              Remove Round {{ number }}…
+            </MenuItem>
+          </MenuContent>
+        </Menu>
       </span>
     </header>
 
@@ -303,12 +309,7 @@ const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
     </div>
 
     <ol v-if="round.prompts.length > 0" class="prompts">
-      <li
-        v-for="(prompt, i) in round.prompts"
-        :key="prompt.id"
-        :data-prompt-id="prompt.id"
-        :class="{ 'is-surprise': prompt.surprise }"
-      >
+      <li v-for="(prompt, i) in round.prompts" :key="prompt.id" :data-prompt-id="prompt.id">
         <form
           v-if="editingId === prompt.id"
           class="rename-row"
@@ -357,7 +358,6 @@ const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
                 value="up"
                 :aria-label="`Move up “${prompt.text}”`"
               >
-                <ArrowGlyph direction="up" />
                 Move up
               </MenuItem>
               <MenuItem
@@ -366,7 +366,6 @@ const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
                 value="down"
                 :aria-label="`Move down “${prompt.text}”`"
               >
-                <ArrowGlyph direction="down" />
                 Move down
               </MenuItem>
               <MenuItem class="dr-menu__item" value="edit" :aria-label="`Edit “${prompt.text}”`">
@@ -379,10 +378,11 @@ const addedTexts = computed(() => props.round.prompts.map((p) => p.text));
                 :aria-label="`Surprise Prompt “${prompt.text}”`"
                 @checked-change="(surprise: boolean) => setSurprise(prompt, surprise)"
               >
-                <ShapeIcon name="veiled" :fill="fill" :size="24" />
                 Surprise Prompt
                 <MenuItemIndicator class="dr-menu__check">
-                  <CheckGlyph />
+                  <svg viewBox="-50 -50 100 100" aria-hidden="true">
+                    <path :d="SHAPES.sparkle" />
+                  </svg>
                 </MenuItemIndicator>
               </MenuCheckboxItem>
               <MenuSeparator class="dr-menu__sep" />
