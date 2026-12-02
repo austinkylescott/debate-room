@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { CheckboxGroup } from "@ui-sdk/vue/checkbox";
 import { computed, ref, useId, watch } from "vue";
-import { type Intensity, INTENSITY_NAMES, type Pack, PACKS, packsByTopic } from "../content/packs";
+import {
+  type Intensity,
+  INTENSITY_NAMES,
+  newPackPrompt,
+  type Pack,
+  PACKS,
+  packsByTopic,
+} from "../content/packs";
 import { customPrompts, forgetCustomPrompt, saveCustomPrompt } from "../lib/customPrompts";
 import { packOptions } from "../lib/selectOptions";
 import { type Format, FORMAT_NAMES, type NewPrompt, PROMPT_MAX_LENGTH } from "../room/lineup";
@@ -66,10 +73,11 @@ const packPrompts = computed(() => {
 });
 
 function addPicked() {
+  const from = pack.value;
   emit(
     "add",
-    picked.value.map((text) => ({ text, surprise: false })),
-    pack.value,
+    picked.value.map((text) => (from ? newPackPrompt(from, text) : { text, surprise: false })),
+    from,
   );
   picked.value = [];
 }

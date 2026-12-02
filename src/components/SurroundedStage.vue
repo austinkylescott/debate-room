@@ -5,6 +5,7 @@ import type { FloorView, Intent, StageView } from "../room/room";
 import type { ExchangeEnd, Yielder } from "../room/surrounded";
 import Electron from "./Electron.vue";
 import MoodPanel from "./MoodPanel.vue";
+import PromptAmoeba from "./PromptAmoeba.vue";
 import SelectField from "./SelectField.vue";
 import SurroundedAtom from "./SurroundedAtom.vue";
 import Timer from "./Timer.vue";
@@ -88,7 +89,11 @@ const advanceLabel = computed(() => {
 <template>
   <section class="card stage">
     <p class="eyebrow">Surrounded · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}</p>
-    <h1>{{ stage.prompt.text }}</h1>
+    <PromptAmoeba
+      :prompt="stage.prompt"
+      :round-id="stage.roundId"
+      :prompt-number="stage.promptNumber"
+    />
 
     <template v-if="!over">
       <!-- The Center as the nucleus, the Chair on its bond, the Challengers on the shell -->

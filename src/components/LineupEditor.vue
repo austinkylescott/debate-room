@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ask } from "../lib/ask";
 import { ref } from "vue";
-import { PACKS, packsByTopic } from "../content/packs";
+import { newPackPrompt, PACKS, packsByTopic } from "../content/packs";
 import { packOptions } from "../lib/selectOptions";
 import {
   defaultSetup,
@@ -52,7 +52,7 @@ async function planWholeNight() {
     setup: defaultSetup(format, pack.sides),
     prompts: pack.prompts
       .filter((p) => p.formats.includes(format))
-      .map((p) => ({ text: p.text, surprise: false })),
+      .map((p) => newPackPrompt(pack, p.text)),
   });
 }
 </script>

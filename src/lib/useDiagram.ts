@@ -6,35 +6,20 @@
 import {
   computed,
   inject,
-  onBeforeUnmount,
-  onMounted,
   provide,
-  ref,
   useTemplateRef,
   type ComputedRef,
   type InjectionKey,
 } from "vue";
 import { diagramTextVars, textUnit } from "../design/diagramText";
+import { useMeasured } from "./useMeasured";
 
 const DIAGRAM_UNIT: InjectionKey<ComputedRef<number>> = Symbol("diagram text unit");
 
 export function useDiagram(viewWidth: number, youId: () => string | null | undefined) {
   // The element the drawing fills: give it ref="diagram".
   const root = useTemplateRef<Element>("diagram");
-  const width = ref(0);
-  let observer: ResizeObserver | null = null;
-
-  onMounted(() => {
-    const target = root.value;
-    if (!target) return;
-    width.value = target.getBoundingClientRect().width;
-    if (typeof ResizeObserver === "undefined") return;
-    observer = new ResizeObserver(([entry]) => {
-      if (entry) width.value = entry.contentRect.width;
-    });
-    observer.observe(target);
-  });
-  onBeforeUnmount(() => observer?.disconnect());
+  const { width } = useMeasured(root);
 
   const unit = computed(() => textUnit(viewWidth, width.value));
   provide(DIAGRAM_UNIT, unit);

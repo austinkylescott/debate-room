@@ -2,8 +2,10 @@
  * Breathing containers (ShapeZone.vue). Spec: docs/design/components/AtomicStage.md.
  *
  *   .dr-zone            three layers: drifting shapes, the container shape, the content
- *   .dr-zone--prompt    the amoeba (primary), holding the Prompt
  *   .dr-zone--floor     the kidney (teal), holding the Floor
+ *
+ * The Prompt's amoeba is its own component (PromptAmoeba.vue, prompt-amoeba.css); it shares
+ * the dr-drift keyframes and the small shapes' ink classes below.
  *
  * The shape stretches to the zone; the content sits in a fixed inner area, well inside
  * the breathing edge, so text never sits on a moving edge (hard rule 6).
@@ -55,25 +57,6 @@
   min-width: 0;
 }
 
-.dr-zone--prompt {
-  aspect-ratio: 370 / 214;
-  align-items: center;
-  padding: 11% 15% 13%;
-}
-
-.dr-zone--prompt .dr-zone__shape {
-  fill: var(--primary);
-}
-
-.dr-zone--prompt .dr-zone__content {
-  margin: 0;
-  color: var(--on-primary);
-  font: 400 26px/1.1 var(--font-display);
-  text-align: center;
-  overflow-wrap: normal;
-  hyphens: none;
-}
-
 .dr-zone--floor {
   min-height: 132px;
   align-items: center;
@@ -90,12 +73,6 @@
 
 .fill-mustard {
   fill: var(--mustard);
-}
-.fill-pink {
-  fill: var(--pink);
-}
-.fill-teal {
-  fill: var(--teal);
 }
 .fill-sky {
   fill: var(--sky);
