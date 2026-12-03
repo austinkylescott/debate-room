@@ -557,7 +557,7 @@ const extra: Surface[] = [
       await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
       await room.host.act({ type: "end-room" }, (v) => v.phase === "ended");
       await openAs(page, room, room.host.token);
-      await expect(page.getByRole("button", { name: "Run another night" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Run another night" })).toBeVisible();
       return room;
     },
   },

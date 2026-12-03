@@ -444,8 +444,9 @@ function mindsChanged(prompt: PromptSoFar): string[] {
   if (!revealed) return [];
   const steppedIn = new Map(revealed.choices.map((c) => [c.personId, c.steppedIn ?? false]));
   for (const step of prompt.middleGround!.steps) steppedIn.set(step.personId, step.steppedIn);
+  // Like the Spectrum's lock-in, someone who hadn't chosen at the reveal had no mind to change.
   return revealed.choices
-    .filter((c) => (c.steppedIn ?? false) !== steppedIn.get(c.personId))
+    .filter((c) => c.steppedIn !== null && c.steppedIn !== steppedIn.get(c.personId))
     .map((c) => c.personId);
 }
 

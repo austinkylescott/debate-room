@@ -763,6 +763,23 @@ describe("Middle Ground in the Recap", () => {
     expect(summarizeRecap(changedBack, 9_000).rounds[0]!.prompts[0]!.mindsChanged).toEqual([]);
   });
 
+  it("doesn't count someone who hadn't chosen at the reveal as changing their mind", () => {
+    const events = wholeMiddleGroundRecap(
+      ...chosen.slice(0, 5),
+      [{ type: "reveal-positions" }, host, 3_450],
+      [choose(true), sam, 3_500],
+      [advance, host, 3_700],
+    );
+    const [prompt] = summarizeRecap(events, 9_000).rounds[0]!.prompts;
+    expect(prompt!.middleGround!.revealed!.choices).toContainEqual(
+      expect.objectContaining({ personId: SAM, steppedIn: null }),
+    );
+    expect(prompt!.middleGround!.steps).toContainEqual(
+      expect.objectContaining({ personId: SAM, steppedIn: true }),
+    );
+    expect(prompt!.mindsChanged).toEqual([]);
+  });
+
   it("ends a Prompt still hidden without giving away anyone's choice when the Room ends", () => {
     const state = run(middleGroundRoom(), ...chosen.slice(0, 5));
     const result = apply(state, endRoom, host, 4_000);

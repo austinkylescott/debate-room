@@ -88,7 +88,41 @@ describe("the Recap's end card", () => {
       promptNumber: 2,
       text: "Mornings are best",
       mindsChanged: 2,
+      moods: 0,
     });
+  });
+
+  it("breaks a tie on changed minds by the most Moods", () => {
+    const card = endCard(
+      summary([
+        round("r1", [
+          prompt(1, "Cats beat dogs", { mindsChanged: ["a"] }),
+          prompt(2, "Pineapple on pizza", {
+            mindsChanged: ["b"],
+            moods: [moodChanged("a", "amused"), moodChanged("b", "love")],
+          }),
+        ]),
+      ]),
+    );
+    expect(card.standout).toMatchObject({ text: "Pineapple on pizza", mindsChanged: 1, moods: 2 });
+  });
+
+  it("counts only the minds of people still in the Room, like the cast", () => {
+    const card = endCard(
+      summary(
+        [
+          round("r1", [
+            prompt(1, "Cats beat dogs", { mindsChanged: ["a", "gone"] }),
+            prompt(2, "Pineapple on pizza", {
+              mindsChanged: ["a"],
+              moods: [moodChanged("a", "sad")],
+            }),
+          ]),
+        ],
+        [person("a", "Ada"), person("gone", "Linus", { removedAt: 5 })],
+      ),
+    );
+    expect(card.standout).toMatchObject({ text: "Pineapple on pizza", mindsChanged: 1 });
   });
 
   it("breaks a tie on the most Moods, then on the earliest Prompt", () => {

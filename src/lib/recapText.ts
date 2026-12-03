@@ -9,13 +9,16 @@ import {
   duration,
   exchange,
   headline,
+  middleSteps,
+  moodLine,
   moodOf,
   notchLabel,
   notRevealed,
   promptMoods,
   revealed,
   sideMove,
-  spectrumMove,
+  spectrumMoves,
+  standoutReason,
 } from "./recapCopy";
 
 /**
@@ -31,12 +34,8 @@ export function recapText(summary: RecapSummary, endedOn: string | null): string
     "",
   ];
 
-  if (card.standout && card.standout.mindsChanged > 0) {
-    const people = card.standout.mindsChanged === 1 ? "person" : "people";
-    lines.push(
-      `Most minds changed: “${card.standout.text}” (${card.standout.mindsChanged} ${people})`,
-      "",
-    );
+  if (card.standout) {
+    lines.push(`The night's standout: “${card.standout.text}”`, standoutReason(card.standout), "");
   }
 
   if (card.cast.length > 0) {
@@ -71,12 +70,12 @@ function promptLines(prompt: RecapPrompt): string[] {
   const say = (line: string) => lines.push(`    ${line}`);
 
   if (prompt.spectrum) {
-    const { revealed: shown, moves, summary } = prompt.spectrum;
+    const { revealed: shown, summary } = prompt.spectrum;
     if (!shown) say(notRevealed(prompt));
     else {
       const positions = shown.positions.map((p) => `${p.nickname} (${notchLabel(p.position)})`);
       say(`${revealed(shown.by)}: ${positions.join(", ") || "nobody"}`);
-      for (const move of moves) say(`${move.nickname} ${spectrumMove(move)}`);
+      for (const line of spectrumMoves(prompt)) say(`${line.nickname} ${line.did}`);
     }
     if (summary) {
       const notches = SPECTRUM_NOTCHES.map(
@@ -87,15 +86,14 @@ function promptLines(prompt: RecapPrompt): string[] {
   }
 
   if (prompt.middleGround) {
-    const { revealed: shown, steps, summary } = prompt.middleGround;
+    const { revealed: shown, summary } = prompt.middleGround;
     if (!shown) say(notRevealed(prompt));
     else {
       const middle = shown.choices
         .filter((c) => c.steppedIn)
         .map((c) => (c.side ? `${c.nickname} (${c.side})` : c.nickname));
       say(`${revealed(shown.by)}. In the middle: ${middle.join(", ") || "nobody"}`);
-      for (const step of steps)
-        say(`${step.nickname} (${step.side}) ${step.steppedIn ? "stepped in" : "stepped back"}`);
+      for (const line of middleSteps(prompt)) say(`${line.nickname} ${line.did}`);
     }
     for (const side of summary?.sides ?? [])
       say(`${side.name}: ${side.steppedIn} of ${side.onSide} stepped in`);
@@ -112,6 +110,7 @@ function promptLines(prompt: RecapPrompt): string[] {
     }
   }
 
+  for (const link of prompt.moods.links) say(`${link.nickname} ${moodLine(link)}`);
   const moods = promptMoods(prompt);
   if (moods.length > 0) {
     say(`Moods: ${moods.map((m) => `${moodOf(m.mood).emoji} ${m.count}`).join(" · ")}`);

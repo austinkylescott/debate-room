@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The Recap's log: Floor time, then each Round with its Format glyph and each Prompt with what
+// The Recap, Prompt by Prompt: Floor time, then each Round with its Format glyph and each Prompt with what
 // happened on it (the reveal, moves, the summary card in the notch language, Exchanges) and
 // its Moods inline. The viewer's own lines carry the you star. On the Ended screen it follows
 // the end card (RecapEndCard), which holds the save actions; while Live it's the "Recap so
@@ -10,10 +10,11 @@ import {
   duration,
   exchange,
   notchLabel,
+  middleSteps,
   notRevealed,
   revealed,
   sideMove,
-  spectrumMove,
+  spectrumMoves,
 } from "../lib/recapCopy";
 import { serverClock } from "../lib/serverClock";
 import { FORMAT_GLYPH, shapeFill } from "../design/shapes";
@@ -110,7 +111,6 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
       </ul>
 
       <section v-for="prompt in round.prompts" :key="prompt.promptId" class="dr-recap__prompt">
-        <p class="eyebrow">Prompt {{ prompt.promptNumber }}</p>
         <h4 class="dr-recap__prompt-text">{{ prompt.text }}</h4>
 
         <template v-if="prompt.spectrum">
@@ -131,13 +131,13 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
                 >
               </span>
             </p>
-            <ul v-if="prompt.spectrum.moves.length > 0" class="dr-recap__lines">
+            <ul v-if="spectrumMoves(prompt).length > 0" class="dr-recap__lines">
               <li
-                v-for="(m, i) in prompt.spectrum.moves"
-                :key="i"
-                :class="{ 'is-yours': yours(m.personId) }"
+                v-for="line in spectrumMoves(prompt)"
+                :key="line.personId"
+                :class="{ 'is-yours': yours(line.personId) }"
               >
-                <YouMark v-if="yours(m.personId)" />{{ m.nickname }} {{ spectrumMove(m) }}
+                <YouMark v-if="yours(line.personId)" />{{ line.nickname }} {{ line.did }}
               </li>
             </ul>
           </template>
@@ -170,14 +170,13 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
               </span>
               <template v-else>nobody</template>
             </p>
-            <ul v-if="prompt.middleGround.steps.length > 0" class="dr-recap__lines">
+            <ul v-if="middleSteps(prompt).length > 0" class="dr-recap__lines">
               <li
-                v-for="(step, i) in prompt.middleGround.steps"
+                v-for="(line, i) in middleSteps(prompt)"
                 :key="i"
-                :class="{ 'is-yours': yours(step.personId) }"
+                :class="{ 'is-yours': yours(line.personId) }"
               >
-                <YouMark v-if="yours(step.personId)" />{{ step.nickname }} ({{ step.side }})
-                {{ step.steppedIn ? "stepped in" : "stepped back" }}
+                <YouMark v-if="yours(line.personId)" />{{ line.nickname }} {{ line.did }}
               </li>
             </ul>
           </template>

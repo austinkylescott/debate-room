@@ -60,18 +60,29 @@ describe("the saved Recap", () => {
         "Ended December 3, 2026",
         "1 Round · 1 Prompt · 3 people",
         "",
-        "Most minds changed: “Pineapple belongs on pizza” (1 person)",
+        "The night's standout: “Pineapple belongs on pizza”",
+        "Changed 1 person's mind.",
         "",
         "Cast: Robin (Host), Ada (😂), Linus (❤️)",
         "",
         "Round 1 · Spectrum",
         "  Prompt 1: Pineapple belongs on pizza",
         "    Revealed once everyone locked in: Ada (Disagree), Linus (Agree)",
-        "    Ada reached Neutral",
+        "    Ada moved from Disagree to Neutral",
         "    Locked in → at the end: Strongly Disagree 0 → 0, Disagree 1 → 0, Neutral 0 → 1, Agree 1 → 1, Strongly Agree 0 → 0",
         "    Moods: 😂 2 · ❤️ 1",
         "",
       ].join("\n"),
+    );
+  });
+
+  it("names the standout Prompt even on a night when nobody changed their mind", () => {
+    const steady = night.map((e) =>
+      e.type === "prompt-ended" && e.format === "spectrum" ? { ...e, after: e.before } : e,
+    );
+    const text = recapText(summarizeRecap(steady, 60), "December 3, 2026");
+    expect(text).toContain(
+      "The night's standout: “Pineapple belongs on pizza”\nNobody changed their mind, but this one stirred the most Moods.",
     );
   });
 

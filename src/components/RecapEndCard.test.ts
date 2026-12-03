@@ -83,7 +83,7 @@ describe("the Recap's end card", () => {
     expect(card.find("h1").text()).toBe("This Room has ended");
     expect(card.text()).toContain("1 Round · 2 Prompts · 3 people");
     expect(card.find(".dr-prompt__text").text()).toBe("Pineapple belongs on pizza");
-    expect(card.text()).toContain("Changed the most minds · 1 person");
+    expect(card.find("figcaption").text()).toBe("Changed 1 person's mind.");
   });
 
   it("shows the cast with their final Moods, and marks you", () => {
@@ -95,14 +95,19 @@ describe("the Recap's end card", () => {
       "Linus",
     ]);
     expect(cast[1]!.text()).toContain("feeling Amused");
-    expect(cast[1]!.find(".dr-electron").classes()).toContain("is-you");
+    expect(cast[1]!.find('[aria-label="You"]').exists()).toBe(true);
+    expect(cast[0]!.find('[aria-label="You"]').exists()).toBe(false);
+    expect(cast[0]!.text()).toContain("Host");
   });
 
   it("offers one next step: your own Room, or for the Host another night", () => {
     const visitor = endCard();
-    expect(visitor.findAll("button.primary").map((b) => b.text())).toEqual(["Start your own Room"]);
+    const primary = visitor.findAll(".primary");
+    expect(primary.map((b) => b.text())).toEqual(["Start your own Room"]);
+    expect(primary[0]!.element.tagName).toBe("A");
+    expect(primary[0]!.attributes("href")).toBe("/");
     const host = endCard({ isHost: true });
-    expect(host.findAll("button.primary").map((b) => b.text())).toEqual(["Run another night"]);
+    expect(host.findAll(".primary").map((b) => b.text())).toEqual(["Run another night"]);
     expect(host.text()).toContain("Save the Recap");
     expect(host.text()).toContain("Save as JSON");
     expect(host.text()).toContain("The Recap stays here until December 10, 2026.");

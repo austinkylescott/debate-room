@@ -11,7 +11,8 @@
  * State selectors sit in :where() so a component's own file (mood.css) can restyle its buttons.
  *
  * a.dr-pill is a next step that goes somewhere (components/HomeLink.vue): a real link that
- * shares the secondary pill's rules. A selector list, not :is(), so a plain button keeps
+ * shares the secondary pill's rules; a.dr-pill.primary takes the primary's when it is the
+ * screen's one next step (the Recap's end card). A selector list, not :is(), so a plain button keeps
  * its own low weight and component files can still restyle it.
  */
 
@@ -49,7 +50,8 @@ a.dr-pill {
   text-decoration: none;
 }
 
-button.primary {
+button.primary,
+a.dr-pill.primary {
   --btn-bg: var(--primary);
   --btn-fg: var(--on-primary);
   --btn-sh: var(--ink);

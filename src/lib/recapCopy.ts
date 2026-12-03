@@ -2,6 +2,7 @@
 // Recap (recapText.ts), so both tell the night the same way, in the Host's voice.
 import { MOODS, type Mood } from "../room/mood";
 import type { RecapPrompt, RecapRound } from "../room/recap";
+import type { MoodLink } from "../room/recap-moods";
 import type { RevealCause } from "../room/round";
 import { notchLabel as labelOf } from "../room/spectrum";
 import type { ExchangeEnd, Yielder } from "../room/surrounded";
@@ -42,9 +43,77 @@ export function notchLabel(position: number | null): string {
   return position === null ? "no position" : labelOf(position);
 }
 
-/** "reached Neutral", "settled near Agree": a Spectrum move after the reveal. */
-export function spectrumMove(move: { reason: "notch" | "settled"; to: number }): string {
-  return `${move.reason === "notch" ? "reached" : "settled near"} ${notchLabel(move.to)}`;
+/** A line of the Recap about one person: who, and what they did (after their name). */
+export interface PersonLine {
+  personId: string;
+  nickname: string;
+  did: string;
+}
+
+/**
+ * Each move after the reveal, told once per person: where they started and where they ended
+ * ("moved from Agree to Neutral"), leaving out anyone who ended at the notch they started at
+ * and anyone a Mood line already tells (moodLine).
+ */
+export function spectrumMoves(prompt: RecapPrompt): PersonLine[] {
+  const told = toldByMoods(prompt);
+  const moved = new Map<string, { nickname: string; from: number | null; to: number }>();
+  for (const m of prompt.spectrum?.moves ?? []) {
+    const seen = moved.get(m.personId);
+    moved.set(m.personId, { nickname: m.nickname, from: seen ? seen.from : m.from, to: m.to });
+  }
+  return [...moved]
+    .filter(([personId, m]) => !told.has(personId) && notchLabel(m.from) !== notchLabel(m.to))
+    .map(([personId, m]) => ({
+      personId,
+      nickname: m.nickname,
+      did: `moved from ${notchLabel(m.from)} to ${notchLabel(m.to)}`,
+    }));
+}
+
+/** Middle Ground step-ins and step-backs after the reveal, less any a Mood line tells. */
+export function middleSteps(prompt: RecapPrompt): PersonLine[] {
+  const told = toldByMoods(prompt);
+  return (prompt.middleGround?.steps ?? [])
+    .filter((step) => !told.has(step.personId))
+    .map((step) => ({
+      personId: step.personId,
+      nickname: step.nickname,
+      did: `(${step.side}) ${step.steppedIn ? "stepped in" : "stepped back"}`,
+    }));
+}
+
+const toldByMoods = (prompt: RecapPrompt) =>
+  new Set(prompt.moods.links.map((link) => link.personId));
+
+/** "went 😮, then moved from Agree to Neutral": a Mood right before a change of position. */
+export function moodLine(link: MoodLink): string {
+  return `went ${moodOf(link.mood).emoji}, then ${didNext(link)}`;
+}
+
+function didNext(link: MoodLink): string {
+  const first = link.changes[0]!;
+  const last = link.changes.at(-1)!;
+  if (first.kind === "moved" && last.kind === "moved") {
+    const from = notchLabel(first.from);
+    const to = notchLabel(last.to);
+    return from === to ? `moved, then came back to ${to}` : `moved from ${from} to ${to}`;
+  }
+  return link.changes.map(describeChange).join(", then ");
+}
+
+function describeChange(change: MoodLink["changes"][number]): string {
+  if (change.kind === "moved") return `moved to ${notchLabel(change.to)}`;
+  if (change.kind === "stepped-in") return "stepped into the middle";
+  return `stepped back to ${change.side}`;
+}
+
+/** Why the end card's Prompt stands out, as a sentence under it. */
+export function standoutReason(standout: { mindsChanged: number; moods: number }): string {
+  const n = standout.mindsChanged;
+  if (n > 0) return n === 1 ? "Changed 1 person's mind." : `Changed ${n} people's minds.`;
+  if (standout.moods > 0) return "Nobody changed their mind, but this one stirred the most Moods.";
+  return "Nobody changed their mind tonight. This is where the night began.";
 }
 
 /** How someone became the Center, after their name. */

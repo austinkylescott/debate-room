@@ -1,10 +1,10 @@
 /*
- * The Recap: the Ended screen's end card (RecapEndCard), the log (RecapPanel, RecapMoods),
+ * The Recap: the Ended screen's end card (RecapEndCard), the Recap Prompt by Prompt (RecapPanel, RecapMoods),
  * its save actions (RecapSave) and the you star on the viewer's own lines (YouMark).
  *
  *   .dr-end-card            the end card: headline, the standout Prompt's amoeba, the cast,
  *                           one next step
- *   .dr-recap               the log
+ *   .dr-recap               the Recap, Prompt by Prompt
  *   .dr-recap__lines        a list of what happened, one line each; .is-yours on your own
  *   .dr-recap__names        names run together as a sentence, the commas drawn here
  *   .dr-recap-save          "Save the Recap" and "Save as JSON"
@@ -15,10 +15,6 @@
 .dr-end-card {
   display: flex;
   flex-direction: column;
-}
-
-.dr-end-card__status {
-  margin: 0 0 var(--space-2);
 }
 
 .dr-end-card__title {
@@ -40,12 +36,24 @@
   margin: var(--space-6) 0 0;
 }
 
-.dr-end-card__standout .eyebrow {
-  margin: 0 0 var(--space-2);
+/* On a wide screen the amoeba keeps a phone's proportions, so the Prompt sits in its body. */
+.dr-end-card__standout .dr-prompt {
+  max-width: 460px;
+  margin-inline: auto;
 }
 
+/* Why the standout Prompt stands out, a sentence under its amoeba. */
+.dr-end-card__reason {
+  margin: var(--space-2) 0 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The warm line straight under the headline row. */
 .dr-end-card__thanks {
-  margin: var(--space-4) 0 0;
+  margin: var(--space-2) 0 0;
+  color: var(--ink);
+  font-size: 1.125rem;
   text-wrap: pretty;
 }
 
@@ -60,9 +68,30 @@
   list-style: none;
 }
 
-.dr-end-card__cast li {
+.dr-end-card__person {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
   max-width: 100%;
+}
+
+/* You: the small compass star on your electron's upper-right rim, as on every diagram. */
+.dr-end-card__you.dr-you-mark {
+  position: absolute;
+  top: -6px;
+  left: calc(50% + 10px);
+  margin: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* The Host, said in words under the name (like the Waiting Room's Host tag, but quiet). */
+.dr-end-card__role {
+  color: var(--muted);
+  font: 600 12px/16px var(--font-body);
 }
 
 .dr-end-card__next {
@@ -90,7 +119,7 @@
   gap: var(--space-2) var(--space-4);
 }
 
-/* ---- The log ----------------------------------------------------------- */
+/* ---- Prompt by Prompt ----------------------------------------------------------- */
 
 .dr-recap__head {
   display: flex;

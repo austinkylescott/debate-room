@@ -20,8 +20,10 @@ export interface Standout {
   roundNumber: number;
   promptNumber: number;
   text: string;
-  /** How many people changed their mind on it. */
+  /** How many people still in the Room changed their mind on it. */
   mindsChanged: number;
+  /** How many times someone picked a Mood on it. */
+  moods: number;
 }
 
 export interface CastMember {
@@ -37,11 +39,16 @@ export function endCard(summary: RecapSummary): EndCard {
     round.prompts.map((prompt) => ({ round, roundNumber: r + 1, prompt })),
   );
 
+  // Counted among the people still in the Room, so the count matches the cast.
+  const removed = new Set(
+    summary.people.filter((p) => p.removedAt !== null).map((p) => p.personId),
+  );
+
   // The most minds changed wins; then the most Mood changes; then the earliest.
   let standout: Standout | null = null;
   let best = { minds: -1, moods: -1 };
   for (const { round, roundNumber, prompt } of prompts) {
-    const minds = prompt.mindsChanged.length;
+    const minds = prompt.mindsChanged.filter((id) => !removed.has(id)).length;
     const moods = prompt.moods.timelines.reduce((n, t) => n + t.changes.length, 0);
     if (minds < best.minds || (minds === best.minds && moods <= best.moods)) continue;
     best = { minds, moods };
@@ -51,6 +58,7 @@ export function endCard(summary: RecapSummary): EndCard {
       promptNumber: prompt.promptNumber,
       text: prompt.text,
       mindsChanged: minds,
+      moods,
     };
   }
 
