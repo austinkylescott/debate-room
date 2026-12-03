@@ -26,6 +26,12 @@ describe("the green room", () => {
     }
   });
 
+  it("sets the first Spectator between the first two people, not behind one", () => {
+    const room = greenRoom(4, 1);
+    const angle = (e: { x: number; y: number }) => (Math.atan2(e.y, e.x) * 180) / Math.PI;
+    expect(angle(room.spectators[0])).toBeCloseTo(angle(room.people[0]) + 45);
+  });
+
   it("draws nobody when nobody's there", () => {
     expect(greenRoom(0, 0)).toEqual({ people: [], spectators: [] });
   });

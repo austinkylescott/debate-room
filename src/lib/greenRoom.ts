@@ -58,8 +58,8 @@ function ring(
     max,
     r,
     keep,
-    offset,
-  }: { radius: number; max: number; r: number; keep: number; offset: number },
+    start,
+  }: { radius: number; max: number; r: number; keep: number; start: number },
 ): GreenRoomElectron[] {
   const { indices, more } = drawn(count, max, keep);
   const kinds: (
@@ -71,7 +71,7 @@ function ring(
   ];
   const step = 360 / Math.max(kinds.length, 1);
   return kinds.map((electron, i) => {
-    const a = ((-90 + offset * step + i * step) * Math.PI) / 180;
+    const a = ((start + i * step) * Math.PI) / 180;
     return { ...electron, x: radius * Math.cos(a), y: radius * Math.sin(a) } as GreenRoomElectron;
   });
 }
@@ -87,21 +87,23 @@ export function greenRoom(
 ): GreenRoomLayout {
   const { shell, spectatorRing, personRadius, spectatorRadius, maxOnShell, maxSpectators } =
     GREEN_ROOM;
+  const onShell = ring(people, {
+    radius: shell,
+    max: maxOnShell,
+    r: personRadius,
+    keep: you?.list === "people" ? you.index : -1,
+    start: -90,
+  });
   return {
-    people: ring(people, {
-      radius: shell,
-      max: maxOnShell,
-      r: personRadius,
-      keep: you?.list === "people" ? you.index : -1,
-      offset: 0,
-    }),
-    // Half a step round, so a Spectator doesn't sit straight behind the first person.
+    people: onShell,
+    // The first Spectator sits half a step past the first person, between the first two,
+    // so the rings read as two rings rather than people stacked one behind another.
     spectators: ring(spectators, {
       radius: spectatorRing,
       max: maxSpectators,
       r: spectatorRadius,
       keep: you?.list === "spectators" ? you.index : -1,
-      offset: 0.5,
+      start: -90 + 180 / Math.max(onShell.length, 1),
     }),
   };
 }

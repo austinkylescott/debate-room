@@ -72,9 +72,10 @@ const glyphFill = computed(() => shapeFill(props.upNext?.number ?? 0, { pinkOnSc
       :style="{ width: `${(GREEN_ROOM.calm / GREEN_ROOM.view) * 100}%` }"
     >
       <template v-if="upNext">
-        <span class="dr-green-room__kicker">Up next</span>
+        <!-- The trailing spaces keep the words apart when read as one line. -->
+        <span class="dr-green-room__kicker">Up next </span>
         <ShapeIcon :name="FORMAT_GLYPH[upNext.format]" :fill="glyphFill" :size="36" />
-        <strong class="dr-green-room__round">Round {{ upNext.number }}</strong>
+        <strong class="dr-green-room__round">{{ `Round ${upNext.number} ` }}</strong>
         <span class="dr-green-room__format">{{ FORMAT_NAMES[upNext.format] }}</span>
       </template>
       <strong v-else class="dr-green-room__round">No Rounds left</strong>
