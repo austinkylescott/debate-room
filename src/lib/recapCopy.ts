@@ -33,6 +33,11 @@ export function revealed(by: RevealCause): string {
   return `Revealed ${REVEALED_BY[by]}`;
 }
 
+/** A Prompt with no reveal: still being played, or ended before one. */
+export function notRevealed(prompt: Pick<RecapPrompt, "endedAt">): string {
+  return prompt.endedAt === null ? "Not revealed yet." : "Ended before the reveal.";
+}
+
 export function notchLabel(position: number | null): string {
   return position === null ? "no position" : labelOf(position);
 }

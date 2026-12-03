@@ -11,6 +11,7 @@ import {
   headline,
   moodOf,
   notchLabel,
+  notRevealed,
   promptMoods,
   revealed,
   sideMove,
@@ -68,11 +69,10 @@ export function recapText(summary: RecapSummary, endedOn: string | null): string
 function promptLines(prompt: RecapPrompt): string[] {
   const lines = [`  Prompt ${prompt.promptNumber}: ${prompt.text}`];
   const say = (line: string) => lines.push(`    ${line}`);
-  const notRevealed = prompt.endedAt === null ? "Not revealed yet." : "Ended before the reveal.";
 
   if (prompt.spectrum) {
     const { revealed: shown, moves, summary } = prompt.spectrum;
-    if (!shown) say(notRevealed);
+    if (!shown) say(notRevealed(prompt));
     else {
       const positions = shown.positions.map((p) => `${p.nickname} (${notchLabel(p.position)})`);
       say(`${revealed(shown.by)}: ${positions.join(", ") || "nobody"}`);
@@ -88,7 +88,7 @@ function promptLines(prompt: RecapPrompt): string[] {
 
   if (prompt.middleGround) {
     const { revealed: shown, steps, summary } = prompt.middleGround;
-    if (!shown) say(notRevealed);
+    if (!shown) say(notRevealed(prompt));
     else {
       const middle = shown.choices
         .filter((c) => c.steppedIn)

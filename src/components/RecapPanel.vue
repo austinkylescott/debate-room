@@ -10,6 +10,7 @@ import {
   duration,
   exchange,
   notchLabel,
+  notRevealed,
   revealed,
   sideMove,
   spectrumMove,
@@ -114,7 +115,7 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
 
         <template v-if="prompt.spectrum">
           <p v-if="!prompt.spectrum.revealed" class="muted">
-            {{ prompt.endedAt === null ? "Not revealed yet." : "Ended before the reveal." }}
+            {{ notRevealed(prompt) }}
           </p>
           <template v-else>
             <p class="dr-recap__said">
@@ -150,7 +151,7 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
 
         <template v-if="prompt.middleGround">
           <p v-if="!prompt.middleGround.revealed" class="muted">
-            {{ prompt.endedAt === null ? "Not revealed yet." : "Ended before the reveal." }}
+            {{ notRevealed(prompt) }}
           </p>
           <template v-else>
             <p class="dr-recap__said">
