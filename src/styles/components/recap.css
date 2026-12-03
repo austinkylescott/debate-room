@@ -1,114 +1,259 @@
-/* The Recap: RecapPanel, RecapMoods and the Ended screen's toggle. */
+/*
+ * The Recap: the Ended screen's end card (RecapEndCard), the log (RecapPanel, RecapMoods),
+ * its save actions (RecapSave) and the you star on the viewer's own lines (YouMark).
+ *
+ *   .dr-end-card            the end card: headline, the standout Prompt's amoeba, the cast,
+ *                           one next step
+ *   .dr-recap               the log
+ *   .dr-recap__lines        a list of what happened, one line each; .is-yours on your own
+ *   .dr-recap__names        names run together as a sentence, the commas drawn here
+ *   .dr-recap-save          "Save the Recap" and "Save as JSON"
+ */
 
-.recap-head {
+/* ---- The end card ------------------------------------------------------ */
+
+.dr-end-card {
   display: flex;
+  flex-direction: column;
+}
+
+.dr-end-card__status {
+  margin: 0 0 var(--space-2);
+}
+
+.dr-end-card__title {
+  margin: 0;
+  color: var(--ink);
+  font: 400 30px/34px var(--font-display);
+  text-wrap: balance;
+}
+
+/* The headline row: what was played, in the sign-painted voice. */
+.dr-end-card__headline {
+  margin: var(--space-2) 0 0;
+  color: var(--ink);
+  font: 400 20px/24px var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-end-card__standout {
+  margin: var(--space-6) 0 0;
+}
+
+.dr-end-card__standout .eyebrow {
+  margin: 0 0 var(--space-2);
+}
+
+.dr-end-card__thanks {
+  margin: var(--space-4) 0 0;
+  text-wrap: pretty;
+}
+
+/* The cast, like closing credits: each person an electron with their final Mood. */
+.dr-end-card__cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 2px dashed var(--muted);
+  list-style: none;
+}
+
+.dr-end-card__cast li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dr-end-card__next {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-6) 0 0;
+}
+
+.dr-end-card__next .dr-recap-save {
+  margin-top: var(--space-3);
+}
+
+.dr-end-card__expiry {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font: 500 13px/1.5 var(--font-body);
+}
+
+/* ---- Saving ------------------------------------------------------------ */
+
+.dr-recap-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* ---- The log ----------------------------------------------------------- */
+
+.dr-recap__head {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
-.recap h3 {
-  margin: 16px 0 8px;
+.dr-recap__head .dr-card__title {
+  margin: 0;
 }
 
-.floor-time {
+.dr-recap__heading {
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.dr-recap__floor {
   display: grid;
-  gap: 6px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.floor-time li {
+.dr-recap__floor li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
-.floor-time .name {
-  flex: 0 0 30%;
+.dr-recap__floor .dr-recap__name {
+  flex: 0 0 35%;
+}
+
+/* Floor time in the kidney's teal, with an ink edge so it holds on cream paper. */
+.dr-recap__bar {
+  height: 12px;
+  min-width: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--teal);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.dr-recap__time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Whole-Name Rule: one line, an ellipsis, the full name in `title`. */
+.dr-recap__name {
+  min-width: 0;
   overflow: hidden;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.floor-time .bar {
-  height: 10px;
-  min-width: 2px;
-  border-radius: 5px;
-  background: var(--ink);
+.dr-recap__round {
+  margin-top: var(--space-6);
 }
 
-.recap-prompt {
-  padding: 8px 0;
+.dr-recap__round-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font: 400 20px/24px var(--font-display);
+}
+
+.dr-recap__prompt {
+  padding: var(--space-4) 0;
   border-top: 1px solid var(--line);
 }
 
-.recap-prompt .prompt-text {
-  margin: 0 0 4px;
-  font-weight: 600;
+.dr-recap__prompt .eyebrow {
+  margin: 0;
+}
+
+.dr-recap__prompt-text {
+  margin: var(--space-1) 0 var(--space-2);
   color: var(--ink);
+  font: 600 18px/24px var(--font-body);
+  text-wrap: balance;
 }
 
-.recap-prompt .moves {
-  margin: 4px 0;
-  padding-left: 20px;
+.dr-recap__said {
+  margin: var(--space-2) 0;
+  text-wrap: pretty;
 }
 
-.mood-overview {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.mood-overview th,
-.mood-overview td {
-  padding: 4px 2px;
-  text-align: center;
-}
-
-.mood-overview th[scope="row"] {
-  width: 40%;
-  overflow: hidden;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mood-overview thead th:first-child {
-  width: 40%;
-  text-align: left;
-}
-
-.recap-moods p {
-  margin: 4px 0;
-}
-
-.mood-timelines {
+.dr-recap__lines {
   display: grid;
-  gap: 4px;
-  margin: 4px 0;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
   padding: 0;
   list-style: none;
 }
 
-.mood-timelines li {
+.dr-recap__lines li {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  column-gap: var(--space-2);
 }
 
-/* Hard rule 3: one line, an ellipsis, the full name in `title`. */
-.mood-timelines .name {
-  max-width: 100%;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* The commas between names live here, so none ever lands after a space. */
+.dr-recap__names > :not(:last-child)::after {
+  content: ", ";
 }
 
-.mood-change {
+/* Your own lines: the you star leads, and the line is set a step stronger. */
+:is(.dr-recap__lines, .dr-recap__floor) > li.is-yours,
+.dr-recap__names > .is-yours {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.dr-you-mark {
+  flex: none;
+  margin-inline-end: var(--space-1);
+  vertical-align: -2px;
+}
+
+.dr-recap__lines .dr-you-mark,
+.dr-recap__name .dr-you-mark {
+  align-self: center;
+}
+
+/* ---- Moods inline ------------------------------------------------------ */
+
+.dr-recap-moods {
+  margin-top: var(--space-3);
+}
+
+.dr-recap-moods__tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.dr-recap-moods__key {
+  color: var(--muted);
+  font: 600 13px/16px var(--font-body);
+}
+
+/* One Mood people picked: its emoji and how many, on a raised pill like the Mood buttons. */
+.dr-recap-moods__mood {
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  box-shadow: var(--edge);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-recap-moods__change {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
 }

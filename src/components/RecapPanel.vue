@@ -1,17 +1,38 @@
 <script setup lang="ts">
+// The Recap's log: Floor time, then each Round with its Format glyph and each Prompt with what
+// happened on it (the reveal, moves, the summary card in the notch language, Exchanges) and
+// its Moods inline. The viewer's own lines carry the you star. On the Ended screen it follows
+// the end card (RecapEndCard), which holds the save actions; while Live it's the "Recap so
+// far" and saves itself.
 import { computed, onBeforeUnmount, ref } from "vue";
+import {
+  centerMove,
+  duration,
+  exchange,
+  notchLabel,
+  revealed,
+  sideMove,
+  spectrumMove,
+} from "../lib/recapCopy";
 import { serverClock } from "../lib/serverClock";
+import { FORMAT_GLYPH, shapeFill } from "../design/shapes";
 import { FORMAT_NAMES } from "../room/lineup";
-import { summarizeRecap, type RecapRound } from "../room/recap";
+import { summarizeRecap } from "../room/recap";
 import type { RecapEvent } from "../room/room";
-import type { RevealCause } from "../room/round";
-import { MOODS } from "../room/mood";
-import { notchLabel as labelOf } from "../room/spectrum";
-import type { ExchangeEnd, Yielder } from "../room/surrounded";
 import RecapMoods from "./RecapMoods.vue";
+import RecapSave from "./RecapSave.vue";
+import ShapeIcon from "./ShapeIcon.vue";
 import SpectrumSummary from "./SpectrumSummary.vue";
+import YouMark from "./YouMark.vue";
 
-const props = defineProps<{ roomId: string; events: RecapEvent[] }>();
+const props = defineProps<{
+  roomId: string;
+  events: RecapEvent[];
+  /** The viewer, whose lines are marked; empty for a visitor. */
+  youId?: string;
+  /** Show the save actions here (the live Recap); the Ended screen has them on its end card. */
+  saveable?: boolean;
+}>();
 
 // Floor turns still running count up to now, so keep now moving while the Room is Live.
 // Recap times are the server's, so now is too.
@@ -21,166 +42,101 @@ onBeforeUnmount(() => clearInterval(clock));
 
 const recap = computed(() => summarizeRecap(props.events, now.value));
 const floorMax = computed(() => Math.max(1, ...recap.value.floorTime.map((p) => p.ms)));
+const yours = (personId: string) => !!props.youId && personId === props.youId;
 
-function duration(ms: number): string {
-  const seconds = Math.round(ms / 1000);
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
-const REVEALED_BY: Record<RevealCause, string> = {
-  host: "by the Host or a Co-Host",
-  "everyone-locked-in": "once everyone locked in",
-  "everyone-chose": "once everyone chose",
-};
-
-function inTheMiddle(
-  choices: { nickname: string; side: string | null; steppedIn: boolean | null }[],
-) {
-  return choices
-    .filter((c) => c.steppedIn)
-    .map((c) => (c.side ? `${c.nickname} (${c.side})` : c.nickname))
-    .join(", ");
-}
-
-const EXCHANGE_ENDED: Record<ExchangeEnd, string> = {
-  timer: "time ran out",
-  vote: "voted out",
-  yield: "yielded",
-  host: "ended by the Host",
-  left: "left the Room",
-};
-
-function exchangeEnded(endedBy: ExchangeEnd | null, yieldedBy: Yielder | null): string {
-  if (endedBy === null) return "in the chair";
-  if (endedBy === "yield" && yieldedBy) {
-    return yieldedBy === "center" ? "the Center yielded" : "yielded the chair";
-  }
-  return EXCHANGE_ENDED[endedBy];
-}
-
-function notchLabel(position: number | null): string {
-  return position === null ? "no position" : labelOf(position);
-}
-
-/** How someone became the Center, after their name. */
-function centerMove(center: RecapRound["centers"][number]): string {
-  if (center.replaced) return `replaced ${center.replaced.nickname} as the Center`;
-  return center.by === "volunteer" ? "stepped up as the Center" : "was picked as the Center";
-}
-
-/** The Room-wide overview only lists Prompts where someone had a Mood. */
-const moodOverview = computed(() =>
-  recap.value.moodOverview.filter(
-    (entry) =>
-      Object.values(entry.moodChanges).some((n) => n > 0) ||
-      (entry.checkIn !== null && Object.values(entry.checkIn.moods).some((n) => n > 0)),
-  ),
-);
-
-function download() {
-  const file = {
-    roomId: props.roomId,
-    downloadedAt: new Date().toISOString(),
-    summary: recap.value,
-    events: props.events,
-  };
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }),
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `debate-room-${props.roomId}-recap.json`;
-  link.click();
-  URL.revokeObjectURL(url);
+/** Where the viewer ended a Spectrum Prompt, for the you star on its notch row. */
+function yourEnd(positions: { after: Record<string, number | null> } | null): number | null {
+  if (!props.youId || !positions) return null;
+  return positions.after[props.youId] ?? null;
 }
 </script>
 
 <template>
-  <section class="card recap">
-    <div class="recap-head">
-      <h2>Recap</h2>
-      <button type="button" @click="download">Download JSON</button>
+  <section class="dr-card dr-recap">
+    <div class="dr-recap__head">
+      <h2 class="dr-card__title">Recap</h2>
+      <RecapSave
+        v-if="saveable"
+        :room-id="roomId"
+        :events="events"
+        :summary="recap"
+        :ended-on="null"
+      />
     </div>
 
-    <h3>Floor time</h3>
-    <p v-if="recap.floorTime.length === 0" class="muted small">Nobody has had the Floor yet.</p>
-    <ul v-else class="floor-time">
-      <li v-for="person in recap.floorTime" :key="person.personId">
-        <span class="name" :title="person.nickname">{{ person.nickname }}</span>
-        <span class="bar" :style="{ width: `${(person.ms / floorMax) * 60}%` }" />
-        <span class="small">{{ duration(person.ms) }}</span>
-      </li>
-    </ul>
-
-    <template v-if="moodOverview.length > 0">
-      <h3>Moods by Prompt</h3>
-      <table class="mood-overview small">
-        <thead>
-          <tr>
-            <th scope="col">Prompt</th>
-            <th v-for="mood in MOODS" :key="mood.id" scope="col" :title="mood.label">
-              {{ mood.emoji }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="entry in moodOverview" :key="`${entry.roundNumber}-${entry.promptNumber}`">
-            <th scope="row" :title="entry.text">
-              R{{ entry.roundNumber }}·P{{ entry.promptNumber }}
-              <span class="muted">{{ entry.text }}</span>
-            </th>
-            <td
-              v-for="mood in MOODS"
-              :key="mood.id"
-              :class="{ muted: !(entry.checkIn?.moods[mood.id] ?? entry.moodChanges[mood.id]) }"
-            >
-              {{ entry.checkIn ? entry.checkIn.moods[mood.id] : entry.moodChanges[mood.id] }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="muted small">
-        The Check-in tally for each Prompt, or the Mood changes so far until its Check-in closes.
-      </p>
+    <template v-if="recap.floorTime.length > 0">
+      <h3 class="dr-recap__heading">Floor time</h3>
+      <ul class="dr-recap__floor">
+        <li
+          v-for="person in recap.floorTime"
+          :key="person.personId"
+          :class="{ 'is-yours': yours(person.personId) }"
+        >
+          <span class="dr-recap__name" :title="person.nickname">
+            <YouMark v-if="yours(person.personId)" />{{ person.nickname }}
+          </span>
+          <span class="dr-recap__bar" :style="{ width: `${(person.ms / floorMax) * 60}%` }" />
+          <span class="dr-recap__time">{{ duration(person.ms) }}</span>
+        </li>
+      </ul>
     </template>
 
-    <p v-if="recap.rounds.length === 0" class="muted small">No Rounds have been played yet.</p>
-    <article v-for="(round, r) in recap.rounds" :key="round.roundId" class="recap-round">
-      <h3>Round {{ r + 1 }} · {{ FORMAT_NAMES[round.format] }}</h3>
-      <ul v-if="round.sides.length > 0" class="moves small">
-        <li v-for="(pick, i) in round.sides" :key="i">
-          {{ pick.nickname }}
-          {{
-            pick.from === null ? `picked ${pick.side}` : `moved from ${pick.from} to ${pick.side}`
-          }}
+    <p v-if="recap.rounds.length === 0" class="muted">No Rounds have been played yet.</p>
+    <article v-for="(round, r) in recap.rounds" :key="round.roundId" class="dr-recap__round">
+      <h3 class="dr-recap__round-title">
+        <ShapeIcon
+          :name="FORMAT_GLYPH[round.format]"
+          :fill="shapeFill(r, { pinkOnScreen: true })"
+          :size="32"
+        />
+        Round {{ r + 1 }} · {{ FORMAT_NAMES[round.format] }}
+      </h3>
+      <ul v-if="round.sides.length + round.centers.length > 0" class="dr-recap__lines">
+        <li
+          v-for="(pick, i) in round.sides"
+          :key="`side-${i}`"
+          :class="{ 'is-yours': yours(pick.personId) }"
+        >
+          <YouMark v-if="yours(pick.personId)" />{{ pick.nickname }} {{ sideMove(pick) }}
+        </li>
+        <li
+          v-for="(center, i) in round.centers"
+          :key="`center-${i}`"
+          :class="{ 'is-yours': yours(center.personId) }"
+        >
+          <YouMark v-if="yours(center.personId)" />{{ center.nickname }} {{ centerMove(center) }}
         </li>
       </ul>
-      <ul v-if="round.centers.length > 0" class="moves small">
-        <li v-for="(center, i) in round.centers" :key="i">
-          <!-- One text node, so the name reads as part of the sentence, not a name label. -->
-          {{ center.nickname }} {{ centerMove(center) }}
-        </li>
-      </ul>
-      <div v-for="prompt in round.prompts" :key="prompt.promptId" class="recap-prompt">
+
+      <section v-for="prompt in round.prompts" :key="prompt.promptId" class="dr-recap__prompt">
         <p class="eyebrow">Prompt {{ prompt.promptNumber }}</p>
-        <p class="prompt-text">{{ prompt.text }}</p>
+        <h4 class="dr-recap__prompt-text">{{ prompt.text }}</h4>
+
         <template v-if="prompt.spectrum">
-          <p v-if="!prompt.spectrum.revealed" class="muted small">
+          <p v-if="!prompt.spectrum.revealed" class="muted">
             {{ prompt.endedAt === null ? "Not revealed yet." : "Ended before the reveal." }}
           </p>
           <template v-else>
-            <p class="small">
-              Revealed {{ REVEALED_BY[prompt.spectrum.revealed.by] }}:
-              <template v-for="(p, i) in prompt.spectrum.revealed.positions" :key="p.personId">
-                {{ i > 0 ? ", " : "" }}{{ p.nickname }} ({{ notchLabel(p.position) }})
-              </template>
+            <p class="dr-recap__said">
+              {{ revealed(prompt.spectrum.revealed.by) }}:
+              <span class="dr-recap__names">
+                <span
+                  v-for="p in prompt.spectrum.revealed.positions"
+                  :key="p.personId"
+                  :class="{ 'is-yours': yours(p.personId) }"
+                  ><YouMark v-if="yours(p.personId)" />{{ p.nickname }} ({{
+                    notchLabel(p.position)
+                  }})</span
+                >
+              </span>
             </p>
-            <ul v-if="prompt.spectrum.moves.length > 0" class="moves small">
-              <li v-for="(m, i) in prompt.spectrum.moves" :key="i">
-                {{ m.nickname }}
-                {{ m.reason === "notch" ? "reached" : "settled near" }}
-                {{ notchLabel(m.to) }}
+            <ul v-if="prompt.spectrum.moves.length > 0" class="dr-recap__lines">
+              <li
+                v-for="(m, i) in prompt.spectrum.moves"
+                :key="i"
+                :class="{ 'is-yours': yours(m.personId) }"
+              >
+                <YouMark v-if="yours(m.personId)" />{{ m.nickname }} {{ spectrumMove(m) }}
               </li>
             </ul>
           </template>
@@ -188,43 +144,64 @@ function download() {
             v-if="prompt.spectrum.summary"
             :before="prompt.spectrum.summary.before"
             :after="prompt.spectrum.summary.after"
+            :yours="yourEnd(prompt.spectrum.positions)"
           />
         </template>
+
         <template v-if="prompt.middleGround">
-          <p v-if="!prompt.middleGround.revealed" class="muted small">
+          <p v-if="!prompt.middleGround.revealed" class="muted">
             {{ prompt.endedAt === null ? "Not revealed yet." : "Ended before the reveal." }}
           </p>
           <template v-else>
-            <p class="small">
-              Revealed {{ REVEALED_BY[prompt.middleGround.revealed.by] }}. In the middle:
-              {{ inTheMiddle(prompt.middleGround.revealed.choices) || "nobody" }}.
+            <p class="dr-recap__said">
+              {{ revealed(prompt.middleGround.revealed.by) }}. In the middle:
+              <span
+                v-if="prompt.middleGround.revealed.choices.some((c) => c.steppedIn)"
+                class="dr-recap__names"
+              >
+                <span
+                  v-for="c in prompt.middleGround.revealed.choices.filter((c) => c.steppedIn)"
+                  :key="c.personId"
+                  :class="{ 'is-yours': yours(c.personId) }"
+                  ><YouMark v-if="yours(c.personId)" />{{ c.nickname
+                  }}{{ c.side ? ` (${c.side})` : "" }}</span
+                >
+              </span>
+              <template v-else>nobody</template>
             </p>
-            <ul v-if="prompt.middleGround.steps.length > 0" class="moves small">
-              <li v-for="(step, i) in prompt.middleGround.steps" :key="i">
-                {{ step.nickname }} ({{ step.side }})
+            <ul v-if="prompt.middleGround.steps.length > 0" class="dr-recap__lines">
+              <li
+                v-for="(step, i) in prompt.middleGround.steps"
+                :key="i"
+                :class="{ 'is-yours': yours(step.personId) }"
+              >
+                <YouMark v-if="yours(step.personId)" />{{ step.nickname }} ({{ step.side }})
                 {{ step.steppedIn ? "stepped in" : "stepped back" }}
               </li>
             </ul>
           </template>
-          <ul v-if="prompt.middleGround.summary" class="moves small">
+          <ul v-if="prompt.middleGround.summary" class="dr-recap__lines">
             <li v-for="side in prompt.middleGround.summary.sides" :key="side.name">
               {{ side.name }}: {{ side.steppedIn }} of {{ side.onSide }} stepped in
             </li>
           </ul>
         </template>
+
         <template v-if="prompt.surrounded">
-          <p v-if="prompt.surrounded.exchanges.length === 0" class="muted small">
-            Nobody took the chair.
+          <p v-if="prompt.surrounded.exchanges.length === 0" class="muted">
+            Nobody took the Chair.
           </p>
-          <ul v-else class="moves small">
-            <li v-for="(exchange, i) in prompt.surrounded.exchanges" :key="i">
-              {{ exchange.nickname }}
-              {{ exchange.takenBy === "host" ? "was put in the chair" : "took the chair" }}:
-              {{ exchangeEnded(exchange.endedBy, exchange.yieldedBy) }}
-              <template v-if="exchange.votes.some((v) => v.remove)">
+          <ul v-else class="dr-recap__lines">
+            <li
+              v-for="(e, i) in prompt.surrounded.exchanges"
+              :key="i"
+              :class="{ 'is-yours': yours(e.challengerId) }"
+            >
+              <YouMark v-if="yours(e.challengerId)" />{{ e.nickname }} {{ exchange(e) }}
+              <template v-if="e.votes.some((v) => v.remove)">
                 (votes to remove:
                 {{
-                  exchange.votes
+                  e.votes
                     .filter((v) => v.remove)
                     .map((v) => v.nickname)
                     .join(", ")
@@ -232,13 +209,14 @@ function download() {
               </template>
             </li>
           </ul>
-          <p v-if="prompt.surrounded.summary" class="small">
+          <p v-if="prompt.surrounded.summary" class="dr-recap__said">
             {{ prompt.surrounded.summary.exchanges }}
-            {{ prompt.surrounded.summary.exchanges === 1 ? "exchange" : "exchanges" }}
+            {{ prompt.surrounded.summary.exchanges === 1 ? "Exchange" : "Exchanges" }}
           </p>
         </template>
-        <RecapMoods :moods="prompt.moods" :started-at="prompt.startedAt" />
-      </div>
+
+        <RecapMoods :prompt="prompt" :you-id="youId" />
+      </section>
     </article>
   </section>
 </template>

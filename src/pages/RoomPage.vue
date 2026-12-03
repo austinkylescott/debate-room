@@ -16,6 +16,7 @@ import MiddleGroundStage from "../components/MiddleGroundStage.vue";
 import NicknameField from "../components/NicknameField.vue";
 import ParticipantLimitField from "../components/ParticipantLimitField.vue";
 import HostPinForm from "../components/HostPinForm.vue";
+import RecapEndCard from "../components/RecapEndCard.vue";
 import RecapPanel from "../components/RecapPanel.vue";
 import SpectrumStage from "../components/SpectrumStage.vue";
 import SurroundedStage from "../components/SurroundedStage.vue";
@@ -200,12 +201,21 @@ function claimHostWithPin(pin: string) {
          an Ended Room is read-only and the Room refuses a PIN there, even the right one
          (only the Host link still gets the Host back in). -->
     <template v-if="view.phase === 'ended'">
-      <section class="card">
+      <template v-if="recap">
+        <RecapEndCard
+          :room-id="roomId"
+          :events="recap"
+          :you-id="personId"
+          :is-host="view.you.role === 'host'"
+          :expires-on="expiresOn"
+        />
+        <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" />
+      </template>
+      <section v-else class="card">
         <p><span class="dr-tag">Ended</span></p>
         <h1>This Room has ended</h1>
-        <p>The Recap stays here until {{ expiresOn }}. Download it to keep it.</p>
+        <p class="muted">Fetching the Recap…</p>
       </section>
-      <RecapPanel v-if="recap" :room-id="roomId" :events="recap" />
     </template>
 
     <!-- Host -->
@@ -514,7 +524,7 @@ function claimHostWithPin(pin: string) {
 
     <!-- The live Recap, for everyone in the Room -->
     <Disclosure v-if="view.phase === 'live' && recap" label="Recap so far">
-      <RecapPanel :room-id="roomId" :events="recap" />
+      <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
     </Disclosure>
   </template>
 </template>

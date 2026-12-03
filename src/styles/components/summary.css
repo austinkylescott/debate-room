@@ -34,3 +34,118 @@
 .summary .bar.after {
   background: var(--ink);
 }
+
+/*
+ * The Spectrum summary card as a notch row (SpectrumSummary.vue): the orbit's notches laid
+ * flat on an ink line, leaf poles at the ends in the pole fills and ball starbursts between,
+ * each over its label and "before → after" counts. Your notch carries the you star (ink, not
+ * the spark: the Prompt is over, so nothing here is your move).
+ */
+.dr-notch-row {
+  margin: var(--space-3) 0 0;
+}
+
+.dr-notch-row__key {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font: 600 13px/16px var(--font-body);
+}
+
+.dr-notch-row__notches {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line the notches sit on, from the first mark's centre to the last's. */
+.dr-notch-row__notches::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  right: 10%;
+  left: 10%;
+  height: 2px;
+  background: var(--ink);
+}
+
+.dr-notch-row__notch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  text-align: center;
+}
+
+.dr-notch-row__mark {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.dr-notch-row__mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The mark sits on the card's own fill, so the line stops at its edge. */
+.dr-notch-row__ground {
+  fill: var(--surface);
+}
+
+.dr-card--raised .dr-notch-row__ground,
+:is(.dr-card, .card) :is(.dr-card, .card) .dr-notch-row__ground {
+  fill: var(--raised);
+}
+
+.dr-notch-row__leaf {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.dr-notch-row__leaf.is-disagree {
+  fill: var(--disagree);
+}
+
+.dr-notch-row__leaf.is-agree {
+  fill: var(--agree);
+}
+
+/* The you star, on the mark's upper-right rim like on an electron. */
+.dr-notch-row__you {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+}
+
+.dr-notch-row__label {
+  color: var(--ink);
+  font: 600 13px/16px var(--font-body);
+  overflow-wrap: normal;
+  hyphens: none;
+}
+
+.dr-notch-row__counts {
+  color: var(--muted);
+  font: 600 15px/20px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dr-notch-row__after {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.dr-notch-row__notch.is-yours .dr-notch-row__label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}

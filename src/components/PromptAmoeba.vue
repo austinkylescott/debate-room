@@ -28,6 +28,8 @@ const props = defineProps<{
   promptNumber: number;
   /** A neighbouring big shape's fixed fill, for the amoeba to step around. */
   avoid?: readonly ShapeFill[];
+  /** The Prompt's element: the Stage's heading, or a quote under another heading (the Recap). */
+  as?: "h1" | "p";
 }>();
 
 const place = computed(() => ({ roundId: props.roundId, promptNumber: props.promptNumber }));
@@ -130,13 +132,14 @@ const textStyle = computed(() =>
     >
       <path :d="rest" />
     </svg>
-    <h1
+    <component
+      :is="as ?? 'h1'"
       ref="text"
       class="dr-prompt__text"
       :class="{ 'is-breaking': type.breakWords }"
       :style="textStyle"
     >
       {{ prompt.text }}
-    </h1>
+    </component>
   </div>
 </template>
