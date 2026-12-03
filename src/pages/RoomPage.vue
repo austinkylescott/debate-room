@@ -15,6 +15,7 @@ import Notice from "../components/Notice.vue";
 import MiddleGroundStage from "../components/MiddleGroundStage.vue";
 import NicknameField from "../components/NicknameField.vue";
 import ParticipantLimitField from "../components/ParticipantLimitField.vue";
+import PulseLine from "../components/PulseLine.vue";
 import HostPinForm from "../components/HostPinForm.vue";
 import JoinAtom from "../components/JoinAtom.vue";
 import RecapPanel from "../components/RecapPanel.vue";
@@ -25,6 +26,7 @@ import WaitingRoomList from "../components/WaitingRoomList.vue";
 import { FORMAT_GLYPH, shapeFill } from "../design/shapes";
 import { forgetHostSecret } from "../lib/device";
 import { provideFloorRings } from "../lib/floorRings";
+import { plural } from "../lib/plural";
 import { rejectedField } from "../lib/rejectedField";
 import { inviteUrl, navigate } from "../lib/route";
 import { useRoom } from "../lib/useRoom";
@@ -61,11 +63,10 @@ const joinAs = ref<JoinRole>("participant");
 const whoIsIn = computed(() => {
   const joined = view.value?.capacity.joined ?? 0;
   const watching = view.value?.spectatorCapacity.joined ?? 0;
-  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   if (joined === 0 && watching === 0) return "Nobody else has joined yet.";
   const parts = [
-    joined > 0 ? count(joined, "Participant", "Participants") : null,
-    watching > 0 ? count(watching, "Spectator", "Spectators") : null,
+    joined > 0 ? plural(joined, "Participant", "Participants") : null,
+    watching > 0 ? plural(watching, "Spectator", "Spectators") : null,
   ].filter(Boolean);
   return `${parts.join(" and ")} ${joined + watching === 1 ? "is" : "are"} in.`;
 });
@@ -118,9 +119,24 @@ watch(
   },
 );
 
-// A full Room's door waits: when a place opens, the form comes back and says so.
-watch(roomFull, (full, was) => {
-  if (was && !full && you.value?.role === "visitor" && view.value?.phase === "live") {
+/** The full Room's wait, which takes focus if the form vanishes from under it. */
+const waitHeading = ref<HTMLHeadingElement | null>(null);
+
+// A full Room's door waits, and says so either way: when the last place goes, the form and
+// its spark go (focus moves to the wait, if it was in the form), and when a place opens
+// they come back.
+// Null while this isn't a visitor at a Live Room's door, so arriving at a full Room is quiet.
+const doorFull = computed(() =>
+  you.value?.role === "visitor" && view.value?.phase === "live" ? roomFull.value : null,
+);
+watch(doorFull, async (full, was) => {
+  if (full === null || was === null || full === was) return;
+  if (full) {
+    const focusInForm = Boolean(document.activeElement?.closest(".dr-join__act"));
+    announce("The Room just filled up. Keep this page open to join when a place opens.");
+    await nextTick();
+    if (focusInForm) waitHeading.value?.focus();
+  } else {
     announce("A place has opened. Pick a nickname to join.");
   }
 });
@@ -464,17 +480,12 @@ function claimHostWithPin(pin: string) {
         </div>
 
         <div v-if="roomFull" class="dr-join__act dr-join__wait">
-          <h2>The Room is full right now</h2>
+          <h2 ref="waitHeading" tabindex="-1">The Room is full right now</h2>
           <p>
             Every place is taken, for Participants and Spectators alike. Keep this page open: when
             someone leaves, you can join from here.
           </p>
-          <p class="dr-pulse">
-            <svg class="dr-pulse__dot" viewBox="-10 -10 20 20" aria-hidden="true">
-              <circle r="6" />
-            </svg>
-            Watching for a place to open…
-          </p>
+          <PulseLine>Watching for a place to open…</PulseLine>
         </div>
         <form v-else class="dr-join__act stack" @submit.prevent="join">
           <Notice v-if="participantsFull" tone="warning">

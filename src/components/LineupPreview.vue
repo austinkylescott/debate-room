@@ -10,6 +10,8 @@
 import { computed, useId } from "vue";
 import { FORMAT_GLYPH, SHAPES, shapeFill } from "../design/shapes";
 import { FORMAT_BLURBS, FORMAT_NAMES, type PreviewRound } from "../room/lineup";
+import { plural } from "../lib/plural";
+import PulseLine from "./PulseLine.vue";
 import ShapeIcon from "./ShapeIcon.vue";
 import StarburstBadge from "./StarburstBadge.vue";
 
@@ -18,8 +20,6 @@ const props = defineProps<{
   /** The Host's nickname, when the view carries it. */
   host: string | null;
 }>();
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const surprises = computed(() =>
   props.rounds.reduce((n, round) => n + round.prompts.filter((p) => p.surprise).length, 0),
@@ -59,12 +59,7 @@ const billHeading = useId();
         <h1>This Room isn't open yet</h1>
       </div>
     </div>
-    <p class="dr-pulse">
-      <svg class="dr-pulse__dot" viewBox="-10 -10 20 20" aria-hidden="true">
-        <circle r="6" />
-      </svg>
-      Watching for the Host to open the Room…
-    </p>
+    <PulseLine>Watching for the Host to open the Room…</PulseLine>
 
     <p class="dr-poster__lead">
       Keep this page open. It lets you in by itself: pick a nickname when the Room opens.

@@ -186,6 +186,27 @@ describe("a full Room's door", () => {
     expect(calls[0]?.[1]?.priority).not.toBe("assertive");
   });
 
+  it("says so, and moves focus to the wait, when the last place goes while you're typing", async () => {
+    const wrapper = visit();
+    await settle();
+    (nicknameInput(wrapper).element as HTMLInputElement).focus();
+    room.view.value = fullView;
+    await settle();
+    expect(wrapper.find("form").exists()).toBe(false);
+    expect(document.activeElement?.textContent).toBe("The Room is full right now");
+    const filled = announced.mock.calls.filter(([text]) => String(text).includes("filled up"));
+    expect(filled).toHaveLength(1);
+  });
+
+  it("is quiet when you arrive at a Room that's already full", async () => {
+    room.view.value = null;
+    mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    room.view.value = fullView;
+    await settle();
+    expect(announced).not.toHaveBeenCalled();
+  });
+
   it("keeps the Spectator way in when only the Participant places are taken", async () => {
     room.view.value = { ...fullView, spectatorCapacity: { joined: 3, limit: 25 } };
     const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });

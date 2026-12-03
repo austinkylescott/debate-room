@@ -6,8 +6,8 @@
 // electron. Your place is an open seat whose dashes turn slowly while you wait (still under
 // reduced motion), and it becomes your electron, initials and you star, as you type a
 // nickname. While the Room is full it stays an open seat with no you star: there's no
-// place for you yet. The drawing is hidden from screen
-// readers: the page says the same in words. Styled by styles/components/join.css.
+// place for you yet. The drawing is hidden from screen readers: the page says the same in
+// words. Styled by styles/components/join.css.
 import { computed } from "vue";
 import { electronMarks, SHAPES, shapeFill } from "../design/shapes";
 import { JOIN_ATOM, joinAtom } from "../lib/joinAtom";
