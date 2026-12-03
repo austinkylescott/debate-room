@@ -14,7 +14,7 @@ import { useDrawsRings } from "../lib/floorRings";
 import { useTimer } from "../lib/useTimer";
 import { MOODS, type Mood } from "../room/mood";
 import type { FloorView, Intent } from "../room/room";
-import SelectField from "./SelectField.vue";
+import SpeakingTimerField from "./SpeakingTimerField.vue";
 import ShapeGlyph from "./ShapeGlyph.vue";
 
 const props = defineProps<{
@@ -31,16 +31,6 @@ const props = defineProps<{
   onStage?: boolean;
 }>();
 const emit = defineEmits<{ send: [intent: Intent] }>();
-
-/** Speaking timer choices, in seconds. Null is off. */
-const TIMER_CHOICES: { seconds: number | null; label: string }[] = [
-  { seconds: null, label: "Off" },
-  { seconds: 30, label: "30 seconds" },
-  { seconds: 60, label: "1 minute" },
-  { seconds: 120, label: "2 minutes" },
-  { seconds: 180, label: "3 minutes" },
-  { seconds: 300, label: "5 minutes" },
-];
 
 const heading = useId();
 const kidneyFill = computed(() => props.fill ?? floorFill(null));
@@ -95,17 +85,6 @@ const nextHand = computed(() => props.floor.raisedHands[0] ?? null);
 const canRaise = computed(
   () => !props.isHost && !props.isSpectator && !youHaveFloor.value && yourHand.value === null,
 );
-
-const OFF = "off";
-const timerOptions = TIMER_CHOICES.map((choice) => ({
-  value: choice.seconds === null ? OFF : String(choice.seconds),
-  label: choice.label,
-}));
-
-function setTimer(value: string | null) {
-  if (value === null) return;
-  emit("send", { type: "set-floor-timer", seconds: value === OFF ? null : Number(value) });
-}
 
 function takeBack() {
   const [only, ...rest] = props.floor.holders;
@@ -250,14 +229,13 @@ function takeBack() {
       <button v-if="floor.holders.length" type="button" class="link" @click="takeBack">
         {{ floor.holders.length > 1 ? "Take it back from everyone" : "Take it back" }}
       </button>
-      <SelectField
-        class="dr-floor__timer-field"
-        label="Speaking timer"
-        :options="timerOptions"
-        :model-value="floor.timerSeconds === null ? OFF : String(floor.timerSeconds)"
-        @update:model-value="setTimer"
-      />
     </div>
+    <SpeakingTimerField
+      v-if="isHost"
+      class="dr-floor__timer-field"
+      :seconds="floor.timerSeconds"
+      @send="emit('send', $event)"
+    />
 
     <!-- Participants ask for the Floor; Spectators only watch -->
     <div v-else class="dr-floor__actions">

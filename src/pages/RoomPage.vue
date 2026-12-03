@@ -8,6 +8,7 @@ import ChoiceRadio from "../components/ChoiceRadio.vue";
 import Disclosure from "../components/Disclosure.vue";
 import EdgeState from "../components/EdgeState.vue";
 import FloorPanel from "../components/FloorPanel.vue";
+import SpeakingTimerField from "../components/SpeakingTimerField.vue";
 import { ask } from "../lib/ask";
 import InviteCard from "../components/InviteCard.vue";
 import LineupEditor from "../components/LineupEditor.vue";
@@ -274,6 +275,19 @@ const floorBetweenRounds = computed(() => {
   const floor = view.value?.floor;
   return Boolean(!view.value?.stage && floor && (floor.holders.length || floor.raisedHands.length));
 });
+/**
+ * Between Rounds, with the Floor hidden: a Participant can still ask for it. Once their hand
+ * is up (or they have it) the Floor card shows, with Lower your hand.
+ */
+const canRaiseBetweenRounds = computed(() => {
+  const floor = view.value?.floor;
+  const id = personId.value;
+  return Boolean(
+    floor &&
+    !floor.holders.some((h) => h.personId === id) &&
+    !floor.raisedHands.some((h) => h.personId === id),
+  );
+});
 /** Whom the Floor's holders are, for the Give the Floor and Take it back items on their rows. */
 const floorHolders = computed(() => view.value?.floor?.holders.map((h) => h.personId) ?? []);
 
@@ -397,6 +411,12 @@ function claimHostWithPin(pin: string) {
             <h1>No Rounds left to play</h1>
             <p class="muted">Add a Round to the Lineup to keep going.</p>
           </template>
+          <SpeakingTimerField
+            v-if="view.floor"
+            class="dr-up-next__timer"
+            :seconds="view.floor.timerSeconds"
+            @send="send"
+          />
         </section>
         <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
         <section class="card">
@@ -486,6 +506,12 @@ function claimHostWithPin(pin: string) {
         <p class="muted small">
           If you're not Playing, you'll see where people are leaning before the reveal.
         </p>
+        <SpeakingTimerField
+          v-if="view.floor"
+          class="dr-up-next__timer"
+          :seconds="view.floor.timerSeconds"
+          @send="send"
+        />
       </section>
       <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
       <LineupEditor
@@ -648,8 +674,14 @@ function claimHostWithPin(pin: string) {
         @give-floor="(id) => send({ type: 'give-floor', personId: id })"
         @take-floor="(id) => send({ type: 'take-floor', personId: id })"
       />
-      <p v-if="view.you.role === 'participant' && !view.stage && !view.coHost" class="muted">
+      <p
+        v-if="view.you.role === 'participant' && !view.stage && !view.coHost"
+        class="muted dr-youre-in"
+      >
         You're in. The Host will start the first Round soon.
+        <button v-if="canRaiseBetweenRounds" type="button" @click="send({ type: 'raise-hand' })">
+          Raise your hand
+        </button>
       </p>
 
       <h3>

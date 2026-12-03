@@ -232,3 +232,15 @@
     transition: none;
   }
 }
+
+/* Between Rounds, with the Floor hidden: the Participant's Raise your hand under "You're in", and
+   the speaking timer in the Host's and a Co-Host's Up next card. */
+.dr-youre-in > button {
+  display: flex;
+  margin-top: var(--space-2);
+}
+
+.dr-up-next__timer {
+  max-width: 240px;
+  margin-top: var(--space-4);
+}

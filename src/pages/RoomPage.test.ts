@@ -419,3 +419,61 @@ describe("the Preview opening into Join", () => {
     }
   });
 });
+
+describe("the Floor between Rounds", () => {
+  const people = [
+    { id: "host", nickname: "Robin", isHost: true, isCoHost: false },
+    { id: "p1", nickname: "Ada", isHost: false, isCoHost: false },
+    { id: "p2", nickname: "Linus", isHost: false, isCoHost: true },
+  ];
+  const quietFloor = { holders: [], raisedHands: [], timerSeconds: 60 };
+  const betweenRounds = (you: View["you"], over: Partial<View> = {}): View => ({
+    ...liveVisitorView,
+    you,
+    waitingRoom: { people, spectators: [] },
+    floor: quietFloor,
+    ...over,
+  });
+  const open = (view: View) => {
+    room.view.value = view;
+    return mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+  };
+
+  it("stays hidden while no one has it, and a Participant can still raise a hand", async () => {
+    const wrapper = open(betweenRounds({ role: "participant", personId: "p1", nickname: "Ada" }));
+    await settle();
+    expect(wrapper.find(".dr-floor").exists()).toBe(false);
+    await button(wrapper, "Raise your hand").trigger("click");
+    expect(room.send).toHaveBeenCalledWith({ type: "raise-hand" });
+  });
+
+  it("offers no second Raise your hand once the hand is up: the Floor shows instead", async () => {
+    const floor = { ...quietFloor, raisedHands: [{ personId: "p1", nickname: "Ada" }] };
+    const wrapper = open(
+      betweenRounds({ role: "participant", personId: "p1", nickname: "Ada" }, { floor }),
+    );
+    await settle();
+    expect(wrapper.find(".dr-youre-in button").exists()).toBe(false);
+    expect(wrapper.find(".dr-floor").exists()).toBe(true);
+  });
+
+  it("lets the Host and a Co-Host set the speaking timer in the Up next card", async () => {
+    const views: View[] = [
+      betweenRounds({ role: "host", personId: "host", nickname: "Robin" }),
+      betweenRounds(
+        { role: "participant", personId: "p2", nickname: "Linus" },
+        { runsRoom: true, coHost: { playingNextRound: false } },
+      ),
+    ];
+    for (const view of views) {
+      const wrapper = open(view);
+      await settle();
+      expect(wrapper.find(".dr-floor").exists()).toBe(false);
+      const field = wrapper.find(".dr-up-next__timer");
+      expect(field.exists()).toBe(true);
+      expect(field.text()).toContain("Speaking timer");
+      expect(field.text()).toContain("1 minute");
+      wrapper.unmount();
+    }
+  });
+});
