@@ -489,6 +489,34 @@ describe("the Preview", () => {
     const live = run(plannedRoom(), [{ type: "open-room" }, hostDevice]);
     expect(viewFor(live, strangerDevice).preview).toBeNull();
   });
+
+  it("names the Host to visitors, as the poster for the night", () => {
+    expect(viewFor(plannedRoom(), strangerDevice).previewHost).toBe("Jordan");
+  });
+
+  it("names the Host only beside the Preview", () => {
+    expect(viewFor(plannedRoom(), hostDevice).previewHost).toBeNull();
+    const live = run(plannedRoom(), [{ type: "open-room" }, hostDevice]);
+    expect(viewFor(live, strangerDevice).previewHost).toBeNull();
+  });
+
+  it("keeps Surprise Prompts out of the whole visitor's view, Host and Sides included", () => {
+    const state = run(
+      planningRoom(),
+      [addRound(spectrum, [{ text: "Hidden twist", surprise: true }]), hostDevice],
+      [
+        addRound(middleGround(), [
+          { text: "Open", surprise: false },
+          { text: "Second secret", surprise: true },
+        ]),
+        hostDevice,
+      ],
+    );
+    const view = JSON.stringify(viewFor(state, strangerDevice));
+    expect(view).not.toContain("Hidden twist");
+    expect(view).not.toContain("Second secret");
+    expect(view).toContain("Jordan");
+  });
 });
 
 describe("the single-Format shortcut", () => {

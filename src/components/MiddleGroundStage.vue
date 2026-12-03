@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { floorMarks } from "../lib/electron";
+import { useRowMarks } from "../lib/floorRings";
 import type { SideIndex } from "../room/middle-ground";
 import type { FloorView, Intent, StageView } from "../room/room";
 import Electron from "./Electron.vue";
@@ -62,6 +63,7 @@ function moveToOtherSide(personId: string, side: SideIndex) {
 const moodOf = (personId: string) => props.stage.moods[personId] ?? null;
 
 const marks = computed(() => floorMarks(props.floor ?? null));
+const rowMarks = useRowMarks(() => marks.value);
 
 /**
  * A Host or Co-Host who isn't Playing sees choices before the reveal: dimmed,
@@ -117,7 +119,7 @@ const advanceLabel = computed(() => {
               layout="row"
               :mood="moodOf(person.personId)"
               :peek="peeking && person.chosen"
-              v-bind="marks(person.personId)"
+              v-bind="rowMarks(person.personId)"
             />
             <template v-if="middle.step === 'choosing' && person.playing">
               <span v-if="person.chosen && middle.choicesVisible" class="tag subtle">Staying</span>
@@ -148,7 +150,7 @@ const advanceLabel = computed(() => {
               layout="row"
               :mood="moodOf(person.personId)"
               :peek="peeking"
-              v-bind="marks(person.personId)"
+              v-bind="rowMarks(person.personId)"
             />
             <span v-if="person.side !== null" class="tag subtle">{{
               middle.sides[person.side]

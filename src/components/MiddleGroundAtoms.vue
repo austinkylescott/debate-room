@@ -8,6 +8,7 @@ import { computed } from "vue";
 import { SHAPES } from "../design/shapes";
 import { awayFrom, seatsInRows, seatsOnOrbit } from "../lib/atoms";
 import type { FloorMarks } from "../lib/electron";
+import { useDrawsRings } from "../lib/floorRings";
 import { useDiagram } from "../lib/useDiagram";
 import type { MiddleGroundView } from "../room/middle-ground";
 import type { Mood } from "../room/mood";
@@ -75,6 +76,12 @@ const bowl = computed(() => {
     extra: seating.extra ? { ...seating.extra, overflow: seating.overflow } : null,
   };
 });
+
+useDrawsRings(() =>
+  [...atoms.value.flatMap((atom) => atom.electrons), ...bowl.value.electrons].map(
+    (e) => e.person.personId,
+  ),
+);
 
 const hidden = computed(() => props.middle.step === "choosing" && !props.middle.choicesVisible);
 const summary = computed(() => {

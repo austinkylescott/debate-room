@@ -36,6 +36,19 @@ export interface FloorMarks {
   speaking: boolean;
   /** Their place in the raised-hand queue, from 1, or null with no hand up. */
   hand: number | null;
+  /** Has the Floor, but their ring is drawn elsewhere on the page: still named, not ringed. */
+  ringless?: boolean;
+}
+
+/** The same marks, with no ring for anyone in `drawn` (whose ring is drawn elsewhere). */
+export function ringOnce(
+  marks: (personId: string) => FloorMarks,
+  drawn: ReadonlySet<string>,
+): (personId: string) => FloorMarks {
+  return (personId) => {
+    const own = marks(personId);
+    return own.speaking && drawn.has(personId) ? { ...own, ringless: true } : own;
+  };
 }
 
 /** Looks up each person's Floor marks. With no Floor, no one has any. */

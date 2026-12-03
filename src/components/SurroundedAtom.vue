@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Surrounded in the orbit language (AtomicOrbitLanguage.md, directional): the Center is
-// the nucleus, the Chair is the inner orbit joined to it by an orange bond (an open,
+// the nucleus, the Chair is the inner orbit joined to it by an ink bond (an open,
 // dashed seat when it's empty), and the Challengers wait on the dashed outer shell. A
 // ball-starburst badge beside the Chair counts the votes to remove its Challenger (the
 // sky diamond is a raised hand's alone). Names, the exchange timer and the votes in words stay
@@ -9,6 +9,7 @@ import { computed } from "vue";
 import { awayFrom, seatsOnOrbit } from "../lib/atoms";
 import { BADGE_MIN_SIZE } from "../design/shapes";
 import type { FloorMarks } from "../lib/electron";
+import { useDrawsRings } from "../lib/floorRings";
 import { useDiagram } from "../lib/useDiagram";
 import type { Mood } from "../room/mood";
 import type { SurroundedView } from "../room/surrounded";
@@ -46,6 +47,9 @@ const shell = computed(() => {
     extra: seating.extra ? { ...seating.extra, overflow: seating.overflow } : null,
   };
 });
+
+// The Center's and the Chair's Floor rings go on their seats below, so here only the shell rings.
+useDrawsRings(() => shell.value.electrons.map((e) => e.person.personId));
 
 const summary = computed(() => {
   const s = props.surrounded;
@@ -94,6 +98,7 @@ const summary = computed(() => {
         :mood="moods[surrounded.center.personId] ?? null"
         :you="isYou(surrounded.center.personId)"
         v-bind="marks(surrounded.center.personId)"
+        ringless
       />
       <circle
         v-else
@@ -113,6 +118,7 @@ const summary = computed(() => {
           :you="isYou(chair.challenger.personId)"
           :away="-Math.PI / 2"
           v-bind="marks(chair.challenger.personId)"
+          ringless
         />
         <g
           v-if="chair.votes.length"

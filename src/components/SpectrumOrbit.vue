@@ -25,6 +25,7 @@ import {
   ARC_RADIUS,
   markAway,
 } from "../lib/orbit";
+import { useDrawsRings, useRowMarks } from "../lib/floorRings";
 import { useDiagram } from "../lib/useDiagram";
 import type { Mood } from "../room/mood";
 import { nearestNotch, SPECTRUM_NOTCHES } from "../room/spectrum";
@@ -134,6 +135,10 @@ const summary = computed(() =>
   ),
 );
 const listed = computed(() => orbits.value.find((orbit) => orbit.fallback) ?? null);
+
+// The orbits ring the people they seat; a holder bundled into a "+N" keeps the ring in the list.
+useDrawsRings(() => orbits.value.flatMap((orbit) => orbit.electrons.map((e) => e.person.personId)));
+const rowMarks = useRowMarks(() => props.marks);
 
 const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
 const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree" : "surface");
@@ -307,7 +312,7 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
             :pole="listed.index < 2 ? 'disagree' : listed.index > 2 ? 'agree' : null"
             :mood="moods[person.personId] ?? null"
             :you="person.you"
-            v-bind="marks(person.personId)"
+            v-bind="rowMarks(person.personId)"
           />
         </li>
       </ul>
