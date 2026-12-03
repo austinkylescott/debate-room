@@ -13,6 +13,8 @@ import {
   type TestRoom,
 } from "../gauntlet/harness/room.ts";
 import { SCREENS } from "../gauntlet/harness/screens.ts";
+import type { RoundSetup } from "../../src/room/lineup.ts";
+import { FLOOR_TIMER_MIN_SECONDS } from "../../src/room/floor.ts";
 import { PIN_MAX_FAILURES } from "../../src/room/room.ts";
 
 export interface Surface {
@@ -31,7 +33,6 @@ const FROM_HARNESS: Record<string, string> = {
   "13-host-planning-lineup": "Planning (Host)",
   "14-host-planning-prompt-picker": "Planning (Host), adding Prompts",
   "15-host-planning-picking-prompts": "Planning, picking Prompts (Host)",
-  "16-host-planning-select-open": "Planning (Host), a select open",
   "17-host-waiting-room": "Waiting Room (Host)",
   "18-host-waiting-room-menu": "Waiting Room (Host), a person's actions open",
   "19-host-waiting-room-confirm": "Waiting Room (Host), asked before removing someone",
@@ -61,6 +62,15 @@ const harness: Surface[] = Object.entries(FROM_HARNESS).map(([id, name]) => {
   if (!screen) throw new Error(`No harness screen named "${name}"`);
   return { id, open: async (page, baseURL) => (await screen.open(page, baseURL)).room };
 });
+
+/** Waits until a popup's transitions and animations have finished and it's fully opaque. */
+async function settled(page: Page, selector: string) {
+  const popup = page.locator(selector).first();
+  await popup.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => null))),
+  );
+  await expect.poll(() => popup.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+}
 
 /** Opens the Room as a bot that may no longer be in it (no Waiting Room to wait for). */
 async function openAs(page: Page, room: TestRoom, token: string | null) {
@@ -119,6 +129,33 @@ async function coHostRoom(baseURL: string) {
   return { room, ada };
 }
 
+/**
+ * Plans a Round of `dropped` Prompts and removes it before planning and starting the real
+ * one, so the real Round's id (and the amoeba's fill, which it seeds) moves on.
+ */
+async function startAfterDroppedRound(
+  room: TestRoom,
+  setup: RoundSetup,
+  dropped: number,
+  prompts: string[],
+) {
+  await planRound(
+    room,
+    setup,
+    Array.from({ length: dropped }, (_, i) => `Planned and dropped ${i + 1}`),
+  );
+  const droppedId = room.host.view?.lineup?.[0]?.id ?? "";
+  await room.host.act(
+    { type: "remove-round", roundId: droppedId },
+    (view) => (view.lineup?.length ?? 1) === 0,
+  );
+  await planRound(room, setup, prompts);
+  await room.host.act(
+    { type: "start-round", hostPlaying: false },
+    (view) => view.stage?.format === setup.format,
+  );
+}
+
 const extra: Surface[] = [
   {
     // The shape vocabulary page (dev only): every glyph, the fill rule and an electron's marks.
@@ -127,6 +164,40 @@ const extra: Surface[] = [
       await page.goto("/_shapes");
       await expect(page.getByRole("heading", { name: "Shape vocabulary" })).toBeVisible();
       return null;
+    },
+  },
+  {
+    // The Preview as the night's poster (#106): every Format, Middle Ground's Sides and
+    // Surprise Prompts, which show only as sealed rows and a count.
+    id: "05b-visitor-planning-preview-surprises",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      const rounds: { setup: RoundSetup; prompts: { text: string; surprise: boolean }[] }[] = [
+        {
+          setup: { format: "spectrum" },
+          prompts: [
+            { text: "Pineapple belongs on pizza", surprise: false },
+            { text: "A Surprise the visitor never sees", surprise: true },
+          ],
+        },
+        {
+          setup: { format: "middle-ground", sides: ["Cat people", "Dog people"] },
+          prompts: [{ text: "Who makes the better pet", surprise: false }],
+        },
+        {
+          setup: { format: "surrounded", centerId: null, exchangeSeconds: 120 },
+          prompts: [{ text: "Another Surprise kept back", surprise: true }],
+        },
+      ];
+      for (const [i, { setup, prompts }] of rounds.entries()) {
+        await room.host.act(
+          { type: "add-round", setup, prompts },
+          (view) => (view.lineup?.length ?? 0) > i,
+        );
+      }
+      await openRoom(page, room, "visitor");
+      await expect(page.getByText("2 Surprises tonight")).toBeVisible();
+      return room;
     },
   },
   {
@@ -197,10 +268,82 @@ const extra: Surface[] = [
       const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
       await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
       await openRoom(page, room, "host");
-      await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+      await page.getByRole("button", { name: "Actions for “Pineapple belongs on pizza”" }).click();
+      // On a phone the actions open as a sheet: let it finish rising before pressing.
+      await page.waitForTimeout(500);
+      await page.getByRole("menuitem", { name: "Edit “Pineapple belongs on pizza”" }).click();
       await page.getByRole("textbox", { name: "Prompt text" }).fill("");
       await page.locator(".rename-row").getByRole("button", { name: "Save" }).click();
       await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
+    // A select open, as a popover or a bottom sheet: captured once the sheet has risen and
+    // faded in, so the page doesn't show through it mid-transition.
+    id: "16-host-planning-select-open",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, "host");
+      await page.getByRole("combobox", { name: "Format" }).first().click();
+      await expect(page.getByRole("listbox")).toBeVisible();
+      await settled(page, ".dr-menu");
+      return room;
+    },
+  },
+  {
+    // A Round with a Surprise Prompt (the veiled glyph), and a Prompt's actions open.
+    id: "13d-host-planning-prompt-actions",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await room.host.act(
+        {
+          type: "add-round",
+          setup: { format: "surrounded", centerId: null, exchangeSeconds: 120 },
+          prompts: [
+            { text: "Pineapple belongs on pizza", surprise: false },
+            { text: "Cats are better than dogs", surprise: true },
+            { text: "Cereal is a soup", surprise: false },
+          ],
+        },
+        (view) => (view.lineup?.length ?? 0) > 0,
+      );
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Actions for “Cats are better than dogs”" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+      await settled(page, ".dr-menu");
+      return room;
+    },
+  },
+  {
+    // Picking Prompts: one already Added, two picked, the add bar counting them.
+    id: "15b-host-planning-prompts-picked",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Pick Prompts" }).click();
+      await page.getByRole("checkbox", { name: "A hot dog is a sandwich" }).click();
+      await page.getByRole("checkbox", { name: "Cereal is a soup" }).click();
+      await expect(page.getByRole("button", { name: "Add 2 Prompts" })).toBeVisible();
+      await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
+    // The toast that says what was just added, and the Added marks it left behind.
+    id: "15c-host-planning-prompts-added",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Pick Prompts" }).click();
+      await page.getByRole("checkbox", { name: "A hot dog is a sandwich" }).click();
+      await page.getByRole("checkbox", { name: "Cereal is a soup" }).click();
+      await page.getByRole("button", { name: "Add 2 Prompts" }).click();
+      await expect(page.getByText("Added 2 Prompts to Round 1.")).toBeVisible();
+      await page.locator("[data-slot=toast]").first().hover();
       return room;
     },
   },
@@ -405,6 +548,67 @@ const extra: Surface[] = [
     },
   },
   {
+    // A Prompt from a Spicy Pack: Jost 700 in a still amoeba (#99).
+    id: "39-spectrum-spicy-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada] = await join(room, ["Ada", "Linus"]);
+      await room.host.act(
+        {
+          type: "add-round",
+          setup: { format: "spectrum" },
+          prompts: [{ text: "Voting should be compulsory", surprise: false, spicy: true }],
+        },
+        (view) => (view.lineup?.length ?? 0) > 0,
+      );
+      await room.host.act(
+        { type: "start-round", hostPlaying: false },
+        (view) => view.stage?.format === "spectrum",
+      );
+      await ada.until((view) => view.stage?.format === "spectrum", "the Round to start");
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    // Prompt 2 of the same Round: the amoeba's fill moves on (#99).
+    id: "39b-spectrum-prompt-two-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      await startRound(room, { format: "spectrum" });
+      ada.send({ type: "lock-in", position: 20 });
+      linus.send({ type: "lock-in", position: 80 });
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "reveal",
+      );
+      await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+      ada.send({ type: "set-mood", mood: "amused" });
+      linus.send({ type: "set-mood", mood: "thinking" });
+      await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
+      await room.host.act({ type: "advance" }, (v) => v.stage?.promptNumber === 2);
+      await ada.until((v) => v.stage?.promptNumber === 2, "Prompt 2");
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    // A long Prompt: the amoeba grows round four lines or more, words whole (#99). A
+    // Round planned and dropped first makes this Round r4, so the amoeba is sky.
+    id: "39c-spectrum-long-prompt-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada] = await join(room, ["Ada", "Linus"]);
+      await startAfterDroppedRound(room, { format: "spectrum" }, 2, [
+        "Everyone should spend a year working a job they would never choose, because it teaches more than any degree",
+      ]);
+      await ada.until((view) => view.stage?.format === "spectrum", "the Round to start");
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
     id: "42-middle-ground-revealed-participant",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
@@ -444,6 +648,50 @@ const extra: Surface[] = [
     },
   },
   {
+    // The speaking timer's last 10 seconds: the arc turns ink and drops its keyline (#100).
+    // The shortest timer is 10 seconds, so the turn starts low; capture it before it runs out.
+    id: "60b-floor-timer-low",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      await startRound(room, { format: "middle-ground" });
+      await room.host.act(
+        { type: "set-floor-timer", seconds: FLOOR_TIMER_MIN_SECONDS },
+        (v) => v.floor?.timerSeconds === FLOOR_TIMER_MIN_SECONDS,
+      );
+      await openRoom(page, room, linus);
+      await room.host.act({ type: "give-floor", personId: ada.personId }, (v) =>
+        Boolean(v.floor?.holders.some((h) => h.endsAt !== null)),
+      );
+      await expect(page.locator(".dr-timer.is-low")).toBeVisible();
+      return room;
+    },
+  },
+  {
+    // Ada has answered the Mood Check-in, so its stripe steps down from the spark (#100).
+    id: "61b-mood-check-in-answered",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      await startRound(room, { format: "spectrum" });
+      ada.send({ type: "lock-in", position: 20 });
+      linus.send({ type: "lock-in", position: 80 });
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "the reveal",
+      );
+      await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+      await ada.act(
+        { type: "set-mood", mood: "amused" },
+        (v) =>
+          v.stage?.checkIn?.status === "open" && v.stage.checkIn.answered.includes(ada.personId),
+      );
+      await openRoom(page, room, ada);
+      await expect(page.getByText("Thanks! Waiting for everyone else…")).toBeVisible();
+      return room;
+    },
+  },
+  {
     id: "53-surrounded-host",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
@@ -456,6 +704,24 @@ const extra: Surface[] = [
         ),
       );
       await openRoom(page, room, "host");
+      return room;
+    },
+  },
+  {
+    // A long word in the Prompt: the type steps down so it stays whole (#99). A Round
+    // planned and dropped first makes this Round r5, so the amoeba is mustard.
+    id: "54-surrounded-long-word-participant",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada] = await join(room, ["Ada", "Linus", "Grace"]);
+      await startAfterDroppedRound(
+        room,
+        { format: "surrounded", centerId: null, exchangeSeconds: 90 },
+        3,
+        ["Microtransactions are quietly ruining videogames for everyone"],
+      );
+      await ada.until((view) => view.stage?.format === "surrounded", "the Round to start");
+      await openRoom(page, room, ada);
       return room;
     },
   },

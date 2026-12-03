@@ -7,6 +7,7 @@ import { FORMAT_GLYPH, SHAPE_FILLS, shapeFill, type GlyphName } from "../design/
 import { ELECTRON_RADIUS } from "../lib/orbit";
 import type { Mood } from "../room/mood";
 import AtomElectron from "../components/AtomElectron.vue";
+import AtomEmblem from "../components/AtomEmblem.vue";
 import ShapeIcon from "../components/ShapeIcon.vue";
 import StarburstBadge from "../components/StarburstBadge.vue";
 
@@ -20,6 +21,7 @@ const MARKS: { glyph: GlyphName; job: string }[] = [
   { glyph: "surrounded-empty", job: "An empty Chair: an open, dashed seat" },
   { glyph: "shell", job: "The dashed outer shell: people waiting" },
   { glyph: "you", job: "The compass star: you" },
+  { glyph: "veiled", job: "The veiled amoeba: a Surprise Prompt" },
 ];
 /** Electrons at the Spectrum orbit's size, one mark at a time and then all together. */
 const ELECTRONS: {
@@ -50,6 +52,18 @@ const SPACING = 64;
     </section>
 
     <section class="card">
+      <h2>The atom emblem</h2>
+      <p class="muted">
+        Ink nucleus, dashed orbits, an electron in each of three fills: no orange, no pink. Small
+        beside the wordmark; large as the hero, turning slowly unless motion is reduced.
+      </p>
+      <div class="dr-shapes__emblems">
+        <AtomEmblem size="hero" />
+        <AtomEmblem />
+      </div>
+    </section>
+
+    <section class="card">
       <h2>Format glyphs</h2>
       <ul class="dr-shapes__grid">
         <li v-for="(format, i) in FORMATS" :key="format.glyph" class="dr-shapes__item">
@@ -76,6 +90,13 @@ const SPACING = 64;
         <li class="dr-shapes__item">
           <StarburstBadge :value="2" label="Round 2" :size="56" />
           The ball-starburst badge: Round numbers and counts
+        </li>
+      </ul>
+      <h3>A Surprise Prompt at 20px and 24px, as the Lineup shows it</h3>
+      <ul class="dr-shapes__row">
+        <li v-for="size in [20, 24]" :key="size">
+          <ShapeIcon name="veiled" :fill="shapeFill(size)" :size="size" />
+          Surprise
         </li>
       </ul>
       <h3>On an electron, at the Stage's size</h3>
@@ -190,6 +211,13 @@ const SPACING = 64;
   color: var(--muted);
   font: 600 12px/16px var(--font-body);
   text-align: center;
+}
+
+.dr-shapes__emblems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-6);
 }
 
 .dr-shapes__fills {

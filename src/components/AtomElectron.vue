@@ -22,6 +22,8 @@ const props = defineProps<{
   mood?: Mood | null;
   hand?: number | null;
   speaking?: boolean;
+  /** Has the Floor, but the ring is drawn elsewhere on the page (lib/floorRings.ts). */
+  ringless?: boolean;
   /** The viewer's own electron: the compass star. */
   you?: boolean;
   /** A Host or Co-Host who isn't Playing, seeing a choice before the reveal. */
@@ -42,7 +44,7 @@ const emoji = computed(() => MOODS.find((m) => m.id === props.mood)?.emoji ?? nu
 
 <template>
   <g class="dr-atom-electron" :transform="`translate(${x.toFixed(2)} ${y.toFixed(2)})`">
-    <circle v-if="speaking" class="dr-atom-electron__speaking" :r="r + 5" />
+    <circle v-if="speaking && !ringless" class="dr-atom-electron__speaking" :r="r + 5" />
     <circle class="dr-atom-electron__disc" :class="[`is-${fill}`, { 'is-peek': peek }]" :r="r" />
     <text class="dr-atom-electron__initials" :class="`is-${fill}`" dominant-baseline="central">
       {{ label }}

@@ -892,7 +892,7 @@
     "typographyMeta": {
       "prompt": {
         "displayName": "Prompt",
-        "purpose": "The Prompt on the Stage, always the largest thing there. A Spicy Prompt switches to Jost 700 so it reads as serious, not mocked."
+        "purpose": "The Prompt on the Stage, always the largest thing there, wrapped balanced in the amoeba's calm centre, words whole (a very long Prompt or word steps down to 24/28, then 20/24). A Spicy Prompt (one from a Spicy Pack) switches to Jost 700, and its amoeba and accents hold still, so it reads as serious, not mocked."
       },
       "count": {
         "displayName": "Count",
@@ -954,18 +954,23 @@
     "motion": [
       {
         "name": "breathe",
-        "value": "11s (Prompt amoeba), 12s (Floor kidney), spline-eased, infinite",
-        "purpose": "Container outlines morph between nudged paths (ShapeZone.vue)."
+        "value": "11s (Prompt amoeba, CSS d keyframes; still on a Spicy Prompt), 12s (Floor kidney, SMIL), spline-eased, infinite",
+        "purpose": "Container outlines morph between nudged paths (PromptAmoeba.vue and prompt-amoeba.css for the amoeba, ShapeZone.vue for the kidney)."
       },
       {
         "name": "drift",
         "value": "14s–20s ease-in-out alternate, per-shape negative delays",
-        "purpose": "Back-layer shapes drift a few pixels (zone.css)."
+        "purpose": "Back-layer shapes drift a few pixels (zone.css; the Prompt's small accents too, held still on a Spicy Prompt)."
       },
       {
         "name": "orbit-spin",
         "value": "40s linear infinite",
         "purpose": "The hairline atom turns once (orbit.css)."
+      },
+      {
+        "name": "emblem-spin",
+        "value": "40s linear infinite",
+        "purpose": "The hero atom emblem turns once (app-bar.css); none under reduced motion."
       },
       {
         "name": "orbit-bob",
@@ -1093,7 +1098,7 @@
       "name": "Tags",
       "kind": "chip",
       "refersTo": "tag",
-      "description": "28px pills, never interactive: plain, Chill (●) and Spicy (▲) with the word written out, each with a 1.5px muted edge that holds 3:1 on every ground; and Live, a spark status pill.",
+      "description": "28px pills, never interactive: plain, Chill (●) and Spicy (▲) with the word written out, each with a 1.5px muted edge that holds 3:1 on every ground; and Live and Revealed, raised status pills with an Ember edge and glyph.",
       "html": "<span class=\"ds-tag\">Spectrum</span> <span class=\"ds-tag ds-tag-chill\">Chill</span> <span class=\"ds-tag ds-tag-spicy\">Spicy</span> <span class=\"ds-tag ds-tag-live\">Live</span>",
       "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--muted); color: var(--ink); font: 600 13px/1 var(--font-body); white-space: nowrap; vertical-align: middle; } .ds-tag-chill { color: var(--chill); } .ds-tag-spicy { color: var(--spicy); } .ds-tag-chill::before, .ds-tag-live::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; } .ds-tag-spicy::before { content: ''; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid currentColor; } .ds-tag-live { box-shadow: none; background: var(--primary); color: var(--on-primary); }"
     },
@@ -1116,9 +1121,32 @@
     {
       "name": "Electron",
       "kind": "custom",
-      "description": "A person: a 38px disc in their pole's fill with a 2px ink outline, initials, their Mood at bottom-right, a numbered sky diamond when their hand is up, and a 3px spark ring when they have the Floor.",
+      "description": "A person: a 38px disc in their pole's fill with a 2px ink outline, initials, their Mood at bottom-right, a numbered sky diamond when their hand is up, and a 3px spark ring when they have the Floor, drawn once per screen.",
       "html": "<span class=\"ds-electron\"><span class=\"ds-electron-dot ds-agree\">PK<span class=\"ds-electron-mood\">😂</span></span><span class=\"ds-electron-name\">Priya K</span></span> <span class=\"ds-electron\"><span class=\"ds-electron-dot ds-disagree ds-speaking\">JO<span class=\"ds-electron-hand\"><span>1</span></span></span><span class=\"ds-electron-name\">Jordan</span></span>",
       "css": ".ds-electron { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; max-width: 72px; margin: 10px; color: var(--ink); } .ds-electron-dot { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); color: var(--ink); font: 700 13px/1 var(--font-body); white-space: nowrap; } .ds-agree { background: var(--agree); color: var(--on-agree); } .ds-disagree { background: var(--disagree); color: var(--on-disagree); } .ds-speaking { outline: 3px solid var(--primary); outline-offset: 3px; } .ds-electron-name { max-width: 100%; font: 600 12px/1.25 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-electron-mood { position: absolute; right: -8px; bottom: -5px; font-size: 15px; line-height: 1; } .ds-electron-hand { position: absolute; left: -9px; top: -8px; display: grid; place-items: center; width: 16px; height: 22px; font: 700 9px/1 var(--font-body); color: var(--on-teal); } .ds-electron-hand::before { content: ''; position: absolute; inset: 0; background: var(--sky); border: 1.5px solid var(--ink); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .ds-electron-hand span { position: relative; }"
+    },
+    {
+      "name": "Lineup Rundown",
+      "kind": "list",
+      "refersTo": "card-raised",
+      "description": "The Lineup as a show rundown: each Round's raised card hangs off a 2px dashed muted spine on its ball-starburst number badge (fills vary down the list, no pink). The header holds Round N and its count, the reorder arrows and the Round's quiet ⋯. Prompt rows are read-only wells with a quiet ⋯ menu whose items name the Prompt; a checked item takes the sparkle.",
+      "html": "<ol class=\"ds-rundown\"><li><span class=\"ds-rundown__badge\" aria-hidden=\"true\">1</span><article class=\"ds-rundown__card\"><h3>Round 1</h3><p>2 Prompts</p></article></li><li><span class=\"ds-rundown__badge\" aria-hidden=\"true\">2</span><article class=\"ds-rundown__card\"><h3>Round 2</h3><p>No Prompts</p></article></li></ol>",
+      "css": ".ds-rundown { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; } .ds-rundown li { position: relative; padding-left: 48px; } .ds-rundown li:not(:last-child)::before { content: ''; position: absolute; top: 50px; bottom: -26px; left: 19px; border-left: 2px dashed var(--muted); } .ds-rundown__badge { position: absolute; top: 10px; left: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--mustard); color: var(--on-mustard); box-shadow: 0 0 0 2px var(--ink); font: 400 14px/1 var(--font-display); } .ds-rundown__card { padding: 16px; border-radius: 28px 8px 28px 8px; background: var(--raised); box-shadow: var(--edge); color: var(--ink); } .ds-rundown__card h3 { margin: 0; font: 400 20px/1.15 var(--font-display); } .ds-rundown__card p { margin: 0; color: var(--muted); font-size: 0.85rem; }"
+    },
+    {
+      "name": "Add Bar",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Picking Prompts: the add button rides in a bar stuck to the bottom of the screen, raised with a 1.5px muted top line, Done beside it. The button is secondary (never the spark) with a mustard count pill ringed in ink.",
+      "html": "<div class=\"ds-add-bar\"><button class=\"ds-add-bar__done\">Done</button><button class=\"ds-add-bar__add\">Add <span class=\"ds-count-pill\">2</span> Prompts</button></div>",
+      "css": ".ds-add-bar { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1.5px solid var(--muted); background: var(--raised); } .ds-add-bar__done { min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: 600 1rem/1.2 var(--font-body); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } .ds-add-bar__add { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 20px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem/1.2 var(--font-body); } .ds-count-pill { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--mustard); color: var(--on-mustard); box-shadow: 0 0 0 1.5px var(--ink); font: 700 14px/1 var(--font-body); }"
+    },
+    {
+      "name": "Wordmark",
+      "kind": "custom",
+      "description": "Leads the app bar on every screen: the atom emblem (ink nucleus, small dashed orbits, mustard, teal and avocado electrons; no orange, no pink) and \"Debate Room\" in Righteous at the title size, one link Home.",
+      "html": "<a class=\"ds-wordmark\" href=\"/\"><svg viewBox=\"-50 -50 100 100\" width=\"44\" height=\"44\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"3.75\" stroke-dasharray=\"11.4 6.8\" stroke-linecap=\"round\"><ellipse rx=\"38\" ry=\"15\"/><ellipse rx=\"38\" ry=\"15\" transform=\"rotate(60)\"/><ellipse rx=\"38\" ry=\"15\" transform=\"rotate(120)\"/></g><circle r=\"12\" fill=\"var(--ink)\"/><g stroke=\"var(--ink)\" stroke-width=\"2.3\"><circle cx=\"-38\" r=\"6\" fill=\"var(--mustard)\"/><circle cx=\"19\" cy=\"32.9\" r=\"6\" fill=\"var(--teal)\"/><circle cx=\"19\" cy=\"-32.9\" r=\"6\" fill=\"var(--avocado)\"/></g></svg>Debate Room</a>",
+      "css": ".ds-wordmark { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font: 400 20px/24px var(--font-display); text-decoration: none; white-space: nowrap; } .ds-wordmark:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } .ds-wordmark:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
     }
   ],
   "narrative": {
@@ -1135,7 +1163,7 @@
     "rules": [
       {
         "name": "The Spark Rule",
-        "body": "Burnt orange means \"your move\" and nothing else. Selection, success and locked-in states use mustard or ink. If two things on a screen are orange, one of them is wrong.",
+        "body": "Burnt orange means \"your move\" and nothing else. These are its only uses:\n\n1. The screen's one primary action (button.primary: Raise hand, Lock in, Start the Round, End this Prompt).\n2. Your own move on a diagram: your notch's compass star, the notch your own move just crossed (for a moment), and a shape that means your move (shapeFill(seed, { yourMove: true })).\n3. Your position on the Spectrum while placing it is your move. Locked in, the thumb is muted; after the reveal, when moving is optional, it is ink inside its ground ring and ink outline (never mustard, the Agree pole).\n4. The Mood Check-in's stripe while it waits on you. Once you've answered, or if you aren't Playing, the stripe is on-teal, quiet on its teal board.\n5. Whoever has the Floor: a 3px ring, drawn once per person. A diagram reports whom it draws (src/lib/floorRings.ts), and rows and lists elsewhere on the page drop the ring for exactly those people; a holder bundled into a \"+N\" electron keeps the ring where they're listed. On Surrounded the Center's and the Chair's seats carry the ring and the atom leaves it off. Names still say \"has the Floor\" wherever the ring is dropped.\n6. The Live and Revealed pills, as an edge and a glyph only: a raised pill with ink text, a 1.5px Ember (primary-text) edge and an Ember dot or sparkle, so the status never outranks your move.\n\nEverything else is ink, mustard or teal: a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.",
         "section": "colors"
       },
       {

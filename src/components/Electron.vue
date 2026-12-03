@@ -16,6 +16,8 @@ const props = defineProps<{
   hand?: number | null;
   /** Has the Floor. */
   speaking?: boolean;
+  /** Has the Floor, but the ring is drawn elsewhere on the page (lib/floorRings.ts). */
+  ringless?: boolean;
   /** The YOU badge, for where nothing else says it's you. */
   you?: boolean;
   locked?: boolean;
@@ -57,7 +59,7 @@ const label = computed(() => [props.name, ...extras.value].join(", "));
       layout && `dr-electron--${layout}`,
       {
         'is-you': you,
-        'is-speaking': speaking,
+        'is-speaking': speaking && !ringless,
         'is-hidden': hidden,
         'is-locked': locked,
         'is-peek': peek,

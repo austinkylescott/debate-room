@@ -361,6 +361,53 @@ describe("Surprise Prompts", () => {
   });
 });
 
+describe("Spicy Prompts", () => {
+  const fromSpicyPack: NewPrompt = {
+    text: "Voting should be compulsory",
+    surprise: false,
+    spicy: true,
+  };
+
+  it("stay Spicy when added from a Spicy Pack, and a written Prompt is Chill", () => {
+    const state = run(planningRoom(), [
+      addRound(spectrum, [fromSpicyPack, { text: "Cereal is a soup", surprise: false }]),
+      hostDevice,
+    ]);
+    expect(lineup(state)[0].prompts.map((p) => p.spicy === true)).toEqual([true, false]);
+  });
+
+  it("stay Spicy when the Host rewords one", () => {
+    const state = run(planningRoom(), [addRound(spectrum, [fromSpicyPack]), hostDevice]);
+    const edited = run(state, [
+      {
+        type: "edit-prompt",
+        roundId: roundId(state, 0),
+        promptId: promptId(state, 0, 0),
+        text: "Voting should be required",
+        surprise: false,
+      },
+      hostDevice,
+    ]);
+    expect(lineup(edited)[0].prompts[0]).toMatchObject({ spicy: true });
+  });
+
+  it("travel over the wire, and an intent with a malformed Spicy flag is rejected", () => {
+    const intent: Intent = addRound(spectrum, [fromSpicyPack]);
+    expect(parseIntent(JSON.parse(JSON.stringify(intent)))).toEqual(intent);
+    const malformed = { ...intent, prompts: [{ ...fromSpicyPack, spicy: "yes" }] };
+    expect(parseIntent(malformed)).toBeNull();
+  });
+
+  it("aren't marked in the Preview, so a Surprise Prompt gives nothing away", () => {
+    const state = run(planningRoom(), [
+      addRound(spectrum, [{ ...fromSpicyPack, surprise: true }, fromSpicyPack]),
+      hostDevice,
+    ]);
+    const preview = viewFor(state, strangerDevice).preview;
+    expect(JSON.stringify(preview)).not.toMatch(/spicy/i);
+  });
+});
+
 describe("the Preview", () => {
   function preview(state: RoomState, viewer: Actor = strangerDevice) {
     const rounds = viewFor(state, viewer).preview;
@@ -441,6 +488,34 @@ describe("the Preview", () => {
   it("goes away once the Room is Live", () => {
     const live = run(plannedRoom(), [{ type: "open-room" }, hostDevice]);
     expect(viewFor(live, strangerDevice).preview).toBeNull();
+  });
+
+  it("names the Host to visitors, as the poster for the night", () => {
+    expect(viewFor(plannedRoom(), strangerDevice).previewHost).toBe("Jordan");
+  });
+
+  it("names the Host only beside the Preview", () => {
+    expect(viewFor(plannedRoom(), hostDevice).previewHost).toBeNull();
+    const live = run(plannedRoom(), [{ type: "open-room" }, hostDevice]);
+    expect(viewFor(live, strangerDevice).previewHost).toBeNull();
+  });
+
+  it("keeps Surprise Prompts out of the whole visitor's view, Host and Sides included", () => {
+    const state = run(
+      planningRoom(),
+      [addRound(spectrum, [{ text: "Hidden twist", surprise: true }]), hostDevice],
+      [
+        addRound(middleGround(), [
+          { text: "Open", surprise: false },
+          { text: "Second secret", surprise: true },
+        ]),
+        hostDevice,
+      ],
+    );
+    const view = JSON.stringify(viewFor(state, strangerDevice));
+    expect(view).not.toContain("Hidden twist");
+    expect(view).not.toContain("Second secret");
+    expect(view).toContain("Jordan");
   });
 });
 

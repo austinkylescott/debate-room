@@ -1,19 +1,37 @@
 <script setup lang="ts">
+// Picking Prompts for one Round, as its own step: a titled panel whose add button rides in
+// a bar stuck to the bottom of the screen while the list scrolls, so on a phone it's never
+// far away. Prompts already in the Round show as Added and can't be picked twice.
 import { CheckboxGroup } from "@ui-sdk/vue/checkbox";
-import { computed, ref, useId, watch } from "vue";
-import { type Intensity, INTENSITY_NAMES, type Pack, PACKS, packsByTopic } from "../content/packs";
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
+import {
+  type Intensity,
+  INTENSITY_NAMES,
+  newPackPrompt,
+  type Pack,
+  PACKS,
+  packsByTopic,
+} from "../content/packs";
 import { customPrompts, forgetCustomPrompt, saveCustomPrompt } from "../lib/customPrompts";
 import { packOptions } from "../lib/selectOptions";
 import { type Format, FORMAT_NAMES, type NewPrompt, PROMPT_MAX_LENGTH } from "../room/lineup";
+import CheckGlyph from "./CheckGlyph.vue";
 import ChoiceCheckbox from "./ChoiceCheckbox.vue";
 import SelectField from "./SelectField.vue";
 import TextField from "./TextField.vue";
 
 const WRITTEN_MESSAGES = { invalid: "Write your Prompt first, then add it." };
+const ALREADY_ADDED = "That one's already in this Round. Write another, or pick from a Pack.";
 
-const props = defineProps<{ format: Format }>();
+const props = defineProps<{
+  format: Format;
+  /** The Round's number, for the step's title. */
+  round: number;
+  /** The Prompts already in the Round. */
+  added: string[];
+}>();
 // The Pack is passed along so a Middle Ground Round can take its suggested Sides.
-const emit = defineEmits<{ add: [prompts: NewPrompt[], pack?: Pack] }>();
+const emit = defineEmits<{ add: [prompts: NewPrompt[], pack?: Pack]; done: [] }>();
 
 const WRITE = "write";
 const intensity = ref<Intensity | "any">("any");
@@ -24,6 +42,10 @@ const draft = ref("");
 const draftSurprise = ref(false);
 
 const pack = computed(() => PACKS.find((p) => p.id === source.value));
+const tidy = (text: string) => text.trim().replace(/\s+/g, " ");
+const isAdded = (text: string) => props.added.includes(tidy(text));
+/** Writing in a Prompt the Round already has: refused on the field (which clears as they type). */
+const writtenError = ref<string | null>(null);
 
 const sourceOptions = computed(() => [
   ...packOptions(topics.value),
@@ -46,7 +68,10 @@ function pickIntensity(value: string | null) {
     intensity.value = value as Intensity | "any";
   }
 }
+const titleId = useId();
 const packLine = useId();
+const title = useTemplateRef<HTMLElement>("title");
+defineExpose({ focus: () => title.value?.focus() });
 
 // Filtering by Intensity can hide the chosen Pack: move to the first one left.
 watch(topics, (groups) => {
@@ -65,16 +90,36 @@ const packPrompts = computed(() => {
   ];
 });
 
-function addPicked() {
-  emit(
-    "add",
-    picked.value.map((text) => ({ text, surprise: false })),
-    pack.value,
-  );
-  picked.value = [];
+// The Prompts already added show ticked (and can't be unticked); `picked` holds only new ones.
+const ticked = computed(() => [
+  ...packPrompts.value.filter((p) => isAdded(p.text)).map((p) => p.text),
+  ...picked.value,
+]);
+function tick(value: string[]) {
+  picked.value = value.filter((text) => !isAdded(text));
 }
 
-function addWritten() {
+// The add button disables once its picks clear: focus goes back to the step's title.
+async function addPicked() {
+  const from = pack.value;
+  emit(
+    "add",
+    picked.value.map((text) => (from ? newPackPrompt(from, text) : { text, surprise: false })),
+    from,
+  );
+  picked.value = [];
+  await nextTick();
+  title.value?.focus();
+}
+
+async function addWritten() {
+  writtenError.value = null;
+  if (isAdded(draft.value)) {
+    // Set afresh each time, so a second try says it again.
+    await nextTick();
+    writtenError.value = ALREADY_ADDED;
+    return;
+  }
   saveCustomPrompt(draft.value);
   emit("add", [{ text: draft.value, surprise: draftSurprise.value }]);
   draft.value = "";
@@ -83,16 +128,21 @@ function addWritten() {
 </script>
 
 <template>
-  <div class="picker stack">
+  <section class="dr-picker" :aria-labelledby="titleId">
+    <h4 :id="titleId" ref="title" class="dr-picker__title" tabindex="-1">
+      Add Prompts to Round {{ round }}
+    </h4>
     <div class="pair">
       <SelectField
-        label="Add Prompts from"
+        label="Prompts from"
+        :list-title="`Round ${round} · Prompts from`"
         :options="sourceOptions"
         :model-value="source"
         @update:model-value="pickSource"
       />
       <SelectField
         label="Intensity"
+        :list-title="`Round ${round} · Intensity`"
         :options="intensityOptions"
         :model-value="intensity"
         @update:model-value="pickIntensity"
@@ -100,8 +150,8 @@ function addWritten() {
     </div>
 
     <form v-if="pack" class="stack" @submit.prevent="addPicked">
-      <div>
-        <h4 :id="packLine" class="t-title">{{ pack.title }}</h4>
+      <div class="dr-picker__pack">
+        <p :id="packLine" class="t-title">{{ pack.title }}</p>
         <p class="muted small">
           {{ pack.topic }} · {{ pack.prompts.length }}
           {{ pack.prompts.length === 1 ? "Prompt" : "Prompts" }} ·
@@ -113,17 +163,34 @@ function addWritten() {
           Suggested Sides: {{ pack.sides[0] }} / {{ pack.sides[1] }}
         </p>
       </div>
-      <CheckboxGroup v-model:value="picked" class="choices" :aria-labelledby="packLine">
-        <ChoiceCheckbox v-for="prompt in packPrompts" :key="prompt.text" :value="prompt.text">
+      <CheckboxGroup
+        :value="ticked"
+        class="choices"
+        :aria-labelledby="packLine"
+        @update:value="tick"
+      >
+        <ChoiceCheckbox
+          v-for="prompt in packPrompts"
+          :key="prompt.text"
+          :value="prompt.text"
+          :disabled="isAdded(prompt.text)"
+          :class="{ 'dr-picker__added': isAdded(prompt.text) }"
+        >
           {{ prompt.text }}
-          <template #hint>
-            Suits {{ prompt.formats.map((f) => FORMAT_NAMES[f]).join(", ") }}
+          <template v-if="isAdded(prompt.text)" #hint>Added to this Round</template>
+          <template v-else-if="!prompt.formats.includes(format)" #hint>
+            Best for {{ prompt.formats.map((f) => FORMAT_NAMES[f]).join(", ") }}
           </template>
         </ChoiceCheckbox>
       </CheckboxGroup>
-      <button type="submit" :disabled="picked.length === 0">
-        Add {{ picked.length || "" }} {{ picked.length === 1 ? "Prompt" : "Prompts" }}
-      </button>
+      <div class="dr-add-bar">
+        <button type="button" class="link" @click="emit('done')">Done</button>
+        <button type="submit" :disabled="picked.length === 0">
+          Add
+          <span v-if="picked.length > 0" class="dr-count-pill">{{ picked.length }}</span>
+          {{ picked.length === 1 ? "Prompt" : "Prompts" }}
+        </button>
+      </div>
     </form>
 
     <template v-else>
@@ -132,6 +199,7 @@ function addWritten() {
           v-model="draft"
           label="Your Prompt"
           :messages="WRITTEN_MESSAGES"
+          :error="writtenError"
           :maxlength="PROMPT_MAX_LENGTH"
           placeholder="e.g. Group chats should have a mute-all button"
           pattern=".*\S.*"
@@ -147,15 +215,33 @@ function addWritten() {
         <ul class="choices">
           <li v-for="text in customPrompts" :key="text" class="saved">
             <span>{{ text }}</span>
-            <button type="button" class="link" @click="emit('add', [{ text, surprise: false }])">
+            <span v-if="isAdded(text)" class="dr-tag dr-tag--added">
+              <CheckGlyph />
+              Added
+            </span>
+            <button
+              v-else
+              type="button"
+              class="link"
+              :aria-label="`Add “${text}”`"
+              @click="emit('add', [{ text, surprise: false }])"
+            >
               Add
             </button>
-            <button type="button" class="link danger" @click="forgetCustomPrompt(text)">
+            <button
+              type="button"
+              class="link danger"
+              :aria-label="`Forget “${text}”`"
+              @click="forgetCustomPrompt(text)"
+            >
               Forget
             </button>
           </li>
         </ul>
       </div>
+      <div class="dr-add-bar dr-add-bar--done">
+        <button type="button" class="link" @click="emit('done')">Done</button>
+      </div>
     </template>
-  </div>
+  </section>
 </template>

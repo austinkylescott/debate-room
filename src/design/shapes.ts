@@ -89,16 +89,24 @@ export const ON_FILL = {
  * A shape's fill, from a seed such as the Prompt or Round number, so neighbours differ.
  * Orange only when the shape means "your move" (the Spark Rule); never otherwise. Pink is
  * for at most one shape per screen: pass `pinkOnScreen` when one already has it, and the
- * fill comes from the other four.
+ * fill comes from the other four. `avoid` steps around a neighbouring shape's fixed fill
+ * (the Middle Ground bowl's avocado beside the Prompt amoeba).
  */
 export function shapeFill(
   seed: number,
-  { yourMove = false, pinkOnScreen = false } = {},
+  {
+    yourMove = false,
+    pinkOnScreen = false,
+    avoid = [],
+  }: { yourMove?: boolean; pinkOnScreen?: boolean; avoid?: readonly ShapeFill[] } = {},
 ): ShapeFill {
   if (yourMove) return "primary";
-  const fills = pinkOnScreen ? SHAPE_FILLS.filter((fill) => fill !== "pink") : SHAPE_FILLS;
-  const n = fills.length;
-  return fills[((Math.trunc(seed) % n) + n) % n];
+  const fills = SHAPE_FILLS.filter(
+    (fill) => !(pinkOnScreen && fill === "pink") && !avoid.includes(fill),
+  );
+  const pool = fills.length > 0 ? fills : SHAPE_FILLS;
+  const n = pool.length;
+  return pool[((Math.trunc(seed) % n) + n) % n];
 }
 
 // ---------------------------------------------------------------------------
@@ -183,6 +191,8 @@ export type Paint =
 export interface GlyphPart {
   d: string;
   paint: Paint;
+  /** A "fill" part's own fill, where a glyph's parts differ (the atom's electrons). */
+  fill?: ShapeFill;
 }
 
 /** The radius of the badge's calm centre: its number sits inside, clear of every spoke. */
@@ -224,6 +234,21 @@ const MIDDLE_BOWL = { rim: -12, scale: 0.75, side: 12 };
 /** SHAPES.bowl's rim: from (-48,-12) to (48,-12). */
 const BOWL_RIM = { halfWidth: 48, y: -12 };
 
+/** The Surprise veil: three parallel hairlines across the amoeba, rising to the right. */
+const VEIL = [
+  { shift: -17, reach: 22 },
+  { shift: 0, reach: 34 },
+  { shift: 17, reach: 22 },
+];
+const VEIL_WIDTH = 7;
+
+function veilLine(shift: number, reach: number): string {
+  // Shifted along the down-right diagonal, so the lines stay parallel.
+  const [x, y] = [shift * Math.SQRT1_2, shift * Math.SQRT1_2 - 2];
+  const d = reach * Math.SQRT1_2;
+  return bar(x - d, y + d, x + d, y - d, VEIL_WIDTH);
+}
+
 function leafPole(side: -1 | 1, paint: "disagree" | "agree"): GlyphPart {
   return {
     d: placePath(SHAPES.leaf, {
@@ -246,7 +271,35 @@ function middleGround(): GlyphPart[] {
   ];
 }
 
+/** The emblem's orbits: ellipses turned a third of a half-turn apart round an ink nucleus. */
+const ATOM = { rx: 38, ry: 15, turns: [0, 60, 120], nucleus: 12, electron: 6 };
+/**
+ * One electron per orbit, at the orbit's far end, so the three sit a third of a turn apart.
+ * No orange (nothing here is your move) and no pink (the screen keeps its one pink).
+ */
+const ATOM_ELECTRONS: { orbit: number; end: -1 | 1; fill: ShapeFill }[] = [
+  { orbit: 0, end: -1, fill: "mustard" },
+  { orbit: 1, end: 1, fill: "teal" },
+  { orbit: 2, end: -1, fill: "avocado" },
+];
+
+function atom(): GlyphPart[] {
+  const ellipse = `M${-ATOM.rx},0 A${ATOM.rx},${ATOM.ry} 0 1 0 ${ATOM.rx},0 A${ATOM.rx},${ATOM.ry} 0 1 0 ${-ATOM.rx},0Z`;
+  const orbits = ATOM.turns.map((turn): GlyphPart => ({
+    d: placePath(ellipse, { rotate: turn }),
+    paint: "dashed",
+  }));
+  const electrons = ATOM_ELECTRONS.map(({ orbit, end, fill }): GlyphPart => {
+    const a = ((ATOM.turns[orbit] ?? 0) * Math.PI) / 180;
+    const [x, y] = [end * ATOM.rx * Math.cos(a), end * ATOM.rx * Math.sin(a)];
+    return { d: circlePath(ATOM.electron, x, y), paint: "fill", fill };
+  });
+  return [...orbits, { d: circlePath(ATOM.nucleus), paint: "ink" }, ...electrons];
+}
+
 export const GLYPHS = {
+  /** The atom emblem: an ink nucleus, three dashed orbits and an electron on each. */
+  atom: atom(),
   /** Spectrum: two leaf poles growing from the ends of a notched line. */
   spectrum: [
     {
@@ -274,6 +327,14 @@ export const GLYPHS = {
       const a = (deg * Math.PI) / 180;
       return { d: circlePath(7, Math.cos(a) * 40, Math.sin(a) * 40), paint: "hollow" };
     }),
+  ],
+  /**
+   * A Surprise Prompt: its amoeba behind a veil of three crossing ink hairlines, there but
+   * screened from view. Never the sparkle, which means "selected".
+   */
+  veiled: [
+    { d: placePath(SHAPES.amoeba, { scale: 0.9 }), paint: "fill" },
+    { d: VEIL.map(({ shift, reach }) => veilLine(shift, reach)).join(" "), paint: "ink" },
   ],
   /** The ball-starburst badge: a Round number or a count sits in its calm centre. */
   badge: badge(),

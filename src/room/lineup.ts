@@ -13,6 +13,16 @@ export const FORMAT_NAMES: Record<Format, string> = {
   surrounded: "Surrounded",
 };
 
+/** Each Format in one line, for strangers reading the Preview. */
+export const FORMAT_BLURBS: Record<Format, string> = {
+  spectrum:
+    "Everyone Playing places themselves from Strongly Disagree to Strongly Agree, hidden until the reveal.",
+  "middle-ground":
+    "Everyone Playing picks a Side, then chooses whether to step into the middle, hidden until the reveal.",
+  surrounded:
+    "One Center defends the Prompts while Challengers take the Chair, one Exchange at a time.",
+};
+
 /** A Round's Format together with the setup that Format needs. */
 export type RoundSetup =
   | { format: "spectrum" }
@@ -30,12 +40,16 @@ export interface Prompt {
   text: string;
   /** Hidden in the Preview until it is played. */
   surprise: boolean;
+  /** From a Spicy Pack: the Stage sets it seriously. Left out for a Chill or written Prompt. */
+  spicy?: true;
 }
 
 /** A Prompt as the Host sends it, before the Room gives it an id. */
 export interface NewPrompt {
   text: string;
   surprise: boolean;
+  /** Added from a Spicy Pack. */
+  spicy?: boolean;
 }
 
 export interface Round {
@@ -269,6 +283,7 @@ function withIds(lineup: Lineup, newPrompts: NewPrompt[]): { lineup: Lineup; pro
     id: `pr${lineup.nextId + i}`,
     text: checkPromptText(p.text),
     surprise: p.surprise,
+    ...(p.spicy ? { spicy: true as const } : {}),
   }));
   return { lineup: { ...lineup, nextId: lineup.nextId + prompts.length }, prompts };
 }
@@ -460,9 +475,10 @@ function parseNewPrompts(raw: unknown): NewPrompt[] | null {
   const prompts: NewPrompt[] = [];
   for (const item of raw) {
     if (typeof item !== "object" || item === null) return null;
-    const { text, surprise } = item as Record<string, unknown>;
+    const { text, surprise, spicy } = item as Record<string, unknown>;
     if (typeof text !== "string" || typeof surprise !== "boolean") return null;
-    prompts.push({ text, surprise });
+    if (spicy !== undefined && typeof spicy !== "boolean") return null;
+    prompts.push(spicy === undefined ? { text, surprise } : { text, surprise, spicy });
   }
   return prompts;
 }

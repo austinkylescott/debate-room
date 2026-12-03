@@ -47,9 +47,10 @@
   fill: var(--avocado);
 }
 
-/* Surrounded's bond between the Center and the Chair: the exchange, whoever has the Floor. */
+/* Surrounded's bond between the Center and the Chair: the Exchange. Ink, not the spark:
+   the bond isn't anyone's move, and the Floor's rings already mark who's speaking. */
 .dr-atoms__bond {
-  stroke: var(--primary);
+  stroke: var(--ink);
   stroke-width: 3;
   stroke-linecap: round;
 }

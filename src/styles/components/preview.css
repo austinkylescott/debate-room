@@ -1,0 +1,280 @@
+/*
+ * The Preview (LineupPreview.vue): the poster for the night, for visitors while the Room is
+ * in Planning. One big shape, the dashed outer shell (people waiting), with the heading in
+ * its calm centre and one electron on it turning once in 20s as the sign the page is live
+ * (still under reduced motion). Under it the Lineup as the bill.
+ */
+
+/* The poster, then the bill, in one column. */
+.dr-preview,
+.dr-bill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dr-bill__empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---------- The shell ---------- */
+.dr-poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* The ring is 220px across (radius 50 of the 120 box), so the bill starts in the first view. */
+  width: min(100%, 264px);
+  aspect-ratio: 1;
+  margin: calc(-1 * var(--space-2)) auto calc(-1 * var(--space-2));
+}
+
+.dr-poster__drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dr-poster__ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-dasharray: 3 9;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The live pulse: one mustard electron (not orange: nothing here is your move). */
+.dr-poster__electron,
+.dr-poster__pulse-dot circle {
+  fill: var(--mustard);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Turns about the shell's centre, the drawing's origin, like the hero emblem (app-bar.css). */
+.dr-poster__orbit {
+  animation: dr-orbit-spin 20s linear infinite;
+}
+
+.dr-poster__accents circle {
+  fill: var(--ink);
+}
+.dr-poster__accents .is-sparkle {
+  fill: var(--teal);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/*
+ * The calm centre: a square inside the shell's ring (radius 50 of the 120 box), so the
+ * heading never reaches the dashes.
+ */
+.dr-poster__calm {
+  position: relative;
+  width: 68%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.dr-poster__calm h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.dr-poster__pulse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.dr-poster__pulse-dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  overflow: visible;
+}
+
+.dr-poster__lead {
+  margin: 0;
+}
+
+/* The Host's name, whole (the Whole-Name Rule): it moves to the next line, never splits. */
+.dr-poster__host {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- The bill ---------- */
+.dr-bill__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+/* The bill's heading outranks every Round's title (20px) at every width. */
+.dr-bill__header h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 32px;
+}
+
+/* "2 Surprises tonight": its own line, led by the veiled amoeba (a Surprise Prompt), in ink. */
+.dr-bill__surprises {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dr-bill__count {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.dr-bill__rounds,
+.dr-bill__prompts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dr-bill__rounds {
+  gap: var(--space-4);
+}
+
+.dr-bill__round {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dr-bill__round-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dr-bill__badge {
+  display: flex;
+}
+
+.dr-bill__title.dr-card__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.dr-bill__blurb {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Middle Ground's Sides as a pair, in the Stage's Side fills, each with its ink outline. */
+.dr-bill__sides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.dr-bill__side {
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dr-bill__side.is-first {
+  background: var(--disagree);
+  color: var(--on-disagree);
+}
+.dr-bill__side.is-second {
+  background: var(--agree);
+  color: var(--on-agree);
+}
+
+.dr-bill__vs {
+  font-family: var(--font-display);
+  color: var(--muted);
+}
+
+.dr-bill__prompts {
+  gap: var(--space-2);
+}
+
+/* A Prompt at the title size, in a read-only well one layer up from the Round card. */
+.dr-bill__prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--edge-quiet);
+}
+
+.dr-bill__prompt-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/*
+ * A Surprise Prompt: the same well as any Prompt, marked by the veiled amoeba, and not a word of what
+ * it is. (Dashed edges mean waiting or disabled, so the well keeps its quiet edge.)
+ */
+.dr-bill__sealed {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dr-bill__seal-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .dr-poster__calm h1 {
+    font-size: 26px;
+    line-height: 30px;
+  }
+  .dr-bill__header h2 {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-poster__orbit {
+    animation: none;
+  }
+}

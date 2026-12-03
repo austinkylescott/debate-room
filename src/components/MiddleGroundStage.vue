@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { floorMarks } from "../lib/electron";
+import { useRowMarks } from "../lib/floorRings";
 import type { SideIndex } from "../room/middle-ground";
 import type { FloorView, Intent, StageView } from "../room/room";
 import Electron from "./Electron.vue";
 import MiddleGroundAtoms from "./MiddleGroundAtoms.vue";
 import MoodPanel from "./MoodPanel.vue";
 import Notice from "./Notice.vue";
+import PromptAmoeba from "./PromptAmoeba.vue";
 
 const props = defineProps<{
   stage: Extract<StageView, { format: "middle-ground" }>;
@@ -61,6 +63,7 @@ function moveToOtherSide(personId: string, side: SideIndex) {
 const moodOf = (personId: string) => props.stage.moods[personId] ?? null;
 
 const marks = computed(() => floorMarks(props.floor ?? null));
+const rowMarks = useRowMarks(() => marks.value);
 
 /**
  * A Host or Co-Host who isn't Playing sees choices before the reveal: dimmed,
@@ -83,7 +86,12 @@ const advanceLabel = computed(() => {
     <p class="eyebrow">
       Middle Ground · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}
     </p>
-    <h1>{{ stage.prompt.text }}</h1>
+    <PromptAmoeba
+      :prompt="stage.prompt"
+      :round-id="stage.roundId"
+      :prompt-number="stage.promptNumber"
+      :avoid="['avocado']"
+    />
     <Notice v-if="middle.step === 'choosing' && middle.choicesVisible" tone="host" glyph="👁">
       <b>Only you can see this.</b> You're running the Room and not Playing, so choices show before
       the reveal.
@@ -111,7 +119,7 @@ const advanceLabel = computed(() => {
               layout="row"
               :mood="moodOf(person.personId)"
               :peek="peeking && person.chosen"
-              v-bind="marks(person.personId)"
+              v-bind="rowMarks(person.personId)"
             />
             <template v-if="middle.step === 'choosing' && person.playing">
               <span v-if="person.chosen && middle.choicesVisible" class="tag subtle">Staying</span>
@@ -142,7 +150,7 @@ const advanceLabel = computed(() => {
               layout="row"
               :mood="moodOf(person.personId)"
               :peek="peeking"
-              v-bind="marks(person.personId)"
+              v-bind="rowMarks(person.personId)"
             />
             <span v-if="person.side !== null" class="tag subtle">{{
               middle.sides[person.side]

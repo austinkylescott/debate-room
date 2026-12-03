@@ -37,6 +37,25 @@
   flex: 1 1 calc(6rem + var(--e) + var(--space-3));
 }
 
+/* The Waiting Room: the ⋯ always ends the person's own line. The tags wrap among
+   themselves first (Host above You), never pushing the ⋯ onto a line of its own. */
+.people.waiting-room li {
+  flex-wrap: nowrap;
+}
+
+.dr-people__tags {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.people.waiting-room li > .dr-menu-trigger {
+  flex: none;
+}
+
 .people .actions {
   display: flex;
   gap: 4px;

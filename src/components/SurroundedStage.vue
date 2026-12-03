@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { floorMarks } from "../lib/electron";
+import { useDrawsRings } from "../lib/floorRings";
 import type { FloorView, Intent, StageView } from "../room/room";
 import type { ExchangeEnd, Yielder } from "../room/surrounded";
 import Electron from "./Electron.vue";
 import MoodPanel from "./MoodPanel.vue";
+import PromptAmoeba from "./PromptAmoeba.vue";
 import SelectField from "./SelectField.vue";
 import SurroundedAtom from "./SurroundedAtom.vue";
 import Timer from "./Timer.vue";
@@ -54,6 +56,14 @@ function endedLabel(endedBy: ExchangeEnd, yieldedBy?: Yielder): string {
 const moodOf = (personId: string) => props.stage.moods[personId] ?? null;
 
 const marks = computed(() => floorMarks(props.floor ?? null));
+// The Center's and the Chair's seats carry their Floor rings (the atom above leaves them off).
+useDrawsRings(() =>
+  over.value
+    ? []
+    : [surrounded.value.center?.personId, chair.value?.challenger.personId].filter(
+        (id): id is string => Boolean(id),
+      ),
+);
 
 const centerChoices = computed(() =>
   props.stage.surrounded.challengers.map((person) => ({
@@ -88,7 +98,11 @@ const advanceLabel = computed(() => {
 <template>
   <section class="card stage">
     <p class="eyebrow">Surrounded · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}</p>
-    <h1>{{ stage.prompt.text }}</h1>
+    <PromptAmoeba
+      :prompt="stage.prompt"
+      :round-id="stage.roundId"
+      :prompt-number="stage.promptNumber"
+    />
 
     <template v-if="!over">
       <!-- The Center as the nucleus, the Chair on its bond, the Challengers on the shell -->

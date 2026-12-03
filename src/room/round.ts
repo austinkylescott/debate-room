@@ -296,7 +296,8 @@ export type StageView = StageBase &
 /** What every Stage shows, whatever the Format. */
 interface StageBase {
   roundId: string;
-  prompt: { id: string; text: string };
+  /** `spicy` when it came from a Spicy Pack: the Stage sets it seriously. */
+  prompt: { id: string; text: string; spicy: boolean };
   /** 1-based. */
   promptNumber: number;
   promptCount: number;
@@ -653,7 +654,7 @@ export function stageView(
   const summaryHeld = checkIn?.status === "open";
   const base: StageBase = {
     roundId: current.roundId,
-    prompt: { id: prompt.id, text: prompt.text },
+    prompt: { id: prompt.id, text: prompt.text, spicy: prompt.spicy === true },
     promptNumber: current.promptIndex + 1,
     promptCount: current.prompts.length,
     hostPlaying: current.hostPlaying,

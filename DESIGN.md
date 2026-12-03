@@ -174,7 +174,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Primary
 
-- **Burnt Orange Spark** (primary): the "your move" colour. The screen's one primary action (Raise hand, Lock in, Start Round), whoever has the Floor, your own notch, and the Live and Revealed pills. It fills a shape only when that shape means your move. Text on it uses **Espresso** (on-primary). As text on a ground, use **Ember** (primary-text) instead.
+- **Burnt Orange Spark** (primary): the "your move" colour, in exactly the places the Spark Rule lists. It fills a shape only when that shape means your move. Text on it uses **Espresso** (on-primary). As text on a ground, use **Ember** (primary-text) instead.
 
 ### Secondary
 
@@ -196,7 +196,16 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Named Rules
 
-**The Spark Rule.** Burnt orange means "your move" and nothing else. Selection, success and locked-in states use mustard or ink. If two things on a screen are orange, one of them is wrong.
+**The Spark Rule.** Burnt orange means "your move" and nothing else. These are its only uses:
+
+1. **The screen's one primary action** (`button.primary`: Raise hand, Lock in, Start the Round, End this Prompt).
+2. **Your own move on a diagram:** your notch's compass star, the notch your own move just crossed (for a moment), and a shape that means your move (`shapeFill(seed, { yourMove: true })`).
+3. **Your position on the Spectrum while placing it is your move.** Locked in, the thumb is muted; after the reveal, when moving is optional, it is ink inside its ground ring and ink outline (never mustard, the Agree pole).
+4. **The Mood Check-in's stripe while it waits on you.** Once you've answered, or if you aren't Playing, the stripe is on-teal, quiet on its teal board.
+5. **Whoever has the Floor:** a 3px ring, drawn once per person. A diagram reports whom it draws (`src/lib/floorRings.ts`), and rows and lists elsewhere on the page drop the ring for exactly those people; a holder bundled into a "+N" electron keeps the ring where they're listed. On Surrounded the Center's and the Chair's seats carry the ring and the atom leaves it off. Names still say "has the Floor" wherever the ring is dropped.
+6. **The Live and Revealed pills**, as an edge and a glyph only: a raised pill with ink text, a 1.5px Ember (primary-text) edge and an Ember dot or sparkle, so the status never outranks your move.
+
+Everything else is ink, mustard or teal: a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.
 
 **The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange.
 
@@ -213,7 +222,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Hierarchy
 
-- **Prompt** (Righteous 400, 30px/34px): the Prompt on the Stage, always the largest thing there. A Spicy Prompt switches to Jost 700 so it reads as serious, not mocked.
+- **Prompt** (Righteous 400, 30px/34px): the Prompt on the Stage, always the largest thing there. A Spicy Prompt (one from a Spicy Pack) switches to Jost 700, and its amoeba and accents hold still, so it reads as serious, not mocked. It wraps balanced and sits only in the amoeba's calm centre, words whole: a Prompt that would run past five lines, or a word too long for the calm centre, steps down to 24/28 and then 20/24 (never below the title size), and a word splits only if it still can't fit at 20px.
 - **Count** (Righteous 400, 40px/40px): countdowns, with tabular figures in a fixed-width box so digits don't jitter.
 - **Title** (Righteous 400, 20px/24px): screen and card titles.
 - **Body text** (Jost 500, 16px/24px): body copy and status lines.
@@ -243,7 +252,7 @@ Flat by design. Depth comes from overlapping shapes, the three ground layers (gr
 
 The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data, drawn in a 100×100 box centred on 0,0. Every shape has one job, so people learn the set. A shape's job is fixed and its fill varies (the Varying Fill Rule); "varies" below means one of mustard, teal, avocado, pink or sky, with its on- token for any text on it.
 
-- **Amoeba** (varies): holds the Prompt. Its outline breathes over about 11s.
+- **Amoeba** (varies by Prompt, seeded by its Round and its place in the Round so back-to-back Prompts always differ; never orange: the Prompt isn't your move): holds the Prompt on every Format's Stage (`PromptAmoeba.vue`). It is drawn around the Prompt, growing with a long one, so the text stays in its calm centre (`AMOEBA_CALM` in `src/design/promptAmoeba.ts`, clear of the edge in every breathing frame). Its outline breathes over about 11s (CSS, so the motion preference stops it), and on cream paper it keeps a 2px ink edge. Beside the Middle Ground bowl it steps around avocado. Around it sit small accents only (a sparkle, dots, a small starburst, one small leaf in another fill, never pink; `PROMPT_ACCENTS`), clear of its outline and its calm centre however far they drift or it stretches, never a second big shape.
 - **Kidney** (varies): holds the Floor.
 - **Leaf with a spine** (disagree, agree): the poles. **Compass star** (primary): your notch on the Spectrum. **Ball starburst** (ink): every other notch.
 - **Compass star, small** (ink, with a ground edge): **you**. A 16px star with fattened diagonals (`COMPASS_SMALL`) so all eight points survive, anchored on the upper-right rim of your own electron on every diagram (the Spectrum orbit, Middle Ground's atoms, the Surrounded atom, the Floor's queue), so you can find yourself in a crowd. It is never the four-point sparkle, which stays a back-layer accent.
@@ -251,8 +260,11 @@ The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data, dr
 - **Ball-starburst badge** (varies): a number in the calm centre of a ball-tipped starburst: Round numbers and counts, including the votes to remove a Challenger.
 - **Surfboard**: a countdown. **Bowl** (varies; avocado on the Stage): Middle Ground's middle.
 - **Ring and dot**: Surrounded. The Center is the nucleus, the ring its orbit, the dot on the ring the Chair; an empty Chair is a dashed dot filled with the surface, an open seat the ring stops at.
-- **Dashed outer shell**: people waiting, on the edge of an atom, as surface-filled discs.
+- **Dashed outer shell**: people waiting, on the edge of an atom, as surface-filled discs. On the Preview it is the poster's one big shape: "This Room isn't open yet" in its calm centre and one mustard electron on it, turning once in 20s as the sign the page is live (still under reduced motion, with "Watching for the Host to open the Room…" beside it).
+- **Side pair**: Middle Ground's two Sides named outside the Stage (the Preview's bill), as two ink-outlined pills in the Side fills (disagree, then agree, with their on- tokens) joined by a muted "vs".
+- **Veiled amoeba** (varies, behind an ink veil): a **Surprise Prompt**, the Prompt's amoeba screened by three parallel ink hairlines rising to the right, so it reads as there but veiled, down to 20px. It is never the sparkle, which means "selected".
 - **Format glyphs** (`GLYPHS` and `FORMAT_GLYPH`): **Spectrum** is two leaf poles at the ends of a notched line, **Middle Ground** the Stage's bowl (avocado, as on the Stage) with the two Sides' balls at its rim, **Surrounded** ring and dot. They name a Format in the Lineup, the Preview, select items and the Recap.
+- **Atom emblem** (`GLYPHS.atom`, `AtomEmblem`): the app's mark. An ink nucleus, three dashed orbits a third of a half-turn apart and one small electron on each (half the nucleus), in mustard, teal and avocado: never orange (nothing in it is your move) and never pink (the screen keeps its one pink). The ink strokes hold 3:1 on every ground layer in both themes, and each electron keeps its ink outline. Two sizes: **bar** (44px, beside the wordmark, still, with longer dashes so the orbits stay distinct where they cross) and **hero** (160px, on the front door and the edge states, turning once in 40s like the hairline atom, and still under reduced motion). Decorative unless given a label.
 - **Boomerangs, sparkles, dots, small starbursts**: back-layer accents in the margins.
 
 Outside the big containers, shapes are Vue components usable on any surface: `ShapeIcon` (a glyph as its own small picture, decorative unless given a label), `ShapeGlyph` (a glyph inside a drawing) and `StarburstBadge` (the badge with its number in HTML). The dev-only page at `/_shapes` shows each one, the fill rule and an electron with its marks.
@@ -279,9 +291,14 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 - **Disclosure:** a show-and-hide section (UI SDK Collapsible, never a bare `<details>`): a 44px secondary pill led by a round-tipped ink plus that folds to a minus while open.
 - **Hover / Active:** rises 1px with a 5px offset; presses 3px down to a 1px offset. **Disabled:** raised fill, muted dashed border. A disabled link goes quieter instead: no fill, no ring, no underline, faded, so it never outshines an enabled one.
 
+### App bar
+
+- **Wordmark:** leads the bar on every screen: the atom emblem at bar size and "Debate Room" in Righteous at the title size, ink, as one link Home (44px tall, the 3px focus ring, underlined only on hover, `aria-current="page"` on Home).
+- **Theme toggle:** quiet. Muted Jost label words with no frame of their own; the chosen theme is ink on a small raised pill with the edge. It sits at the bar's right but comes after the page in the DOM, so the wordmark and the page's own content come first in the Tab order. Every item is still a 44px target.
+
 ### Chips (Tags)
 
-- **Style:** a 28px pill on raised with ink label text and a 1.5px muted edge (the edge holds 3:1 on every ground; the fill drops on a raised ground), or the Chill or Spicy text colour with its shape glyph. The Host tag is mustard with an espresso edge, the Co-Host a mustard ring with a muted inner line, since mustard alone is under 3:1 on cream. Revealed status is a primary pill.
+- **Style:** a 28px pill on raised with ink label text and a 1.5px muted edge (the edge holds 3:1 on every ground; the fill drops on a raised ground), or the Chill or Spicy text colour with its shape glyph. The Host tag is mustard with an espresso edge, the Co-Host a mustard ring with a muted inner line, since mustard alone is under 3:1 on cream. Live and Revealed are raised pills with an Ember edge and glyph (the Spark Rule).
 - **Status shapes** (the diamond, teardrop and sparkle leading a notice or toast) are ink-outlined like every atomic shape, so they hold 3:1 on cream.
 
 ### Cards / Containers
@@ -300,17 +317,28 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 
 ### Electron (signature)
 
-A person: a 14px-radius disc in their pole's fill with a 2px ink outline, their initials, their Mood emoji at bottom-right, a numbered sky diamond when their hand is up, and a 3px primary ring when they have the Floor. In the open orbit they get name pills; closed orbits show initials and bob 3px.
+A person: a 14px-radius disc in their pole's fill with a 2px ink outline, their initials, their Mood emoji at bottom-right, a numbered sky diamond when their hand is up, and a 3px primary ring when they have the Floor, drawn once per screen (the Spark Rule). In the open orbit they get name pills; closed orbits show initials and bob 3px.
 
 ### The Orbit (signature)
 
 Each Spectrum notch is a nucleus with its people evenly spaced on a dashed orbit that widens as it fills (22px for one person, 26px for two or three, 34px for four or more, a second ring past six). Your orbit is open, on a raised fill, with names; the others open on tap. Each orbit is a focusable button whose label names the notch, the count and the people.
 
+### The Lineup (rundown)
+
+- **Running order:** the Lineup reads like a show's rundown sheet. Each Round's card hangs off a 2px dashed muted spine (an orbit line) on its ball-starburst badge, numbered, with the Round fills varying down the list (`shapeFill(i, { pinkOnScreen: true })`, so no pink). Each Round's Format select leads with the Format's glyph, in the list and on the trigger.
+- **Round header:** "Round N" with its Prompt count under it, then the Round's own controls on the same line, on every Round: the reorder arrows and its ⋯ (Remove Round N…) as one group in a quiet pill (`--edge-quiet`), centred on the header, so its ⋯ reads as the Round's and not as one more Prompt's.
+- **Prompt rows:** read-only wells (surface, quiet edge) with the number, the Prompt and its ⋯. Its menu opens under the Prompt in quotes, its items are words only (no icons), Surprise Prompt is a checkbox item marked with the sparkle when on, and every item's accessible name names the Prompt ("Move up “…”", "Edit “…”", "Surprise Prompt “…”", "Remove “…”"). A Surprise Prompt shows the veiled amoeba and "Surprise" under its text.
+- **Middle Ground Sides:** a pair, face to face, with a muted Righteous "vs" between them, even at 390.
+- **Picking Prompts** is its own step: a titled panel ("Add Prompts to Round N") that takes focus when opened, takes it back after each add, and hands it to "Pick Prompts" on Done. While it's open its Round spans the whole column: the spine and its gutter go, and the Round's number moves inside the card, before "Round N", with clear space all round. Its add button rides in the **add bar**, stuck to the bottom of the screen while the list scrolls (raised, a 1.5px muted top line), with Done beside it. The button is secondary, never the spark (the Planning card's Open the Room is the screen's one primary), and its count is a **count pill**: mustard with on-mustard text and a 1.5px ink ring. Prompts already in the Round show ticked, settled (surface, solid line edge, muted box) and marked "Added to this Round", and can't be picked again; a saved Prompt already in the Round shows an Added tag (and can still be forgotten), and writing one in again is refused on the field. "Best for …" shows only on a Prompt that doesn't suit the Round's Format. The toast says what was added ("Added 2 Prompts to Round 1.", or the Prompt itself when it's one).
+- **Cancel the Room** sits in the Planning card's foot, space-6 below Open the Room, after a muted "Not running it after all?".
+
+- **The ⋯ trigger** (a person's, a Round's or a Prompt's actions) is three ink balls, quiet: no ring until it's hovered, open or focused. It always ends its row's line: a person's tags wrap among themselves (Host above You) before the ⋯ would.
+
 ### Mood, Timer, Menu, Toast
 
 - **Mood:** seven 44px emoji toggles (😀 ❤️ 😂 😮 🤔 😢 😠) in one single-select row.
-- **Timer:** an atom whose orbit drains; `role="timer"`, announcing only at 30s, 10s and 0.
-- **Menu and Select:** a popover listbox with a sparkle on the selected item; a bottom sheet under 420px.
+- **Timer:** an atom whose orbit drains, the arc mustard on a 1.5px ink keyline (ink alone in the last 10 seconds); never the spark, since a countdown is nobody's move. The surfboard bar's stripe is on-teal on its teal board, the spark only on a Check-in still waiting on you. `role="timer"`, announcing only at 30s, 10s and 0.
+- **Menu and Select:** a popover listbox with a sparkle on the selected item (a checked menu item too: the sparkle is the one "selected" mark); a bottom sheet under 420px. When a field's label alone is ambiguous (every Round has a "Format"), the list carries a Righteous title naming it ("Round 2 · Format"), which also names the listbox.
 - **Toast:** short, warm status in a polite live region.
 
 ## Do's and Don'ts
