@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { announce } from "@ui-sdk/core";
+import { computed, watch } from "vue";
 import { useDiagramMarks, useRowMarks } from "../lib/floorRings";
-import type { SideIndex } from "../room/middle-ground";
+import { plural } from "../lib/plural";
+import type { MiddleGroundPersonView, SideIndex } from "../room/middle-ground";
 import type { FloorView, Intent, StageView } from "../room/room";
 import Electron from "./Electron.vue";
 import MiddleGroundAtoms from "./MiddleGroundAtoms.vue";
@@ -23,19 +25,24 @@ const middle = computed(() => props.stage.middleGround);
 const yours = computed(() => middle.value.yours);
 const chosenCount = computed(() => middle.value.people.filter((p) => p.playing && p.chosen).length);
 const playingCount = computed(() => middle.value.people.filter((p) => p.playing).length);
+const unsided = computed(() => middle.value.people.filter((p) => p.side === null));
+/** How many are in the middle: only ever known here once this viewer may see choices. */
+const steppedIn = computed(() => middle.value.people.filter((p) => p.inMiddle === true).length);
+const headline = computed(() =>
+  steppedIn.value === 0
+    ? "No one stepped into the middle"
+    : `${plural(steppedIn.value, "person", "people")} stepped into the middle`,
+);
 
-/** Where each person shows: on a Side, in the middle, or not on a Side yet. */
-const columns = computed(() => {
-  const sides: [typeof middle.value.people, typeof middle.value.people] = [[], []];
-  const inMiddle: typeof middle.value.people = [];
-  const unsided: typeof middle.value.people = [];
-  for (const person of middle.value.people) {
-    if (person.side === null) unsided.push(person);
-    else if (person.inMiddle) inMiddle.push(person);
-    else sides[person.side].push(person);
-  }
-  return { sides, inMiddle, unsided };
-});
+// The reveal is a moment: the drawing's starburst, the headline, and a word for screen readers.
+watch(
+  () => middle.value.step,
+  (step, before) => {
+    if (step === "revealed" && before === "choosing") {
+      announce(`Choices are out. ${headline.value}.`);
+    }
+  },
+);
 
 const canChoose = computed(
   () =>
@@ -70,6 +77,20 @@ const rowMarks = useRowMarks(() => marks.value);
  */
 const peeking = computed(() => middle.value.choicesVisible && middle.value.step === "choosing");
 
+/**
+ * Where someone is, for the Host's list (in Waiting Room order, whatever anyone chose).
+ * Before the reveal it says who has chosen, and what only to a Host who may see it.
+ */
+function placeOf(person: MiddleGroundPersonView): string {
+  if (person.side === null) return "Picking a Side";
+  const side = middle.value.sides[person.side];
+  if (person.inMiddle === true)
+    return `${side} · ${peeking.value ? "stepping in" : "in the middle"}`;
+  if (middle.value.step !== "choosing" || !person.playing) return side;
+  if (!person.chosen) return `${side} · deciding`;
+  return `${side} · ${peeking.value ? "staying" : "has chosen"}`;
+}
+
 const checkInOpen = computed(() => props.stage.checkIn?.status === "open");
 
 const advanceLabel = computed(() => {
@@ -93,132 +114,113 @@ const advanceLabel = computed(() => {
     />
     <!-- The Floor, right under the Prompt, so who has it is on the first screen -->
     <slot name="floor" />
-    <Notice v-if="middle.step === 'choosing' && middle.choicesVisible" tone="host" glyph="👁">
+    <Notice v-if="peeking" tone="host" glyph="👁">
       <b>Only you can see this.</b> You're running the Room and not Playing, so choices show before
       the reveal.
     </Notice>
 
-    <!-- The Sides as two atoms, and the middle as the bowl between them -->
-    <MiddleGroundAtoms
-      v-if="middle.step !== 'summary'"
-      :middle="middle"
-      :moods="stage.moods"
-      :marks="marks"
-      :peeking="peeking"
-      :you-id="personId"
-    />
+    <template v-if="middle.step !== 'summary'">
+      <!-- The Sides as two atoms, and the middle as the bowl between them: names on tap -->
+      <MiddleGroundAtoms
+        :middle="middle"
+        :moods="stage.moods"
+        :marks="marks"
+        :peeking="peeking"
+        :you-id="personId"
+      />
 
-    <!-- The Sides and the middle, by name -->
-    <div v-if="middle.step !== 'summary'" class="middle-ground">
-      <div v-for="side in [0, 1] as const" :key="side" class="side" :class="`side-${side}`">
-        <h2>{{ middle.sides[side] }}</h2>
-        <ul class="people">
-          <li v-for="person in columns.sides[side]" :key="person.personId">
-            <Electron
-              :name="person.nickname"
-              size="sm"
-              layout="row"
-              :mood="moodOf(person.personId)"
-              :peek="peeking && person.chosen"
-              v-bind="rowMarks(person.personId)"
-            />
-            <template v-if="middle.step === 'choosing' && person.playing">
-              <span v-if="person.chosen && middle.choicesVisible" class="tag subtle">Staying</span>
-              <span v-else-if="person.chosen" class="tag">Chosen</span>
-              <span v-else class="tag subtle">Deciding</span>
-            </template>
-            <button
-              v-if="isHost"
-              type="button"
-              class="link"
-              :title="`Move ${person.nickname} to ${middle.sides[side === 0 ? 1 : 0]}`"
-              @click="moveToOtherSide(person.personId, side)"
-            >
-              Move
-            </button>
-          </li>
-        </ul>
-      </div>
-      <div class="side middle">
-        <h2>
-          {{ middle.step === "choosing" && middle.choicesVisible ? "Stepping in" : "The middle" }}
-        </h2>
-        <ul class="people">
-          <li v-for="person in columns.inMiddle" :key="person.personId">
-            <Electron
-              :name="person.nickname"
-              size="sm"
-              layout="row"
-              :mood="moodOf(person.personId)"
-              :peek="peeking"
-              v-bind="rowMarks(person.personId)"
-            />
-            <span v-if="person.side !== null" class="tag subtle">{{
-              middle.sides[person.side]
-            }}</span>
-            <button
-              v-if="isHost && person.side !== null"
-              type="button"
-              class="link"
-              :title="`Move ${person.nickname} to ${middle.sides[person.side === 0 ? 1 : 0]}`"
-              @click="moveToOtherSide(person.personId, person.side)"
-            >
-              Move
-            </button>
-          </li>
-        </ul>
-        <p v-if="middle.step === 'choosing' && !middle.choicesVisible" class="muted small">
-          Choices stay hidden until the reveal.
+      <!-- Where the Prompt stands, and the Host's next step, right under the drawing -->
+      <div class="dr-mg-status">
+        <p v-if="middle.step === 'choosing'" class="dr-mg-status__count">
+          {{ chosenCount }} of {{ playingCount }} have chosen
         </p>
-        <p v-else-if="peeking" class="muted small">Only you can see this.</p>
+        <p v-else class="dr-mg-headline">{{ headline }}</p>
+        <button
+          v-if="isHost && middle.step === 'choosing'"
+          type="button"
+          @click="emit('send', { type: 'reveal-positions' })"
+        >
+          Reveal now
+        </button>
+        <button
+          v-else-if="isHost && !checkInOpen"
+          class="primary"
+          type="button"
+          @click="emit('send', { type: 'advance' })"
+        >
+          {{ advanceLabel }}
+        </button>
       </div>
-    </div>
-    <p v-if="columns.unsided.length && middle.step !== 'summary'" class="muted small">
-      Picking a Side: {{ columns.unsided.map((p) => p.nickname).join(", ") }}
-    </p>
-
-    <!-- Your own place -->
-    <div v-if="yours && middle.step !== 'summary'" class="stack">
-      <template v-if="yours.side === null">
-        <p>Pick your Side for this Round. Only the Host can move you after that.</p>
-        <!-- Two equal choices, so neither is the spark; is-your-move still quiets Raise hand -->
-        <div class="pair is-your-move">
-          <button v-for="side in [0, 1] as const" :key="side" type="button" @click="pick(side)">
-            {{ middle.sides[side] }}
-          </button>
-        </div>
-      </template>
-      <template v-else-if="!yours.playing">
-        <p class="muted">You joined mid-Prompt: you'll be in from the next one.</p>
-      </template>
-      <template v-else-if="middle.step === 'choosing' && canChoose">
-        <p>Do you step into the middle? Nobody sees your choice until the reveal.</p>
-        <div class="pair">
-          <button class="primary" type="button" @click="choose(true)">Step into the middle</button>
-          <button type="button" @click="choose(false)">Stay</button>
-        </div>
-      </template>
-      <p v-else-if="middle.step === 'choosing'" class="muted">
-        You chose to {{ yours.inMiddle ? "step in" : "stay" }}. Waiting for everyone else…
+      <p v-if="unsided.length" class="muted small">
+        Picking a Side: {{ unsided.map((p) => p.nickname).join(", ") }}
       </p>
-      <template v-else>
-        <p class="muted">Choices are out. You can still move.</p>
-        <button v-if="yours.inMiddle" type="button" @click="choose(false)">Step back</button>
-        <button v-else type="button" @click="choose(true)">Step into the middle</button>
-      </template>
-    </div>
-    <p v-else-if="isSpectator && middle.step !== 'summary'" class="muted">
-      You're a Spectator: you see what the people Playing see.
-    </p>
-    <p v-else-if="!stage.playing && !isHost && middle.step !== 'summary'" class="muted">
-      You joined mid-Prompt: you'll be in from the next one.
-    </p>
+
+      <!-- Your own place -->
+      <div v-if="yours" class="stack">
+        <template v-if="yours.side === null">
+          <p>Pick your Side for this Round. Only the Host can move you after that.</p>
+          <!-- Two equal choices, so neither is the spark; is-your-move still quiets Raise hand -->
+          <div class="pair is-your-move">
+            <button v-for="side in [0, 1] as const" :key="side" type="button" @click="pick(side)">
+              {{ middle.sides[side] }}
+            </button>
+          </div>
+        </template>
+        <template v-else-if="!yours.playing">
+          <p class="muted">You joined mid-Prompt: you'll be in from the next one.</p>
+        </template>
+        <template v-else-if="middle.step === 'choosing' && canChoose">
+          <p>Do you step into the middle? Nobody sees your choice until the reveal.</p>
+          <div class="pair">
+            <button class="primary" type="button" @click="choose(true)">
+              Step into the middle
+            </button>
+            <button type="button" @click="choose(false)">Stay</button>
+          </div>
+        </template>
+        <p v-else-if="middle.step === 'choosing'" class="muted">
+          You chose to {{ yours.inMiddle ? "step in" : "stay" }}. Waiting for everyone else…
+        </p>
+        <div v-else class="dr-mg-move">
+          <p class="muted">Choices are out. You can still move.</p>
+          <button v-if="yours.inMiddle" type="button" @click="choose(false)">Step back</button>
+          <button v-else type="button" @click="choose(true)">Step into the middle</button>
+        </div>
+      </div>
+      <p v-else-if="isSpectator" class="muted">
+        You're a Spectator: you see what the people Playing see.
+      </p>
+      <p v-else-if="!stage.playing && !isHost" class="muted">
+        You joined mid-Prompt: you'll be in from the next one.
+      </p>
+
+      <!-- The Host's list: everyone, one compact row each, to move between Sides -->
+      <ul v-if="isHost && middle.people.length" class="people dr-mg-roster">
+        <li v-for="person in middle.people" :key="person.personId">
+          <Electron
+            :name="person.nickname"
+            size="sm"
+            layout="row"
+            :mood="moodOf(person.personId)"
+            :peek="peeking && person.chosen"
+            v-bind="rowMarks(person.personId)"
+          />
+          <span class="dr-mg-roster__place">{{ placeOf(person) }}</span>
+          <button
+            v-if="person.side !== null"
+            type="button"
+            class="link"
+            :aria-label="`Move ${person.nickname} to ${middle.sides[person.side === 0 ? 1 : 0]}`"
+            :title="`Move ${person.nickname} to ${middle.sides[person.side === 0 ? 1 : 0]}`"
+            @click="moveToOtherSide(person.personId, person.side)"
+          >
+            Move
+          </button>
+        </li>
+      </ul>
+    </template>
 
     <MoodPanel :stage="stage" :person-id="personId" @send="emit('send', $event)" />
-
-    <p v-if="middle.step === 'choosing'" class="muted">
-      <span class="count">{{ chosenCount }} of {{ playingCount }} have chosen</span>
-    </p>
 
     <!-- Summary card -->
     <template v-if="middle.summary">
@@ -235,21 +237,9 @@ const advanceLabel = computed(() => {
       </table>
     </template>
 
-    <!-- Host controls -->
-    <div v-if="isHost" class="host-controls">
-      <button
-        v-if="middle.step === 'choosing'"
-        type="button"
-        @click="emit('send', { type: 'reveal-positions' })"
-      >
-        Reveal now
-      </button>
-      <button
-        v-else-if="!checkInOpen"
-        class="primary"
-        type="button"
-        @click="emit('send', { type: 'advance' })"
-      >
+    <!-- The Host's next step, once the Prompt is over -->
+    <div v-if="isHost && middle.step === 'summary' && !checkInOpen" class="host-controls">
+      <button class="primary" type="button" @click="emit('send', { type: 'advance' })">
         {{ advanceLabel }}
       </button>
     </div>

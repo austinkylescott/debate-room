@@ -1,30 +1,278 @@
-/* The Stage: a Middle Ground Round (MiddleGroundStage). Direction in docs/design/components/AtomicOrbitLanguage.md. */
+/*
+ * The Stage: a Middle Ground Round (MiddleGroundStage, MiddleGroundAtoms). The drawing is the
+ * list: the Side atoms and the bowl (atoms.css) with names on tap, then the count or the
+ * reveal's headline and the Host's next step right under it, then a compact list for the Host.
+ */
 
-.middle-ground {
+.dr-mg {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 4px;
+  margin: 4px 0 8px;
 }
 
-.middle-ground .side h2 {
-  font-size: 0.9rem;
-  margin-bottom: 8px;
-  overflow-wrap: anywhere;
+.dr-mg .dr-atoms--middle {
+  margin-bottom: 0;
 }
 
-.middle-ground .side .people li {
+/* Before the reveal, a dashed shell closes over the bowl: nobody's choice shows, for anyone
+   who may not see it, and the drawing never reads as an empty face. */
+.dr-mg__shell {
+  fill: var(--surface);
+  fill-opacity: 0.55;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+/* Tap targets over each atom and the bowl: transparent, a 3px ring on focus (base.css). */
+.dr-mg__targets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+button.dr-mg__target {
+  --btn-bg: transparent;
+  --btn-bd: transparent;
+  --btn-hover-bg: transparent;
+
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+button.dr-mg__target--bowl {
+  border-radius: 0 0 999px 999px;
+}
+
+button.dr-mg__target:hover:not(:disabled),
+button.dr-mg__target:active:not(:disabled) {
+  transform: translate(-50%, -50%);
+  box-shadow: none;
+}
+
+/* The open atom or bowl: a quiet ink outline round it, so you see which names show. */
+button.dr-mg__target[data-pressed] {
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+
+/* The reveal: ball-tipped rays rise from behind the bowl once, then go. */
+.dr-mg__burst {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: var(--mustard);
+  transform-box: view-box;
+  transform-origin: 50% 65%;
+  animation: dr-mg-burst 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dr-mg__burst circle {
+  stroke-width: 1.5;
+}
+
+@keyframes dr-mg-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* The open atom's or bowl's people, by name: whole names, or an ellipsis, never a stub. */
+.dr-mg__names {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.dr-mg__names-title {
+  margin: 0;
+  font: 600 13px var(--font-body);
+}
+
+.dr-mg__count {
+  margin-left: 4px;
+  font: 400 15px var(--font-display);
+}
+
+.dr-mg__chips {
+  display: flex;
   flex-wrap: wrap;
-  padding: 8px;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.middle-ground .middle {
-  grid-column: 2;
-  grid-row: 1;
-  border-inline: 2px dashed var(--line);
-  padding-inline: 8px;
+.dr-mg__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  box-shadow: var(--edge);
+  color: var(--ink);
+  font: 600 13px/1 var(--font-body);
 }
 
-.middle-ground .side-1 {
-  grid-column: 3;
+.dr-mg__chip.is-you {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.dr-mg__chip-name {
+  min-width: 0;
+  max-width: 14ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dr-mg__chip-check {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -2px;
+}
+
+.dr-mg__hint {
+  margin: 0;
+  color: var(--muted);
+  font: 500 12px var(--font-body);
+  text-align: center;
+}
+
+.dr-mg__key {
+  white-space: nowrap;
+}
+
+/* Under the drawing: the count (or the reveal's headline) beside the Host's next step. */
+.dr-mg-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 8px 0 12px;
+}
+
+.dr-mg-status__count {
+  margin: 0;
+  color: var(--muted);
+  font: 600 15px var(--font-body);
+}
+
+/* The reveal's headline: the count of who stepped in, at the title size, arriving once. */
+.dr-mg-headline {
+  margin: 0;
+  color: var(--ink);
+  font: 400 20px/24px var(--font-display);
+  text-wrap: balance;
+  animation: dr-mg-headline 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes dr-mg-headline {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+.dr-mg-move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.dr-mg-move p {
+  margin: 0;
+}
+
+/* The Host's list: one compact row per person, the name whole or ellipsised, never a stub. */
+.dr-mg-roster {
+  margin-top: 16px;
+  gap: 4px;
+}
+
+.dr-mg-roster li {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-block: 0;
+}
+
+.dr-mg-roster li > .dr-electron {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dr-mg-roster__place {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--muted);
+  font: 500 13px var(--font-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dr-mg-roster button.link {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* A still starburst that fades in and out over 150ms, and a headline that fades in. */
+  .dr-mg__burst {
+    animation-name: dr-mg-burst-still;
+    animation-timing-function: linear;
+  }
+
+  .dr-mg-headline {
+    animation: dr-mg-fade 150ms linear both;
+  }
+}
+
+@keyframes dr-mg-burst-still {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dr-mg-fade {
+  from {
+    opacity: 0;
+  }
 }

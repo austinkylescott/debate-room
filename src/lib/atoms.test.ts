@@ -1,6 +1,6 @@
 // Seating people as electrons: evenly round an orbit, or in rows in Middle Ground's bowl.
 import { describe, expect, it } from "vite-plus/test";
-import { type Point, seatsInRows, seatsOnOrbit } from "./atoms";
+import { bowlRows, type Point, seatsInRows, seatsOnOrbit } from "./atoms";
 
 const R = 13;
 const apart = (seats: Point[]) => {
@@ -68,5 +68,25 @@ describe("seats in the bowl", () => {
     const { seats, overflow, extra } = seatsInRows(100, rows, 20, R);
     expect(extra).not.toBeNull();
     expect(seats.length + overflow).toBe(20);
+  });
+});
+
+describe("rows inside the bowl", () => {
+  const bowl = { x: 179, y: 196, radius: 80 };
+
+  it("keeps every electron wholly inside the bowl, clear of its rim and its curve", () => {
+    for (let count = 1; count <= 20; count++) {
+      const { seats, extra } = seatsInRows(bowl.x, bowlRows(bowl, R), count, R);
+      for (const seat of extra ? [...seats, extra] : seats) {
+        expect(seat.y - R).toBeGreaterThan(bowl.y);
+        expect(Math.hypot(seat.x - bowl.x, seat.y - bowl.y) + R).toBeLessThan(bowl.radius);
+      }
+    }
+  });
+
+  it("seats a handful before standing in a +N", () => {
+    const { seats, extra } = seatsInRows(bowl.x, bowlRows(bowl, R), 7, R);
+    expect(seats).toHaveLength(7);
+    expect(extra).toBeNull();
   });
 });
