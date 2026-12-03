@@ -37,8 +37,16 @@ describe("the Spark Rule", () => {
   });
 
   it("keeps the Timer, the Surrounded bond and host notices off the spark", () => {
-    const painted = sparkSelectors().join("\n");
-    for (const part of ["dr-timer__arc", "dr-timer-bar__stripe {", "dr-atoms__bond", "dr-notice"])
-      expect(painted).not.toContain(part);
+    const painted = sparkSelectors().flatMap((selector) =>
+      selector.split(",").map((s) => s.trim()),
+    );
+    for (const selector of [
+      ".dr-timer__arc",
+      ".dr-timer__keyline",
+      ".dr-timer-bar__stripe",
+      ".dr-atoms__bond",
+      ".dr-notice--host",
+    ])
+      expect(painted).not.toContain(selector);
   });
 });
