@@ -101,14 +101,14 @@
  */
 .dr-join-atom__calm {
   position: relative;
-  width: 52%;
+  width: 56%;
   text-align: center;
 }
 
 .dr-join__title {
   margin: 0;
-  font-size: 22px;
-  line-height: 26px;
+  font-size: 24px;
+  line-height: 28px;
   text-wrap: balance;
 }
 
@@ -139,17 +139,19 @@
 }
 
 /* ---------- The wait, when every place is taken ---------- */
+/* No form and no spark: a titled note on the card itself, where the form would be. */
 .dr-join__wait {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius);
-  background: var(--raised);
-  box-shadow: var(--edge);
 }
 
-.dr-join__wait h2,
+.dr-join__wait h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+}
+
 .dr-join__wait p {
   margin: 0;
 }
