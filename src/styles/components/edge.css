@@ -1,0 +1,190 @@
+/*
+ * Edge states (#105; components/EdgeState.vue, RoomConnecting.vue): Room not found, removed,
+ * connecting and page not found. Each is one card: a hero-size motif from the shape
+ * vocabulary (the screen's one big shape), a heading, a sentence and the next step as a
+ * 44px secondary pill. Centred, since each is a short message with one way on. No orange
+ * (nothing here is your move) and no spicy (none of it is an error you made).
+ */
+.dr-edge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-6);
+  text-align: center;
+}
+
+.dr-edge > * {
+  max-width: 34rem;
+}
+
+.dr-edge p {
+  margin: 0;
+}
+
+.dr-edge h1 {
+  margin: var(--space-2) 0 0;
+}
+
+/*
+ * On a desktop window the card sits on the optical third, not hugging the top: the page
+ * column fills the window below the app bar, with one part of the spare height above the
+ * card and two below.
+ */
+@media (min-width: 1280px) {
+  .shell:has(> .dr-edge) {
+    min-height: calc(100dvh - 44px - var(--space-4));
+    box-sizing: border-box;
+  }
+  .shell:has(> .dr-edge)::before,
+  .shell:has(> .dr-edge)::after {
+    content: "";
+  }
+  .shell:has(> .dr-edge)::before {
+    flex: 1;
+  }
+  .shell:has(> .dr-edge)::after {
+    flex: 2;
+  }
+}
+
+.dr-edge__motif {
+  flex: none;
+  max-width: 100%;
+  height: auto;
+}
+
+/* The hero's stroke weights (app-bar.css .dr-emblem--hero), for every edge motif. */
+.dr-edge__motif [data-paint="dashed"] {
+  stroke-width: 2.5px;
+  stroke-dasharray: 4 7;
+}
+.dr-edge__motif :is([data-paint="fill"], [data-paint="hollow"], [data-paint="seat"]) {
+  stroke-width: 2.5px;
+}
+
+.dr-edge__lead {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* The code from the link, as data: kept whole, figures even. */
+.dr-edge__code {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.dr-edge__actions {
+  margin-top: var(--space-2);
+}
+
+/* A way in for someone who came for something else: under a hairline, like a card's foot. */
+.dr-edge__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: stretch;
+  max-width: none;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Connecting: the atom assembling ---------- */
+/* Its parts in order (GLYPHS.atom): three orbits, the nucleus, three electrons. The orbits
+   swing in round the nucleus, then the electrons land, then it lets go and starts again. */
+.dr-edge__motif--assembling path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.dr-edge__motif--assembling path:nth-child(-n + 3) {
+  animation: dr-assemble-orbit 5s ease-out infinite both;
+}
+.dr-edge__motif--assembling path:nth-child(2) {
+  animation-delay: 0.3s;
+}
+.dr-edge__motif--assembling path:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+.dr-edge__motif--assembling path:nth-child(n + 5) {
+  animation: dr-assemble-electron 5s ease-out infinite both;
+}
+.dr-edge__motif--assembling path:nth-child(6) {
+  animation-delay: 0.25s;
+}
+.dr-edge__motif--assembling path:nth-child(7) {
+  animation-delay: 0.5s;
+}
+
+@keyframes dr-assemble-orbit {
+  0% {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.5);
+  }
+  25%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes dr-assemble-electron {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  42%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* Still: the orbits in place and the first electron landed, the other two still to come. */
+@media (prefers-reduced-motion: reduce) {
+  /* :nth-child(n) matches every part, at the same weight as the rules that animate them. */
+  .dr-edge__motif--assembling path:nth-child(n) {
+    animation: none;
+  }
+  .dr-edge__motif--assembling path:nth-child(n + 6) {
+    opacity: 0;
+  }
+}
+
+/* ---------- Reconnecting, above a Room already on show ---------- */
+.dr-reconnecting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) 14px;
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.dr-reconnecting .btn-spin {
+  width: 20px;
+  height: 20px;
+}
+
+.dr-reconnecting p {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-weight: 500;
+}

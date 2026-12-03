@@ -9,9 +9,14 @@
  *   .link.danger  destructive and quiet: underlined spicy text, no pill
  * States use native hooks: :disabled, [aria-busy="true"] for loading.
  * State selectors sit in :where() so a component's own file (mood.css) can restyle its buttons.
+ *
+ * a.dr-pill is a next step that goes somewhere (components/HomeLink.vue): a real link that
+ * shares the secondary pill's rules. A selector list, not :is(), so a plain button keeps
+ * its own low weight and component files can still restyle it.
  */
 
-button {
+button,
+a.dr-pill {
   --btn-bg: transparent;
   --btn-fg: var(--ink);
   --btn-bd: var(--ink);
@@ -37,6 +42,11 @@ button {
   transition:
     transform 0.12s ease,
     box-shadow 0.12s ease;
+}
+
+/* What a link needs on top: no underline under a pill. */
+a.dr-pill {
+  text-decoration: none;
 }
 
 button.primary {
@@ -114,13 +124,15 @@ button.link.danger {
   font-size: 1rem;
 }
 
-button:where(:hover:not(:disabled)) {
+button:where(:hover:not(:disabled)),
+a.dr-pill:where(:hover) {
   transform: translateY(-1px);
   background: var(--btn-hover-bg);
   box-shadow: 0 5px 0 var(--btn-sh);
 }
 
-button:where(:active:not(:disabled)) {
+button:where(:active:not(:disabled)),
+a.dr-pill:where(:active) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--btn-sh);
 }
@@ -162,7 +174,8 @@ button[aria-busy="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button {
+  button,
+  a.dr-pill {
     transition: none;
   }
 

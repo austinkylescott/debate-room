@@ -3,13 +3,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { Round } from "../room/lineup";
 import type { View, WaitingRoomPerson } from "../room/room";
-import {
-  changeToasts,
-  connectionToast,
-  savedToast,
-  type ChangeSource,
-  type SavedSource,
-} from "./roomToasts";
+import { changeToasts, savedToast, type ChangeSource, type SavedSource } from "./roomToasts";
 
 const person = (id: string, nickname: string): WaitingRoomPerson => ({
   id,
@@ -163,31 +157,5 @@ describe("saving", () => {
       }),
     );
     expect(savedToast("settings", saved(null, 15), saved(null, 15))).toBeNull();
-  });
-});
-
-describe("the connection", () => {
-  it("says so when the connection drops, and keeps saying it until it's back", () => {
-    expect(connectionToast("open", "reconnecting")).toEqual(
-      expect.objectContaining({
-        id: "connection",
-        type: "error",
-        title: "Connection lost. Reconnecting…",
-        duration: Infinity,
-        action: "retry",
-      }),
-    );
-  });
-
-  it("says when it's back", () => {
-    expect(connectionToast("reconnecting", "open")).toEqual(
-      expect.objectContaining({ id: "connection", type: "success", title: "Reconnected" }),
-    );
-  });
-
-  it("stays quiet on the first connection and when the Room goes away", () => {
-    expect(connectionToast("connecting", "open")).toBeNull();
-    expect(connectionToast("open", "missing")).toBeNull();
-    expect(connectionToast("open", "removed")).toBeNull();
   });
 });

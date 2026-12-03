@@ -74,6 +74,7 @@ beforeEach(() => {
   room.rejection.value = null;
   room.status.value = "open";
   room.send.mockReset();
+  room.reconnect.mockReset();
   room.send.mockImplementation(() => (room.rejection.value = null));
 });
 
@@ -247,6 +248,75 @@ describe("the Host's way back in", () => {
     expect(wrapper.text()).toContain("This Room has ended");
     expect(button(wrapper, "I'm the Host")).toBeUndefined();
     expect(wrapper.find('input[type="password"]').exists()).toBe(false);
+  });
+});
+
+describe("when there's no Room to show", () => {
+  function arrive(status: "missing" | "removed" | "connecting" | "reconnecting") {
+    room.view.value = null;
+    room.status.value = status;
+    return mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+  }
+  const pillLink = (wrapper: ReturnType<typeof arrive>, name: string) =>
+    wrapper.findAll("a").find((a) => a.text() === name);
+
+  it("sends a stranger back to whoever sent the link, shows the code, and offers a Room of their own", () => {
+    const wrapper = arrive("missing");
+    expect(wrapper.get("h1").text()).toBe("Room not found");
+    expect(wrapper.text()).toContain("Ask whoever sent the link for a fresh one.");
+    expect(wrapper.text()).toContain("abc123");
+    expect(pillLink(wrapper, "Create a Room")?.attributes("href")).toBe("/");
+    expect(document.title).toBe("Room not found · Debate Room");
+  });
+
+  it("lets someone the Host removed start their own Room", () => {
+    const wrapper = arrive("removed");
+    expect(wrapper.get("h1").text()).toMatch(/removed/);
+    expect(wrapper.text()).not.toContain("this device");
+    expect(pillLink(wrapper, "Start your own Room")?.attributes("href")).toBe("/");
+    expect(document.title).toBe("Removed from the Room · Debate Room");
+  });
+
+  it("names the wait in the title, and Try again reconnects", async () => {
+    vi.useFakeTimers();
+    try {
+      const wrapper = arrive("connecting");
+      expect(document.title).toBe("Connecting… · Debate Room");
+      await vi.advanceTimersByTimeAsync(9000);
+      await button(wrapper, "Try again").trigger("click");
+      expect(room.reconnect).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("goes back to the plain title once the Room is showing", async () => {
+    const wrapper = arrive("connecting");
+    room.view.value = liveVisitorView;
+    room.status.value = "open";
+    await nextTick();
+    expect(wrapper.text()).toContain("You're invited to a Debate Room");
+    expect(document.title).toBe("Debate Room");
+  });
+});
+
+describe("a dropped connection", () => {
+  it("keeps the Room on show, says it's reconnecting, and Try again reconnects", async () => {
+    vi.useFakeTimers();
+    try {
+      const wrapper = visit();
+      room.status.value = "reconnecting";
+      await nextTick();
+      await nextTick();
+      expect(wrapper.text()).toContain("You're invited to a Debate Room");
+      expect(wrapper.get(".dr-reconnecting").text()).toContain("Reconnecting to the Room…");
+      expect(document.title).toBe("Reconnecting… · Debate Room");
+      await vi.advanceTimersByTimeAsync(9000);
+      await button(wrapper, "Try again").trigger("click");
+      expect(room.reconnect).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
