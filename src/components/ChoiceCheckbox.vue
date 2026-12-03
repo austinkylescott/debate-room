@@ -4,6 +4,7 @@
 // UI SDK's Checkbox; the hint describes it instead of joining its name.
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/vue/checkbox";
 import { useId } from "vue";
+import CheckGlyph from "./CheckGlyph.vue";
 
 defineOptions({ inheritAttrs: false });
 defineProps<{ inline?: boolean }>();
@@ -20,7 +21,7 @@ const id = useId();
       :aria-describedby="$slots.hint ? `${id}-hint` : undefined"
     >
       <CheckboxIndicator>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+        <CheckGlyph />
       </CheckboxIndicator>
     </Checkbox>
     <span class="choice__text">

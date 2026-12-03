@@ -55,6 +55,11 @@
   border-top: 1px solid var(--line);
 }
 
+/* Set well apart from the card's primary (the Planning card's "Cancel the Room"). */
+.dr-card__foot--apart {
+  margin-top: var(--space-6);
+}
+
 .dr-card__title {
   margin: 0 0 6px;
   color: var(--ink);

@@ -312,7 +312,7 @@ textarea {
   box-shadow: var(--edge-quiet);
 }
 
-.choices .saved span {
+.choices .saved > span:first-child {
   flex: 1;
   overflow-wrap: anywhere;
 }

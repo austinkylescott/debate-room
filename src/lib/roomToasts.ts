@@ -70,6 +70,25 @@ function roundsReady(count: number): string {
   return `${count} ${count === 1 ? "Round" : "Rounds"} ready.`;
 }
 
+type Lineup = NonNullable<SavedSource["lineup"]>;
+
+/** "Added 2 Prompts to Round 1.", when the only change is Prompts added to the end of one Round. */
+function addedPrompts(before: Lineup, after: Lineup): string | null {
+  if (before.length !== after.length) return null;
+  let added: { texts: string[]; round: number } | null = null;
+  for (const [i, was] of before.entries()) {
+    const now = after[i];
+    if (!now || now.id !== was.id) return null;
+    if (JSON.stringify(now.prompts) === JSON.stringify(was.prompts)) continue;
+    const kept = now.prompts.slice(0, was.prompts.length);
+    if (added || JSON.stringify(kept) !== JSON.stringify(was.prompts)) return null;
+    added = { texts: now.prompts.slice(was.prompts.length).map((p) => p.text), round: i + 1 };
+  }
+  if (!added || added.texts.length === 0) return null;
+  const what = added.texts.length === 1 ? `“${added.texts[0]}”` : `${added.texts.length} Prompts`;
+  return `Added ${what} to Round ${added.round}.`;
+}
+
 /** Confirms a change you sent, once the Room shows it. */
 export function savedToast(
   what: "lineup" | "settings",
@@ -82,7 +101,9 @@ export function savedToast(
     return {
       id: "saved-lineup",
       type: "success",
-      title: `Lineup saved. ${roundsReady(after.lineup.length)}`,
+      title:
+        (before.lineup && addedPrompts(before.lineup, after.lineup)) ??
+        `Lineup saved. ${roundsReady(after.lineup.length)}`,
       close: "Dismiss",
     };
   }
