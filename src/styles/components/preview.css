@@ -5,8 +5,21 @@
  * (still under reduced motion). Under it the Lineup as the bill.
  */
 
+/* The poster, then the bill, in one column. */
+.dr-preview,
+.dr-bill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dr-bill__empty {
+  margin: 0;
+  color: var(--muted);
+}
+
 /* ---------- The shell ---------- */
-.preview-shell {
+.dr-poster {
   position: relative;
   display: grid;
   place-items: center;
@@ -15,7 +28,7 @@
   margin-inline: auto;
 }
 
-.preview-shell__drawing {
+.dr-poster__drawing {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -23,7 +36,7 @@
   overflow: visible;
 }
 
-.preview-shell__ring {
+.dr-poster__ring {
   fill: none;
   stroke: var(--ink);
   stroke-width: 2.5px;
@@ -33,8 +46,8 @@
 }
 
 /* The live pulse: one mustard electron (not orange: nothing here is your move). */
-.preview-shell__electron,
-.preview-pulse__dot circle {
+.dr-poster__electron,
+.dr-poster__pulse-dot circle {
   fill: var(--mustard);
   stroke: var(--ink);
   stroke-width: 2px;
@@ -42,14 +55,14 @@
 }
 
 /* Turns about the shell's centre, the drawing's origin, like the hero emblem (app-bar.css). */
-.preview-shell__orbit {
+.dr-poster__orbit {
   animation: dr-orbit-spin 20s linear infinite;
 }
 
-.preview-shell__accents circle {
+.dr-poster__accents circle {
   fill: var(--ink);
 }
-.preview-shell__accents .is-sparkle {
+.dr-poster__accents .is-sparkle {
   fill: var(--teal);
   stroke: var(--ink);
   stroke-width: 1.5px;
@@ -60,7 +73,7 @@
  * The calm centre: a square inside the shell's ring (radius 50 of the 120 box), so the
  * heading never reaches the dashes.
  */
-.preview-shell__calm {
+.dr-poster__calm {
   position: relative;
   width: 62%;
   display: flex;
@@ -70,17 +83,17 @@
   text-align: center;
 }
 
-.preview-shell__calm h1 {
+.dr-poster__calm h1 {
   margin: 0;
   font-size: 26px;
   line-height: 30px;
 }
 
-.preview-shell__tag {
+.dr-poster__tag {
   margin: 0;
 }
 
-.preview-pulse {
+.dr-poster__pulse {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -90,25 +103,25 @@
   text-align: center;
 }
 
-.preview-pulse__dot {
+.dr-poster__pulse-dot {
   width: 14px;
   height: 14px;
   flex: none;
   overflow: visible;
 }
 
-.preview-lead {
+.dr-poster__lead {
   margin: 0;
 }
 
 /* The Host's name, whole (the Whole-Name Rule): it moves to the next line, never splits. */
-.preview-host {
+.dr-poster__host {
   font-weight: 600;
   white-space: nowrap;
 }
 
 /* ---------- The bill ---------- */
-.bill-header {
+.dr-bill__header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -116,18 +129,18 @@
   gap: 0 var(--space-3);
 }
 
-.bill-header h2 {
+.dr-bill__header h2 {
   margin: 0;
 }
 
-.bill-count {
+.dr-bill__count {
   margin: 0;
   color: var(--muted);
   font-weight: 600;
 }
 
-.bill-rounds,
-.bill-prompts {
+.dr-bill__rounds,
+.dr-bill__prompts {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -135,39 +148,39 @@
   flex-direction: column;
 }
 
-.bill-rounds {
+.dr-bill__rounds {
   gap: var(--space-4);
 }
 
-.bill-round {
+.dr-bill__round {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.bill-round__head {
+.dr-bill__round-head {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 
-.bill-round__badge {
+.dr-bill__badge {
   display: flex;
 }
 
-.bill-round__title.dr-card__title {
+.dr-bill__title.dr-card__title {
   flex: 1;
   min-width: 0;
   margin: 0;
 }
 
-.bill-blurb {
+.dr-bill__blurb {
   margin: 0;
   color: var(--muted);
 }
 
 /* Middle Ground's Sides as a pair, in the Stage's Side fills, each with its ink outline. */
-.bill-sides {
+.dr-bill__sides {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -175,7 +188,7 @@
   margin: 0;
 }
 
-.bill-side {
+.dr-bill__side {
   max-width: 100%;
   min-height: 32px;
   padding: 4px 14px;
@@ -186,26 +199,26 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bill-side.is-first {
+.dr-bill__side.is-first {
   background: var(--disagree);
   color: var(--on-disagree);
 }
-.bill-side.is-second {
+.dr-bill__side.is-second {
   background: var(--agree);
   color: var(--on-agree);
 }
 
-.bill-vs {
+.dr-bill__vs {
   font-family: var(--font-display);
   color: var(--muted);
 }
 
-.bill-prompts {
+.dr-bill__prompts {
   gap: var(--space-2);
 }
 
 /* A Prompt at the title size, in a read-only well one layer up from the Round card. */
-.bill-prompt {
+.dr-bill__prompt {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -215,7 +228,7 @@
   box-shadow: var(--edge-quiet);
 }
 
-.bill-prompt__text {
+.dr-bill__prompt-text {
   font-family: var(--font-display);
   font-size: 20px;
   line-height: 24px;
@@ -225,20 +238,20 @@
 }
 
 /* A Surprise Prompt: sealed. A dashed edge and a sparkle, and not a word of what it is. */
-.bill-prompt.is-surprise {
+.dr-bill__prompt.is-surprise {
   background: none;
   box-shadow: none;
   outline: 1.5px dashed var(--muted);
   outline-offset: -1.5px;
 }
 
-.bill-prompt__seal {
+.dr-bill__seal {
   width: 22px;
   height: 22px;
   flex: none;
   overflow: visible;
 }
-.bill-prompt__seal path {
+.dr-bill__seal path {
   fill: var(--mustard);
   stroke: var(--ink);
   stroke-width: 1.5px;
@@ -246,14 +259,14 @@
 }
 
 @media (min-width: 640px) {
-  .preview-shell__calm h1 {
+  .dr-poster__calm h1 {
     font-size: 30px;
     line-height: 34px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .preview-shell__orbit {
+  .dr-poster__orbit {
     animation: none;
   }
 }

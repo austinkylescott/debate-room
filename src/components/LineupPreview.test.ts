@@ -75,14 +75,14 @@ describe("the Preview", () => {
   });
 
   it("pairs Middle Ground's Sides", () => {
-    const sides = poster().get(".bill-sides");
+    const sides = poster().get(".dr-bill__sides");
     expect(accessibleText(sides.element)).toBe("Cat people vs Dog people");
   });
 
   it("shows open Prompts and seals Surprise Prompts without a word of them", () => {
     const wrapper = poster();
     expect(wrapper.text()).toContain("Pineapple belongs on pizza");
-    const sealed = wrapper.findAll(".bill-prompt.is-surprise");
+    const sealed = wrapper.findAll(".dr-bill__prompt.is-surprise");
     expect(sealed).toHaveLength(2);
     for (const row of sealed) expect(accessibleText(row.element)).toBe("Surprise Prompt");
   });

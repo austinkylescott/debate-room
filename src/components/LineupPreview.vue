@@ -44,101 +44,103 @@ const billHeading = useId();
 </script>
 
 <template>
-  <div class="preview stack">
-    <div class="preview-shell">
-      <svg class="preview-shell__drawing" viewBox="-60 -60 120 120" aria-hidden="true">
+  <div class="dr-preview">
+    <div class="dr-poster">
+      <svg class="dr-poster__drawing" viewBox="-60 -60 120 120" aria-hidden="true">
         <!-- Back-layer accents in the margins, clear of the shell and its calm centre. -->
-        <g class="preview-shell__accents">
+        <g class="dr-poster__accents">
           <path :d="SPARKLE" transform="translate(-48 -46) scale(0.09)" class="is-sparkle" />
           <circle cx="50" cy="-50" r="1.6" />
           <circle cx="54" cy="-43" r="1" />
           <circle cx="-53" cy="47" r="1.4" />
           <path :d="SPARKLE" transform="translate(49 47) scale(0.06)" class="is-sparkle" />
         </g>
-        <circle class="preview-shell__ring" r="50" />
-        <g class="preview-shell__orbit">
-          <circle class="preview-shell__electron" cx="35.36" cy="-35.36" r="5" />
+        <circle class="dr-poster__ring" r="50" />
+        <g class="dr-poster__orbit">
+          <circle class="dr-poster__electron" cx="35.36" cy="-35.36" r="5" />
         </g>
       </svg>
-      <div class="preview-shell__calm">
-        <p class="preview-shell__tag"><span class="dr-tag">Planning</span></p>
+      <div class="dr-poster__calm">
+        <p class="dr-poster__tag"><span class="dr-tag">Planning</span></p>
         <h1>This Room isn't open yet</h1>
       </div>
     </div>
-    <p class="preview-pulse">
-      <svg class="preview-pulse__dot" viewBox="-10 -10 20 20" aria-hidden="true">
+    <p class="dr-poster__pulse">
+      <svg class="dr-poster__pulse-dot" viewBox="-10 -10 20 20" aria-hidden="true">
         <circle r="6" />
       </svg>
       Watching for the Host to open the Room…
     </p>
 
-    <p v-if="host" class="preview-lead">
-      <strong class="preview-host" :title="host">{{ host }}</strong> is hosting a Debate Room: a
+    <p v-if="host" class="dr-poster__lead">
+      <strong class="dr-poster__host" :title="host">{{ host }}</strong> is hosting a Debate Room: a
       discussion show for friends on a call. Each Round has its own Format, and every Prompt asks
       you to take a position.
     </p>
-    <p v-else class="preview-lead">
+    <p v-else class="dr-poster__lead">
       This is a Debate Room: a discussion show for friends on a call. Each Round has its own Format,
       and every Prompt asks you to take a position.
     </p>
-    <p class="preview-lead">
+    <p class="dr-poster__lead">
       Keep this page open. When the Host opens the Room, it turns into Join by itself: pick a
       nickname and come in as a Participant or a Spectator.
     </p>
 
-    <section class="bill stack" :aria-labelledby="billHeading">
-      <header class="bill-header">
+    <section class="dr-bill" :aria-labelledby="billHeading">
+      <header class="dr-bill__header">
         <h2 :id="billHeading">The Lineup</h2>
-        <p v-if="rounds.length > 0" class="bill-count">{{ billCount }}</p>
+        <p v-if="rounds.length > 0" class="dr-bill__count">{{ billCount }}</p>
       </header>
-      <p v-if="rounds.length === 0" class="muted">The Host hasn't planned any Rounds yet.</p>
-      <ol v-else class="bill-rounds">
+      <p v-if="rounds.length === 0" class="dr-bill__empty">
+        The Host hasn't planned any Rounds yet.
+      </p>
+      <ol v-else class="dr-bill__rounds">
         <li
           v-for="(round, index) in rounds"
           :key="round.id"
-          class="bill-round dr-card dr-card--raised"
+          class="dr-bill__round dr-card dr-card--raised"
         >
-          <header class="bill-round__head">
-            <span class="bill-round__badge" aria-hidden="true">
+          <header class="dr-bill__round-head">
+            <span class="dr-bill__badge" aria-hidden="true">
               <StarburstBadge :value="index + 1" :fill="badgeFill(index)" :size="52" />
             </span>
-            <h3 class="dr-card__title bill-round__title">
+            <h3 class="dr-card__title dr-bill__title">
               <span class="sr-only">Round {{ index + 1 }}: </span>
               {{ FORMAT_NAMES[round.setup.format] }}
             </h3>
             <ShapeIcon
-              class="bill-round__glyph"
+              class="dr-bill__glyph"
               :name="FORMAT_GLYPH[round.setup.format]"
               :fill="glyphFill(index)"
               :size="44"
             />
           </header>
-          <p class="bill-blurb">{{ FORMAT_BLURBS[round.setup.format] }}</p>
-          <p v-if="round.setup.format === 'middle-ground'" class="bill-sides">
-            <span class="bill-side is-first" :title="round.setup.sides[0]">
+          <p class="dr-bill__blurb">{{ FORMAT_BLURBS[round.setup.format] }}</p>
+          <p v-if="round.setup.format === 'middle-ground'" class="dr-bill__sides">
+            <span class="dr-bill__side is-first" :title="round.setup.sides[0]">
               {{ round.setup.sides[0] }}
             </span>
-            <span class="bill-vs">&nbsp;vs&nbsp;</span>
-            <span class="bill-side is-second" :title="round.setup.sides[1]">
+            <span class="dr-bill__vs">&nbsp;vs&nbsp;</span>
+            <span class="dr-bill__side is-second" :title="round.setup.sides[1]">
               {{ round.setup.sides[1] }}
             </span>
           </p>
-          <p v-if="round.prompts.length === 0" class="muted small">No Prompts yet.</p>
-          <ol v-else class="bill-prompts">
+          <p v-if="round.prompts.length === 0" class="dr-bill__empty">No Prompts yet.</p>
+          <ol v-else class="dr-bill__prompts">
             <li
               v-for="prompt in round.prompts"
               :key="prompt.id"
-              class="bill-prompt"
+              class="dr-bill__prompt"
               :class="{ 'is-surprise': prompt.surprise }"
             >
               <template v-if="!prompt.surprise">
-                <span class="bill-prompt__text">{{ prompt.text }}</span>
+                <span class="dr-bill__prompt-text">{{ prompt.text }}</span>
               </template>
               <template v-else>
-                <svg class="bill-prompt__seal" viewBox="-50 -50 100 100" aria-hidden="true">
+                <svg class="dr-bill__seal" viewBox="-50 -50 100 100" aria-hidden="true">
                   <path :d="SPARKLE" />
                 </svg>
-                <span class="bill-prompt__text">Surprise Prompt</span>
+                <span class="dr-bill__prompt-text">Surprise Prompt</span>
               </template>
             </li>
           </ol>
