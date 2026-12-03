@@ -392,7 +392,7 @@ function claimHostWithPin(pin: string) {
         />
       </template>
       <template v-else-if="view.phase === 'planning'">
-        <LineupPreview :rounds="view.preview ?? []" :host="view.previewHost" />
+        <LineupPreview :rounds="view.preview ?? []" :host="view.visitorHost" />
       </template>
       <template v-else-if="view.phase === 'live'">
         <h1>Join the Room</h1>

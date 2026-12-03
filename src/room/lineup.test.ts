@@ -491,13 +491,11 @@ describe("the Preview", () => {
   });
 
   it("names the Host to visitors, as the poster for the night", () => {
-    expect(viewFor(plannedRoom(), strangerDevice).previewHost).toBe("Jordan");
+    expect(viewFor(plannedRoom(), strangerDevice).visitorHost).toBe("Jordan");
   });
 
-  it("names the Host only beside the Preview", () => {
-    expect(viewFor(plannedRoom(), hostDevice).previewHost).toBeNull();
-    const live = run(plannedRoom(), [{ type: "open-room" }, hostDevice]);
-    expect(viewFor(live, strangerDevice).previewHost).toBeNull();
+  it("names the Host to visitors only, not to the Host", () => {
+    expect(viewFor(plannedRoom(), hostDevice).visitorHost).toBeNull();
   });
 
   it("keeps Surprise Prompts out of the whole visitor's view, Host and Sides included", () => {

@@ -46,7 +46,8 @@ const liveVisitorView: View = {
   waitingRoom: null,
   lineup: null,
   preview: null,
-  previewHost: null,
+  visitorHost: null,
+  roundUnderWay: null,
   stage: null,
   nextRoundId: null,
   floor: null,
@@ -152,7 +153,7 @@ describe("the Preview opening into Join", () => {
     ...liveVisitorView,
     phase: "planning",
     preview: [{ id: "r1", setup: { format: "spectrum" }, prompts: [] }],
-    previewHost: "Robin",
+    visitorHost: "Robin",
   };
   const OPEN = "The Room is open. Pick a nickname to join.";
   const roomOpenAnnouncements = () => announced.mock.calls.filter(([text]) => text === OPEN);
