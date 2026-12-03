@@ -91,7 +91,6 @@
   fill: none;
   stroke-linecap: round;
   transform: rotate(-90deg);
-  transform-origin: 119px 77px;
   transition: stroke-dasharray 1s linear;
 }
 
@@ -116,7 +115,6 @@
 
 .dr-floor__tip {
   fill: var(--ink);
-  transform-origin: 119px 77px;
   transition: transform 1s linear;
 }
 

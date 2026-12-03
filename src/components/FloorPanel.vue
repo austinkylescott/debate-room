@@ -75,8 +75,11 @@ const timer = useTimer(() => {
 });
 const timed = computed(() => speaker.value !== null && speaker.value.endsAt !== null);
 const ARC_LENGTH = 2 * Math.PI * A.timer;
+/** The arc and its tip turn about the nucleus. */
+const CENTRE = `${A.cx}px ${A.cy}px`;
 const arcDash = computed(() => ({
   strokeDasharray: `${ARC_LENGTH * timer.fraction.value} ${ARC_LENGTH}`,
+  transformOrigin: CENTRE,
 }));
 
 /** The raised-hand queue on the outer orbit. */
@@ -143,7 +146,10 @@ function takeBack() {
             <g
               v-if="!timer.done.value"
               class="dr-floor__tip"
-              :style="{ transform: `rotate(${timer.fraction.value * 360}deg)` }"
+              :style="{
+                transform: `rotate(${timer.fraction.value * 360}deg)`,
+                transformOrigin: CENTRE,
+              }"
             >
               <circle :cx="A.cx" :cy="A.cy - A.timer" r="4" />
             </g>
