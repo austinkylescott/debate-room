@@ -257,6 +257,7 @@ button.dr-mg__target[data-pressed] {
   /* A still starburst that fades in and out over 150ms, and a headline that fades in. */
   .dr-mg__burst {
     animation-name: dr-mg-burst-still;
+    animation-duration: 1.5s;
     animation-timing-function: linear;
   }
 
