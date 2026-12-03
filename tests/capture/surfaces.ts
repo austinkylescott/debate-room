@@ -249,6 +249,22 @@ const extra: Surface[] = [
     },
   },
   {
+    // Join while a Round is under way (#107), in a crowd: the atom's "+N" electron, and the
+    // line saying which Round it is, with nothing of the Round itself.
+    id: "06d-visitor-join-round-under-way-crowd",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(
+        room,
+        Array.from({ length: 22 }, (_, i) => `Friend ${i + 1}`),
+      );
+      await startRound(room, { format: "middle-ground" });
+      await openRoom(page, room, "visitor");
+      await expect(page.getByText(/Round 1 · Middle Ground/)).toBeVisible();
+      return room;
+    },
+  },
+  {
     id: "10b-visitor-host-pin-checking",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
