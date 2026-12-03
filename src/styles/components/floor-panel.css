@@ -205,16 +205,10 @@
   color: var(--ink);
 }
 
+/* A long name wraps at its spaces, never letter by letter. */
 .dr-floor__give {
   max-width: 100%;
-  min-width: 0;
-}
-
-.dr-floor__give-name {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 
 .dr-floor__timer-field {

@@ -239,7 +239,7 @@ function takeBack() {
         class="dr-floor__give"
         @click="emit('send', { type: 'give-floor', personId: nextHand.personId })"
       >
-        <span class="dr-floor__give-name">Give it to {{ nextHand.nickname }}</span>
+        Give it to {{ nextHand.nickname }}
       </button>
       <button v-if="floor.holders.length" type="button" class="link" @click="takeBack">
         {{ floor.holders.length > 1 ? "Take it back from everyone" : "Take it back" }}
