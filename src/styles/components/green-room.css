@@ -41,6 +41,15 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* The Waiting Room card (WaitingRoomCard.vue): its Spectators sub-heading looks the same at
+   either level (h2 under the page's h1, h3 under an h2). */
+.dr-waiting-room__sub {
+  display: block;
+  margin: 0 0 var(--space-1);
+  font: 700 1rem/1.25 var(--font-body);
+  color: var(--ink);
+}
+
 /* The calm centre: what's up next, in words, centred inside the shell. */
 .dr-green-room__calm {
   position: relative;

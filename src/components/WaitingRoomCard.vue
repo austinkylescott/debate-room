@@ -93,7 +93,10 @@ const participantsFull = computed(() => props.view.capacity.joined >= props.view
       @take-floor="(id) => emit('send', { type: 'take-floor', personId: id })"
     />
 
-    <h3>Spectators</h3>
+    <!-- One level under the card's own heading, whichever that is. -->
+    <component :is="headingLevel === 'h1' ? 'h2' : 'h3'" class="dr-waiting-room__sub">
+      Spectators
+    </component>
     <WaitingRoomList
       v-if="spectators.length"
       :people="spectators"
