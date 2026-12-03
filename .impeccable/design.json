@@ -973,6 +973,11 @@
         "purpose": "The hero atom emblem turns once (app-bar.css); none under reduced motion."
       },
       {
+        "name": "assemble",
+        "value": "5s ease-out infinite, orbits then electrons, staggered",
+        "purpose": "The connecting atom assembles (edge.css); still under reduced motion, orbits in place and one electron landed."
+      },
+      {
         "name": "orbit-bob",
         "value": "6s + 1.3s per electron, ease-in-out alternate",
         "purpose": "Electrons in closed orbits bob 3px (orbit.css, SpectrumOrbit.vue)."

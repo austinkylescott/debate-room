@@ -135,7 +135,8 @@
 
 /* Still: the orbits in place and the first electron landed, the other two still to come. */
 @media (prefers-reduced-motion: reduce) {
-  .dr-edge__motif--assembling path {
+  /* :nth-child(n) matches every part, at the same weight as the rules that animate them. */
+  .dr-edge__motif--assembling path:nth-child(n) {
     animation: none;
   }
   .dr-edge__motif--assembling path:nth-child(n + 6) {
