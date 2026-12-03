@@ -152,6 +152,12 @@
   cursor: default;
 }
 
+/* After the reveal moving is optional, not your move: your position steps down to ink, inside
+   its ground ring and ink outline (mustard is the Agree pole). A disabled thumb stays muted. */
+.spectrum.is-revealed [data-slot="slider-thumb"]:not([data-disabled]) {
+  background: var(--ink);
+}
+
 /* A 44px target around the 24px thumb on touch screens: 18px inside its border, plus 13px each side. */
 @media (pointer: coarse) {
   .spectrum [data-slot="slider-thumb"]::after {

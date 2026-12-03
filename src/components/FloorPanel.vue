@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { initials } from "../lib/electron";
+import { useRingsDrawn } from "../lib/floorRings";
 import { MOODS, type Mood } from "../room/mood";
 import type { FloorView, Intent, WaitingRoomPerson } from "../room/room";
 import Electron from "./Electron.vue";
@@ -88,6 +89,9 @@ function setTimer(value: string | null) {
   if (value === null) return;
   emit("send", { type: "set-floor-timer", seconds: value === OFF ? null : Number(value) });
 }
+
+/** Holders a Stage diagram or seat already rings: no second ring in the Take back list. */
+const ringsDrawn = useRingsDrawn();
 </script>
 
 <template>
@@ -160,7 +164,12 @@ function setTimer(value: string | null) {
         :key="holder.personId"
         :class="{ you: holder.personId === youId }"
       >
-        <Electron :name="holder.nickname" layout="row" speaking />
+        <Electron
+          :name="holder.nickname"
+          layout="row"
+          speaking
+          :ringless="ringsDrawn.has(holder.personId)"
+        />
         <button
           type="button"
           class="link"

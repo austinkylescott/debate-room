@@ -14,6 +14,7 @@ import {
 } from "../gauntlet/harness/room.ts";
 import { SCREENS } from "../gauntlet/harness/screens.ts";
 import type { RoundSetup } from "../../src/room/lineup.ts";
+import { FLOOR_TIMER_MIN_SECONDS } from "../../src/room/floor.ts";
 import { PIN_MAX_FAILURES } from "../../src/room/room.ts";
 
 export interface Surface {
@@ -643,6 +644,50 @@ const extra: Surface[] = [
       const [margaret] = await join(room, ["Margaret"], "spectator");
       await startRound(room, { format: "middle-ground" });
       await openRoom(page, room, margaret);
+      return room;
+    },
+  },
+  {
+    // The speaking timer's last 10 seconds: the arc turns ink and drops its keyline (#100).
+    // The shortest timer is 10 seconds, so the turn starts low; capture it before it runs out.
+    id: "60b-floor-timer-low",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      await startRound(room, { format: "middle-ground" });
+      await room.host.act(
+        { type: "set-floor-timer", seconds: FLOOR_TIMER_MIN_SECONDS },
+        (v) => v.floor?.timerSeconds === FLOOR_TIMER_MIN_SECONDS,
+      );
+      await openRoom(page, room, linus);
+      await room.host.act({ type: "give-floor", personId: ada.personId }, (v) =>
+        Boolean(v.floor?.holders.some((h) => h.endsAt !== null)),
+      );
+      await expect(page.locator(".dr-timer.is-low")).toBeVisible();
+      return room;
+    },
+  },
+  {
+    // Ada has answered the Mood Check-in, so its stripe steps down from the spark (#100).
+    id: "61b-mood-check-in-answered",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      await startRound(room, { format: "spectrum" });
+      ada.send({ type: "lock-in", position: 20 });
+      linus.send({ type: "lock-in", position: 80 });
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "the reveal",
+      );
+      await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+      await ada.act(
+        { type: "set-mood", mood: "amused" },
+        (v) =>
+          v.stage?.checkIn?.status === "open" && v.stage.checkIn.answered.includes(ada.personId),
+      );
+      await openRoom(page, room, ada);
+      await expect(page.getByText("Thanks! Waiting for everyone else…")).toBeVisible();
       return room;
     },
   },

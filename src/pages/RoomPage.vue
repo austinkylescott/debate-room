@@ -21,6 +21,7 @@ import SpectrumStage from "../components/SpectrumStage.vue";
 import SurroundedStage from "../components/SurroundedStage.vue";
 import WaitingRoomList from "../components/WaitingRoomList.vue";
 import { forgetHostSecret } from "../lib/device";
+import { provideFloorRings } from "../lib/floorRings";
 import { rejectedField } from "../lib/rejectedField";
 import { inviteUrl, navigate } from "../lib/route";
 import { useRoom } from "../lib/useRoom";
@@ -29,6 +30,8 @@ import { FORMAT_NAMES } from "../room/lineup";
 import { DEFAULT_PARTICIPANT_LIMIT, type JoinRole } from "../room/room";
 
 const props = defineProps<{ roomId: string }>();
+// Each Floor ring drawn once, across the Stage and the Floor (lib/floorRings.ts).
+provideFloorRings();
 const room = useRoom(props.roomId);
 const { view, rejection, status, recap } = room;
 const send = useRoomToasts(room);
