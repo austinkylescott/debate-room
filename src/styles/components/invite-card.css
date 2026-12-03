@@ -58,9 +58,15 @@
   font-weight: 500;
 }
 
+.dr-invite__copied {
+  font: 600 13px/16px var(--font-body);
+  color: var(--muted);
+}
+
 .dr-invite__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin: 0;
 }

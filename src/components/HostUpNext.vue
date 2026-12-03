@@ -1,8 +1,11 @@
 <script setup lang="ts">
-// The Host's Up next card between Rounds: the Round "Start the Round" starts, who's in and
-// whether you're Playing it ("4 in · 1 watching · you're not Playing"), the Playing choice,
-// the screen's one primary, and the speaking timer for the Floor. When the Lineup has no
-// Round left, it says so and points to the Lineup.
+// The Host's Start card between Rounds: the Round "Start the Round" starts and whether
+// you're Playing it, the Playing choice, the speaking timer for the Floor, then the screen's
+// one primary. Before Round 1 it sits under the people, so it says who's in ("Up next:
+// Round 1", "4 in · 1 watching · you're not Playing"). After that it leads the page above
+// the green room, which already says what's up next and who's in, so it carries only the new
+// facts under an action heading ("Start Round 2", "Middle Ground · 1 Prompt · you're not
+// Playing"). When the Lineup has no Round left, it says so and points to the Lineup.
 import { computed } from "vue";
 import { FORMAT_NAMES, type Round } from "../room/lineup";
 import type { Intent, View } from "../room/room";
@@ -11,7 +14,7 @@ import SpeakingTimerField from "./SpeakingTimerField.vue";
 
 const props = defineProps<{
   view: View;
-  /** The Round up next, and its number in the Lineup. */
+  /** The Round up next, and its number in the order Rounds are played. */
   next: { round: Round; number: number } | null;
   personId: string;
   headingLevel: "h1" | "h2";
@@ -24,53 +27,69 @@ const isCenter = computed(() => {
   const setup = props.next?.round.setup;
   return setup?.format === "surrounded" && setup.centerId === props.personId;
 });
+const firstRound = computed(() => props.view.roundsPlayed === 0);
 const promptCount = computed(() => props.next?.round.prompts.length ?? 0);
-/** Who'll be there when it starts, in the Waiting Room's own counts. */
+const youPlaying = computed(() =>
+  playing.value || isCenter.value ? "you're Playing" : "you're not Playing",
+);
+/** Before Round 1: who's in and whether you're Playing, in the Waiting Room's own counts. */
 const whoIsIn = computed(() => {
   const people = props.view.waitingRoom?.people.length ?? 0;
   const watching = props.view.waitingRoom?.spectators.length ?? 0;
-  return [
-    `${people} in`,
-    watching ? `${watching} watching` : null,
-    playing.value || isCenter.value ? "you're Playing" : "you're not Playing",
-  ]
+  return [`${people} in`, watching ? `${watching} watching` : null, youPlaying.value]
     .filter(Boolean)
     .join(" · ");
 });
+const formatAndPrompts = computed(() =>
+  props.next
+    ? `${FORMAT_NAMES[props.next.round.setup.format]} · ${promptCount.value} ${
+        promptCount.value === 1 ? "Prompt" : "Prompts"
+      }`
+    : "",
+);
 </script>
 
 <template>
   <section class="dr-card dr-up-next">
     <template v-if="next">
-      <component :is="headingLevel">Up next: Round {{ next.number }}</component>
-      <p>
-        {{ FORMAT_NAMES[next.round.setup.format] }} · {{ promptCount }}
-        {{ promptCount === 1 ? "Prompt" : "Prompts" }}
-      </p>
-      <p class="dr-up-next__who">{{ whoIsIn }}</p>
+      <template v-if="firstRound">
+        <component :is="headingLevel">Up next: Round {{ next.number }}</component>
+        <p>{{ formatAndPrompts }}</p>
+        <p class="dr-up-next__who">{{ whoIsIn }}</p>
+      </template>
+      <template v-else>
+        <component :is="headingLevel">Start Round {{ next.number }}</component>
+        <p class="dr-up-next__who">{{ formatAndPrompts }} · {{ youPlaying }}</p>
+      </template>
       <form
         class="stack"
         @submit.prevent="emit('send', { type: 'start-round', hostPlaying: playing })"
       >
-        <ChoiceCheckbox v-model:checked="playing">I'm Playing this Round</ChoiceCheckbox>
+        <ChoiceCheckbox v-model:checked="playing">I'm Playing the next Round</ChoiceCheckbox>
         <p v-if="isCenter" class="muted small">
           You're this Round's Center, so you need to be Playing it.
         </p>
         <p v-else class="muted small">
           If you're not Playing, you'll see where people are leaning before the reveal.
         </p>
+        <SpeakingTimerField
+          v-if="view.floor"
+          class="dr-up-next__timer"
+          :seconds="view.floor.timerSeconds"
+          @send="(intent: Intent) => emit('send', intent)"
+        />
         <button class="primary" type="submit">Start the Round</button>
       </form>
     </template>
     <template v-else>
       <component :is="headingLevel">No Rounds left to play</component>
       <p class="muted">Add a Round in the Lineup below to keep going.</p>
+      <SpeakingTimerField
+        v-if="view.floor"
+        class="dr-up-next__timer"
+        :seconds="view.floor.timerSeconds"
+        @send="(intent: Intent) => emit('send', intent)"
+      />
     </template>
-    <SpeakingTimerField
-      v-if="view.floor"
-      class="dr-up-next__timer"
-      :seconds="view.floor.timerSeconds"
-      @send="(intent: Intent) => emit('send', intent)"
-    />
   </section>
 </template>

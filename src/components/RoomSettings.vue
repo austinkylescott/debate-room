@@ -8,6 +8,8 @@ import ParticipantLimitField from "./ParticipantLimitField.vue";
 
 const props = defineProps<{
   capacity: View["capacity"];
+  /** Spectators have their own fixed limit, shown beside the Participants'. */
+  spectatorCapacity: View["spectatorCapacity"];
   /** The Room refused the limit just sent: shown on its field. */
   error: string | null;
   live: boolean;
@@ -31,8 +33,9 @@ watch(
       <button type="submit" :disabled="draft === capacity.limit">Save</button>
     </form>
     <p class="muted small">
-      {{ capacity.joined }} of {{ capacity.limit }} Participant places taken. The Host and
-      Spectators don't count toward it.
+      {{ capacity.joined }} of {{ capacity.limit }} Participant places taken (the Host doesn't
+      count) · {{ spectatorCapacity.joined }} of {{ spectatorCapacity.limit }} Spectator places
+      taken.
     </p>
     <p v-if="live">
       <button type="button" class="danger" @click="emit('endRoom')">End the Room</button>

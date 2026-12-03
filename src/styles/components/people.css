@@ -37,8 +37,8 @@
   flex: 1 1 calc(6rem + var(--e) + var(--space-3));
 }
 
-/* The Waiting Room: the ⋯ always ends the person's own line. The tags wrap among
-   themselves first (Host above You), never pushing the ⋯ onto a line of its own. */
+/* The Waiting Room: the ⋯ always ends the person's own line, never pushed onto a line of
+   its own. */
 .people.waiting-room li {
   flex-wrap: nowrap;
 }
@@ -49,6 +49,17 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 4px;
+  min-width: 0;
+}
+
+/* In the Waiting Room the tags share one line (Host and You side by side, never stacked):
+   the name gives way to them with its ellipsis instead. */
+.people.waiting-room .dr-people__tags {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.people.waiting-room li > .dr-electron {
   min-width: 0;
 }
 

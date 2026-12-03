@@ -34,6 +34,11 @@ const you = computed(() => {
 const layout = computed(() => greenRoom(props.people.length, props.spectators.length, you.value));
 const half = GREEN_ROOM.view / 2;
 const viewBox = `${-half} ${-half} ${GREEN_ROOM.view} ${GREEN_ROOM.view}`;
+// Neighbours on the shell step through the varying fills, as on Join's atom; pink stays off
+// (the one-pink rule), so it's free for whatever else is on the page. Spectators stay
+// surface-filled with a dashed outline on their own ring, told apart without colour.
+const personFill = (index: number) =>
+  shapeFill(index, { pinkOnScreen: true }) as "mustard" | "teal" | "avocado" | "sky";
 // The Round's glyph steps through the fills by its number, as its badge does in the Lineup.
 const glyphFill = computed(() => shapeFill(props.upNext?.number ?? 0, { pinkOnScreen: true }));
 </script>
@@ -66,7 +71,7 @@ const glyphFill = computed(() => shapeFill(props.upNext?.number ?? 0, { pinkOnSc
           :y="electron.y"
           :radius="electron.r"
           :name="electron.kind === 'more' ? `+${electron.count}` : people[electron.index].nickname"
-          :fill="electron.kind === 'more' ? 'raised' : 'surface'"
+          :fill="electron.kind === 'more' ? 'raised' : personFill(electron.index)"
           :you="electron.kind === 'person' && people[electron.index].id === youId"
         />
       </template>

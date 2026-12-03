@@ -100,21 +100,30 @@ const inRoom = computed(() => {
 const firstRoundAhead = computed(
   () => view.value?.phase === "live" && !view.value.stage && view.value.roundsPlayed === 0,
 );
-/** Who's in, for a Co-Host's card: the same counts as the Waiting Room's heading. */
-const coHostWhoIsIn = computed(() => {
-  const people = view.value?.waitingRoom?.people.length ?? 0;
-  const watching = view.value?.waitingRoom?.spectators.length ?? 0;
-  const playing = view.value?.coHost?.playingNextRound ? "you're Playing" : "you're not Playing";
-  return [`${people} in`, watching ? `${watching} watching` : null, playing]
-    .filter(Boolean)
-    .join(" · ");
-});
+/** Live, between Rounds, with no Round left: the Lineup holds the next thing to do. */
+const lineupNeeded = computed(
+  () => view.value?.phase === "live" && !view.value.stage && !view.value.nextRoundId,
+);
+/**
+ * The live Recap has something to read once a Prompt has been revealed or has ended: before
+ * that it's only who joined, so "Recap so far" stays out of the Waiting Room.
+ */
+const RECAP_WORTH_READING = new Set([
+  "positions-revealed",
+  "choices-revealed",
+  "prompt-ended",
+  "round-ended",
+]);
+const recapHasPlay = computed(() =>
+  Boolean(recap.value?.some((event) => RECAP_WORTH_READING.has(event.type))),
+);
 const nextRound = computed(() => {
   const id = view.value?.nextRoundId;
   if (!id) return null;
-  const index = view.value?.lineup?.findIndex((r) => r.id === id) ?? -1;
-  const round = view.value?.lineup?.[index];
-  return round ? { round, number: index + 1 } : null;
+  const round = view.value?.lineup?.find((r) => r.id === id);
+  // Numbered as everyone else sees it: in the order Rounds are played.
+  const number = view.value?.upNext?.number ?? (view.value?.roundsPlayed ?? 0) + 1;
+  return round ? { round, number } : null;
 });
 const joinAsLegend = useId();
 const setJoinAs = (role: string | null) => {
@@ -397,7 +406,6 @@ function claimHostWithPin(pin: string) {
             heading-level="h1"
             @send="send"
           />
-          <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
           <WaitingRoomCard
             v-if="inRoom"
             :view="inRoom"
@@ -406,6 +414,7 @@ function claimHostWithPin(pin: string) {
             :rename-error="renameError"
             @send="send"
           />
+          <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
           <HostUpNext
             v-if="firstRoundAhead"
             v-model:playing="hostPlaying"
@@ -437,7 +446,7 @@ function claimHostWithPin(pin: string) {
         :people="view.waitingRoom?.people ?? []"
         @send="send"
       />
-      <Disclosure v-else-if="view.lineup" label="Lineup" :default-open="!nextRound && !view.stage">
+      <Disclosure v-else-if="view.lineup" label="Lineup" :open-when="lineupNeeded" keep-mounted>
         <LineupEditor :rounds="view.lineup" :people="view.waitingRoom?.people ?? []" @send="send" />
       </Disclosure>
 
@@ -445,13 +454,15 @@ function claimHostWithPin(pin: string) {
         v-if="view.phase === 'planning'"
         titled
         :capacity="view.capacity"
+        :spectator-capacity="view.spectatorCapacity"
         :error="fieldError('limit')"
         :live="false"
         @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
       />
-      <Disclosure v-else label="Room settings">
+      <Disclosure v-else label="Room settings" keep-mounted>
         <RoomSettings
           :capacity="view.capacity"
+          :spectator-capacity="view.spectatorCapacity"
           :error="fieldError('limit')"
           live
           @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
@@ -512,14 +523,13 @@ function claimHostWithPin(pin: string) {
       </SurroundedStage>
       <!-- A Co-Host's own card leads between Rounds, then the people. -->
       <section v-else-if="view.coHost && view.phase === 'live'" class="dr-card dr-up-next">
-        <p class="eyebrow">Co-Host</p>
         <h1 v-if="nextRound">Up next: Round {{ nextRound.number }}</h1>
         <h1 v-else>No Rounds left to play</h1>
         <p v-if="nextRound">
-          {{ FORMAT_NAMES[nextRound.round.setup.format] }} · The Host starts the Round.
+          {{ FORMAT_NAMES[nextRound.round.setup.format] }} · You're a Co-Host: the Host starts the
+          Round.
         </p>
-        <p v-else class="muted">Add a Round in the Lineup below to keep going.</p>
-        <p class="dr-up-next__who">{{ coHostWhoIsIn }}</p>
+        <p v-else>You're a Co-Host: add a Round in the Lineup below to keep going.</p>
         <ChoiceCheckbox
           :checked="view.coHost.playingNextRound"
           @update:checked="(playing: boolean) => send({ type: 'set-playing', playing })"
@@ -541,7 +551,6 @@ function claimHostWithPin(pin: string) {
           </button>
         </p>
       </section>
-      <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
       <WaitingRoomCard
         v-if="inRoom"
         :view="inRoom"
@@ -550,7 +559,8 @@ function claimHostWithPin(pin: string) {
         :rename-error="renameError"
         @send="send"
       />
-      <Disclosure v-if="view.lineup" label="Lineup" :default-open="!nextRound && !view.stage">
+      <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
+      <Disclosure v-if="view.lineup" label="Lineup" :open-when="lineupNeeded" keep-mounted>
         <LineupEditor :rounds="view.lineup" :people="view.waitingRoom?.people ?? []" @send="send" />
       </Disclosure>
       <p v-if="view.coHost && view.stage">
@@ -687,7 +697,7 @@ function claimHostWithPin(pin: string) {
     </Notice>
 
     <!-- The live Recap, for everyone in the Room -->
-    <Disclosure v-if="view.phase === 'live' && recap" label="Recap so far">
+    <Disclosure v-if="view.phase === 'live' && recap && recapHasPlay" label="Recap so far">
       <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
     </Disclosure>
   </template>

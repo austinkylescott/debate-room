@@ -107,10 +107,30 @@ describe("the Waiting Room between Rounds", () => {
     expect(viewFor(playing, alex).upNext).toBeNull();
   });
 
-  it("gives away nothing of the next Round but its number and Format", () => {
-    const seen = JSON.stringify(viewFor(afterRoundOne(), alex));
-    expect(seen).not.toContain("A twist kept back");
-    expect(seen).not.toContain("Coffee");
+  it("numbers the next Round in the order Rounds are played, even after the Lineup is reordered", () => {
+    const added = run(afterRoundOne(), [
+      {
+        type: "add-round",
+        setup: { format: "surrounded", centerId: null, exchangeSeconds: 90 },
+        prompts: [{ text: "Moved to the top", surprise: false }],
+      },
+      host,
+    ]);
+    const movedId = viewFor(added, host).lineup?.at(-1)?.id ?? "";
+    const reordered = run(added, [{ type: "move-round", roundId: movedId, toIndex: 0 }, host]);
+    for (const person of [host, alex, sam]) {
+      expect(viewFor(reordered, person).upNext).toEqual({ number: 2, format: "surrounded" });
+    }
+  });
+
+  it("gives away nothing of the next Round but its number and Format, to anyone not running the Room", () => {
+    for (const person of [alex, sam, stranger]) {
+      const seen = JSON.stringify(viewFor(afterRoundOne(), person));
+      expect(seen).not.toContain("A twist kept back");
+      expect(seen).not.toContain('"surprise"');
+      expect(seen).not.toContain("Coffee");
+      expect(seen).not.toContain('"Tea"');
+    }
   });
 
   it("tells a visitor at the door nothing about what's up next", () => {

@@ -17,6 +17,8 @@ watchEffect(async () => {
 
 /** The Room code in groups of five, easier to read out than ten letters in a row. */
 const codeGroups = computed(() => props.roomId.match(/.{1,5}/g) ?? [props.roomId]);
+/** The code as a screen reader should say it: one character at a time. */
+const spelled = computed(() => `Room code ${props.roomId.split("").join(" ")}`);
 
 const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 const copied = ref(false);
@@ -57,11 +59,17 @@ async function share() {
     </div>
     <div class="dr-invite__words">
       <p class="dr-invite__label">Room code</p>
-      <p class="dr-invite__code">{{ codeGroups.join(" ") }}</p>
+      <!-- Seen in two groups; heard one character at a time, so it can be typed. -->
+      <p class="dr-invite__code">
+        <span aria-hidden="true">{{ codeGroups.join(" ") }}</span>
+        <span class="sr-only">{{ spelled }}</span>
+      </p>
       <p class="dr-invite__label">Invite link</p>
       <p class="dr-invite__link">{{ url }}</p>
       <p class="dr-invite__actions">
-        <button type="button" @click="copy">{{ copied ? "Copied" : "Copy link" }}</button>
+        <button type="button" @click="copy">Copy link</button>
+        <!-- The announcer says it; this is for the eyes only, so it isn't heard twice. -->
+        <span v-if="copied" class="dr-invite__copied" aria-hidden="true">Copied</span>
         <button v-if="canShare" type="button" @click="share">Share</button>
       </p>
     </div>

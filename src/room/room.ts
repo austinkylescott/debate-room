@@ -309,7 +309,7 @@ export interface View {
   nextRoundId: string | null;
   /**
    * For everyone in a Live Room between Rounds, the Round "Start the Round" would start: its
-   * number in the Lineup and its Format, and nothing of the Round itself (its Prompts, Sides
+   * number in the order Rounds are played (as on the Stage) and its Format, and nothing of the Round itself (its Prompts, Sides
    * or Center). Null while a Round is being played, when none is left, and for visitors.
    */
   upNext: { number: number; format: Format } | null;
@@ -569,7 +569,9 @@ export function viewFor(state: RoomState, viewer: Actor): View {
 function upNext(state: RoomState): View["upNext"] {
   const round = nextRound(state.lineup, state.playedRoundIds);
   if (!round) return null;
-  return { number: state.lineup.rounds.indexOf(round) + 1, format: round.setup.format };
+  // Numbered in the order Rounds are played, as the Stage and the door number them, so a
+  // Round moved or removed after play never changes what "Round 2" means.
+  return { number: state.playedRoundIds.length + 1, format: round.setup.format };
 }
 
 /** Checks the shape of an intent received over the wire. Returns null if it isn't one. */

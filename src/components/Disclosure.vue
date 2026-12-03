@@ -2,16 +2,31 @@
 // A show-and-hide section (UI SDK's Collapsible): a 44px pill trigger with the app's own
 // marker, a round-tipped plus that drops its upright spoke to a minus while open.
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
+import { ref, watch } from "vue";
 
-defineProps<{
+const props = defineProps<{
   label: string;
-  /** Open at first: where the section holds the next thing to do. */
-  defaultOpen?: boolean;
+  /**
+   * Opens the section whenever this turns true (and at first, if it already is): the section
+   * now holds the next thing to do. Someone who closes it afterwards keeps it closed until it
+   * turns true again.
+   */
+  openWhen?: boolean;
+  /** Keeps what's inside (a half-typed draft) while it's folded away. */
+  keepMounted?: boolean;
 }>();
+
+const open = ref(Boolean(props.openWhen));
+watch(
+  () => props.openWhen,
+  (now, was) => {
+    if (now && !was) open.value = true;
+  },
+);
 </script>
 
 <template>
-  <Collapsible class="dr-disclosure" :default-open="defaultOpen">
+  <Collapsible v-model:open="open" class="dr-disclosure">
     <CollapsibleTrigger class="dr-disclosure__trigger">
       <svg class="dr-disclosure__marker" viewBox="0 0 16 16" aria-hidden="true">
         <path class="dr-disclosure__spoke" d="M2.5 8h11" />
@@ -19,7 +34,7 @@ defineProps<{
       </svg>
       {{ label }}
     </CollapsibleTrigger>
-    <CollapsiblePanel class="dr-disclosure__panel">
+    <CollapsiblePanel class="dr-disclosure__panel" :keep-mounted="keepMounted">
       <slot />
     </CollapsiblePanel>
   </Collapsible>

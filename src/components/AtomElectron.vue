@@ -18,7 +18,9 @@ const props = defineProps<{
   y: number;
   /** Their name, for the initials; or "+3" for the electron standing in for the rest. */
   name: string;
-  fill: "disagree" | "agree" | "surface" | "raised";
+  /** A pole, a ground layer, or one of the varying fills (never pink here) for an electron
+   *  whose colour means nothing but "a different person" (the green room). */
+  fill: "disagree" | "agree" | "surface" | "raised" | "mustard" | "teal" | "avocado" | "sky";
   mood?: Mood | null;
   hand?: number | null;
   speaking?: boolean;
