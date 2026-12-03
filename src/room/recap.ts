@@ -87,6 +87,13 @@ export interface RecapPrompt {
    */
   moodEvents: MoodRecapEvent[];
   moods: PromptMoodInsights;
+  /**
+   * Who changed their mind on the Prompt, in the order they first appear: on the Spectrum,
+   * anyone who ended nearest a different notch from where they locked in; in Middle Ground,
+   * anyone who ended on the other side of stepping in from where the reveal had them.
+   * Nobody in Surrounded, where nobody takes a position on the Prompt.
+   */
+  mindsChanged: string[];
 }
 
 export interface RecapSpectrum {
@@ -106,6 +113,11 @@ export interface RecapSpectrum {
   }[];
   /** The summary card: where people locked in, and where they ended up. Only once the Prompt ends. */
   summary: { before: Distribution; after: Distribution } | null;
+  /** The summary card person by person: where each locked in, and where they ended up. */
+  positions: {
+    before: Record<string, number | null>;
+    after: Record<string, number | null>;
+  } | null;
 }
 
 export interface RecapMiddleGround {
@@ -154,7 +166,8 @@ export type MoodRecapEvent = Extract<
 >;
 
 /** A Round as the events are read: its Prompts' Mood insights come once all are in. */
-type RoundSoFar = Omit<RecapRound, "prompts"> & { prompts: Omit<RecapPrompt, "moods">[] };
+type PromptSoFar = Omit<RecapPrompt, "moods" | "mindsChanged">;
+type RoundSoFar = Omit<RecapRound, "prompts"> & { prompts: PromptSoFar[] };
 
 /**
  * Builds the Recap's derived views from its events. Floor turns still running
@@ -218,7 +231,9 @@ export function summarizeRecap(events: RecapEvent[], now: number): RecapSummary 
           startedAt: event.at,
           endedAt: null,
           spectrum:
-            round.format === "spectrum" ? { revealed: null, moves: [], summary: null } : null,
+            round.format === "spectrum"
+              ? { revealed: null, moves: [], summary: null, positions: null }
+              : null,
           middleGround:
             round.format === "middle-ground" ? { revealed: null, steps: [], summary: null } : null,
           surrounded: round.format === "surrounded" ? { exchanges: [], summary: null } : null,
@@ -349,6 +364,7 @@ export function summarizeRecap(events: RecapEvent[], now: number): RecapSummary 
             before: distribution(Object.values(event.before)),
             after: distribution(Object.values(event.after)),
           };
+          prompt.spectrum.positions = { before: event.before, after: event.after };
         } else if (event.format === "middle-ground" && prompt.middleGround) {
           prompt.middleGround.summary = { sides: event.sides };
         } else if (event.format === "surrounded" && prompt.surrounded) {
@@ -377,6 +393,7 @@ export function summarizeRecap(events: RecapEvent[], now: number): RecapSummary 
     prompts: round.prompts.map((prompt) => ({
       ...prompt,
       moods: promptMoodInsights(prompt.moodEvents, positionChanges(prompt), nickname),
+      mindsChanged: mindsChanged(prompt),
     })),
   }));
 
@@ -401,7 +418,7 @@ export function summarizeRecap(events: RecapEvent[], now: number): RecapSummary 
  * about the exchange, not a change of stance, so its Prompts get Mood
  * timelines and Check-ins but no Mood links.
  */
-function positionChanges(prompt: Omit<RecapPrompt, "moods">): PositionChange[] {
+function positionChanges(prompt: PromptSoFar): PositionChange[] {
   const moved: PositionChange[] = (prompt.spectrum?.moves ?? [])
     .filter((m) => m.from === null || nearestNotch(m.from) !== nearestNotch(m.to))
     .map((m) => ({ at: m.at, personId: m.personId, kind: "moved", from: m.from, to: m.to }));
@@ -412,6 +429,24 @@ function positionChanges(prompt: Omit<RecapPrompt, "moods">): PositionChange[] {
     side: step.side,
   }));
   return [...moved, ...stepped];
+}
+
+/** Who ended a Prompt somewhere other than where they started it (RecapPrompt.mindsChanged). */
+function mindsChanged(prompt: PromptSoFar): string[] {
+  const spectrum = prompt.spectrum?.positions;
+  if (spectrum) {
+    return Object.keys(spectrum.after).filter((personId) => {
+      const [from, to] = [spectrum.before[personId], spectrum.after[personId]];
+      return from != null && to != null && nearestNotch(from) !== nearestNotch(to);
+    });
+  }
+  const revealed = prompt.middleGround?.revealed;
+  if (!revealed) return [];
+  const steppedIn = new Map(revealed.choices.map((c) => [c.personId, c.steppedIn ?? false]));
+  for (const step of prompt.middleGround!.steps) steppedIn.set(step.personId, step.steppedIn);
+  return revealed.choices
+    .filter((c) => (c.steppedIn ?? false) !== steppedIn.get(c.personId))
+    .map((c) => c.personId);
 }
 
 /** Who joined the Room and how, as the events tell it. */

@@ -558,6 +558,17 @@ describe("Rounds and Prompts in the Recap", () => {
     expect(second!.spectrum!.summary).toEqual({ before: [0, 0, 1, 0, 0], after: [0, 0, 1, 0, 0] });
   });
 
+  it("counts who changed their mind: ended nearest another notch than where they locked in", () => {
+    const [first, second] = summarizeRecap(playedRound(), 9_000).rounds[0]!.prompts;
+    // Alex locked in at Strongly Disagree and ended at Neutral; Sam stayed put.
+    expect(first!.mindsChanged).toEqual([ALEX]);
+    expect(first!.spectrum!.positions).toEqual({
+      before: { [ALEX]: 10, [SAM]: 90 },
+      after: { [ALEX]: 60, [SAM]: 90 },
+    });
+    expect(second!.mindsChanged).toEqual([]);
+  });
+
   it("keeps each Prompt's Mood events as they were recorded", () => {
     const [first] = summarizeRecap(playedRound(), 9_000).rounds[0]!.prompts;
     expect(first!.moodEvents).toEqual([
@@ -734,6 +745,22 @@ describe("Middle Ground in the Recap", () => {
         { name: "Dog people", steppedIn: 1, onSide: 1 },
       ],
     });
+  });
+
+  it("counts who ended the Prompt on the other side of stepping in from the reveal", () => {
+    const changed = wholeMiddleGroundRecap(
+      ...chosen,
+      [choose(true), sam, 3_500],
+      [advance, host, 3_700],
+    );
+    expect(summarizeRecap(changed, 9_000).rounds[0]!.prompts[0]!.mindsChanged).toEqual([SAM]);
+    const changedBack = wholeMiddleGroundRecap(
+      ...chosen,
+      [choose(true), sam, 3_500],
+      [choose(false), sam, 3_600],
+      [advance, host, 3_700],
+    );
+    expect(summarizeRecap(changedBack, 9_000).rounds[0]!.prompts[0]!.mindsChanged).toEqual([]);
   });
 
   it("ends a Prompt still hidden without giving away anyone's choice when the Room ends", () => {
