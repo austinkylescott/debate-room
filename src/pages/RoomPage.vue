@@ -16,10 +16,13 @@ import MiddleGroundStage from "../components/MiddleGroundStage.vue";
 import NicknameField from "../components/NicknameField.vue";
 import ParticipantLimitField from "../components/ParticipantLimitField.vue";
 import HostPinForm from "../components/HostPinForm.vue";
+import JoinAtom from "../components/JoinAtom.vue";
 import RecapPanel from "../components/RecapPanel.vue";
+import ShapeIcon from "../components/ShapeIcon.vue";
 import SpectrumStage from "../components/SpectrumStage.vue";
 import SurroundedStage from "../components/SurroundedStage.vue";
 import WaitingRoomList from "../components/WaitingRoomList.vue";
+import { FORMAT_GLYPH, shapeFill } from "../design/shapes";
 import { forgetHostSecret } from "../lib/device";
 import { provideFloorRings } from "../lib/floorRings";
 import { rejectedField } from "../lib/rejectedField";
@@ -51,7 +54,21 @@ const isFull = (capacity: { joined: number; limit: number } | undefined) =>
   capacity !== undefined && capacity.joined >= capacity.limit;
 const participantsFull = computed(() => isFull(view.value?.capacity));
 const spectatorsFull = computed(() => isFull(view.value?.spectatorCapacity));
+/** Every place taken, for Participants and Spectators: the door waits for one to open. */
+const roomFull = computed(() => participantsFull.value && spectatorsFull.value);
 const joinAs = ref<JoinRole>("participant");
+/** Who's inside, as counts: the door never names anyone but the Host. */
+const whoIsIn = computed(() => {
+  const joined = view.value?.capacity.joined ?? 0;
+  const watching = view.value?.spectatorCapacity.joined ?? 0;
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  if (joined === 0 && watching === 0) return "Nobody else has joined yet.";
+  const parts = [
+    joined > 0 ? count(joined, "Participant", "Participants") : null,
+    watching > 0 ? count(watching, "Spectator", "Spectators") : null,
+  ].filter(Boolean);
+  return `${parts.join(" and ")} ${joined + watching === 1 ? "is" : "are"} in.`;
+});
 /** Whether the Host is the Center of the next Round, and so has to be Playing it. */
 const hostIsNextCenter = computed(() => {
   const setup = nextRound.value?.round.setup;
@@ -100,6 +117,13 @@ watch(
     }
   },
 );
+
+// A full Room's door waits: when a place opens, the form comes back and says so.
+watch(roomFull, (full, was) => {
+  if (was && !full && you.value?.role === "visitor" && view.value?.phase === "live") {
+    announce("A place has opened. Pick a nickname to join.");
+  }
+});
 
 // A full Participant limit offers Spectator instead.
 watch(
@@ -394,15 +418,62 @@ function claimHostWithPin(pin: string) {
       <template v-else-if="view.phase === 'planning'">
         <LineupPreview :rounds="view.preview ?? []" :host="view.visitorHost" />
       </template>
-      <template v-else-if="view.phase === 'live'">
-        <h1>Join the Room</h1>
-        <Notice v-if="participantsFull && spectatorsFull" tone="warning">
-          This Room is full right now, for Participants and Spectators.
-        </Notice>
-        <Notice v-else-if="participantsFull" tone="warning">
-          The Participant places are all taken, but you can watch as a Spectator.
-        </Notice>
-        <form class="stack" @submit.prevent="join">
+      <div v-else-if="view.phase === 'live'" class="dr-join">
+        <div class="dr-join__welcome">
+          <JoinAtom
+            :host="view.visitorHost ?? ''"
+            :joined="view.capacity.joined"
+            :nickname="roomFull ? '' : nickname"
+          >
+            <h1 class="dr-join__title">You're invited to a Debate Room</h1>
+          </JoinAtom>
+          <p class="dr-join__lead">
+            <template v-if="view.visitorHost">
+              <strong class="dr-join__host">{{ view.visitorHost }}</strong> is hosting
+            </template>
+            <template v-else>This is</template>
+            a discussion show for friends on a call. {{ whoIsIn }}
+          </p>
+          <p class="dr-join__round">
+            <ShapeIcon
+              v-if="view.roundUnderWay"
+              :name="FORMAT_GLYPH[view.roundUnderWay.format]"
+              :fill="shapeFill(view.roundUnderWay.number, { pinkOnScreen: true })"
+              :size="32"
+            />
+            <span v-if="view.roundUnderWay">
+              <strong>
+                Round {{ view.roundUnderWay.number }} ·
+                {{ FORMAT_NAMES[view.roundUnderWay.format] }}
+              </strong>
+              is under way. Watch it now, or join as a Participant and take part from the next
+              Prompt.
+            </span>
+            <span v-else>
+              No Round is under way right now. Join, and you'll wait for the next one in the Waiting
+              Room.
+            </span>
+          </p>
+        </div>
+
+        <div v-if="roomFull" class="dr-join__act dr-join__wait">
+          <h2>The Room is full right now</h2>
+          <p>
+            All {{ view.capacity.limit }} Participant places and all
+            {{ view.spectatorCapacity.limit }} Spectator places are taken. Keep this page open: when
+            someone leaves, you can join from here.
+          </p>
+          <p class="dr-pulse">
+            <svg class="dr-pulse__dot" viewBox="-10 -10 20 20" aria-hidden="true">
+              <circle r="6" />
+            </svg>
+            Watching for a place to open…
+          </p>
+        </div>
+        <form v-else class="dr-join__act stack" @submit.prevent="join">
+          <Notice v-if="participantsFull" tone="warning">
+            The Participant places are all taken, but you can watch as a Spectator.
+          </Notice>
           <NicknameField v-model="nickname" :error="fieldError('nickname')" />
           <fieldset class="join-as">
             <legend :id="joinAsLegend" class="field__label">Join as</legend>
@@ -415,15 +486,15 @@ function claimHostWithPin(pin: string) {
               <ChoiceRadio value="participant" :disabled="participantsFull">
                 Participant
                 <template #hint>
-                  Take part in the Rounds · {{ view.capacity.joined }} of
+                  Take a position on each Prompt · {{ view.capacity.joined }} of
                   {{ view.capacity.limit }} joined
                 </template>
               </ChoiceRadio>
               <ChoiceRadio value="spectator" :disabled="spectatorsFull">
                 Spectator
                 <template #hint>
-                  Watch the Stage · {{ view.spectatorCapacity.joined }} of
-                  {{ view.spectatorCapacity.limit }} joined (Spectators have their own limit)
+                  Watch the Stage and share your Mood · {{ view.spectatorCapacity.joined }} of
+                  {{ view.spectatorCapacity.limit }} watching
                 </template>
               </ChoiceRadio>
             </RadioGroup>
@@ -435,7 +506,7 @@ function claimHostWithPin(pin: string) {
             Join
           </BusyButton>
         </form>
-      </template>
+      </div>
 
       <p v-if="!hostFormOpen" class="dr-card__foot">
         <span class="muted">Created this Room?</span>

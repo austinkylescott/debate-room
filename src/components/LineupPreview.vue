@@ -59,8 +59,8 @@ const billHeading = useId();
         <h1>This Room isn't open yet</h1>
       </div>
     </div>
-    <p class="dr-poster__pulse">
-      <svg class="dr-poster__pulse-dot" viewBox="-10 -10 20 20" aria-hidden="true">
+    <p class="dr-pulse">
+      <svg class="dr-pulse__dot" viewBox="-10 -10 20 20" aria-hidden="true">
         <circle r="6" />
       </svg>
       Watching for the Host to open the Room…
