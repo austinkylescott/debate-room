@@ -11,7 +11,7 @@ const sheets = import.meta.glob<string>("./components/*.css", {
 
 /** Each sanctioned use, by the selector that paints it. */
 const SANCTIONED: Record<string, string> = {
-  "button.primary": "the screen's one primary action",
+  "button.primary": "the page's one primary action",
   '.spectrum [data-slot="slider-thumb"]': "your position, while placing it is your move",
   ".mood-check-in.is-your-move .dr-timer-bar__stripe": "the Check-in, while it waits on you",
   ".dr-orbit__star": "your own notch",
