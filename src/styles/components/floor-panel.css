@@ -158,6 +158,15 @@
   text-overflow: ellipsis;
 }
 
+/* Who's next may take two lines, at its spaces. */
+.dr-floor__next {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 .dr-floor__label {
   color: var(--muted);
 }
@@ -172,23 +181,19 @@
   list-style: none;
 }
 
+/* The name wraps at its spaces onto a second line at most, its Mood running on after it. */
 .dr-floor__speaker {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
-  font: 400 20px/24px var(--font-display);
-}
-
-/* A long name wraps at its spaces onto a second line, never letter by letter. */
-.dr-floor__name {
   display: -webkit-box;
   min-width: 0;
   overflow: hidden;
+  font: 400 20px/24px var(--font-display);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  text-wrap: balance;
+}
+
+.dr-floor__mood {
+  white-space: nowrap;
 }
 
 /* The Count: Righteous 40/40, tabular, in a fixed-width box so the digits don't jitter. */

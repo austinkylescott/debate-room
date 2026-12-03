@@ -208,11 +208,15 @@ function takeBack() {
 
       <div class="dr-floor__who">
         <p class="dr-floor__label">On the Floor</p>
-        <p v-if="speaker" class="dr-floor__speaker">
-          <span class="dr-floor__name" :title="speaker.nickname">{{ speaker.nickname }}</span>
-          <span v-if="speakerMood" role="img" :aria-label="speakerMood.label">{{
-            speakerMood.emoji
-          }}</span>
+        <!-- The Mood runs on after the name, so a long first word keeps the whole line -->
+        <p v-if="speaker" class="dr-floor__speaker" :title="speaker.nickname">
+          <span class="dr-floor__name">{{ speaker.nickname }}</span>
+          <template v-if="speakerMood">
+            {{ " "
+            }}<span class="dr-floor__mood" role="img" :aria-label="speakerMood.label">{{
+              speakerMood.emoji
+            }}</span>
+          </template>
         </p>
         <p v-else class="dr-floor__speaker">No one yet</p>
         <!-- Everyone else with the Floor, ringed here unless a diagram or seat rings them -->
