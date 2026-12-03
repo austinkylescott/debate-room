@@ -189,7 +189,7 @@ describe("a dropped connection", () => {
       await nextTick();
       await nextTick();
       expect(wrapper.text()).toContain("Join the Room");
-      expect(wrapper.get('[role="status"]').text()).toContain("Reconnecting to the Room…");
+      expect(wrapper.get(".dr-reconnecting").text()).toContain("Reconnecting to the Room…");
       expect(document.title).toBe("Reconnecting… · Debate Room");
       await vi.advanceTimersByTimeAsync(9000);
       await button(wrapper, "Try again").trigger("click");

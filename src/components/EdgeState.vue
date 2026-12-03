@@ -10,7 +10,7 @@ defineProps<{ motif?: GlyphName; heading?: string }>();
 </script>
 
 <template>
-  <section class="card dr-edge">
+  <section class="dr-card dr-edge">
     <slot name="motif">
       <ShapeIcon v-if="motif" :name="motif" :size="160" class="dr-edge__motif" />
     </slot>
