@@ -22,7 +22,7 @@
     grid-template-columns: minmax(0, 560px) minmax(0, 26rem);
     justify-content: center;
     align-items: start;
-    gap: var(--space-8) 64px;
+    gap: var(--space-8) calc(2 * var(--space-8));
   }
 
   .dr-front__aside {

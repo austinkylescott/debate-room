@@ -5,9 +5,9 @@
  * the wide left, and the side zone (invite, Waiting Room, Lineup, settings; the Recap
  * Prompt by Prompt) sits beside it at a phone column's width, so what's in it keeps the
  * measure it was drawn for. Planning flips the widths: the Lineup being built is the work,
- * so it takes the wide side and the Open the Room card the narrow one. A zone with nothing
- * in it (a Participant between Rounds has no Stage) folds away, and the other keeps a
- * phone column.
+ * so it takes the wide side and the Open the Room card the narrow one. With one zone only
+ * (.dr-zones--one: a Participant between Rounds has no Stage zone, an Ended Room no Recap
+ * yet), it keeps a phone column.
  */
 .dr-zones,
 .dr-zones__stage,
@@ -16,11 +16,6 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-}
-
-.dr-zones__stage:empty,
-.dr-zones__side:empty {
-  display: none;
 }
 
 @media (min-width: 1024px) {
@@ -35,7 +30,7 @@
     grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   }
 
-  .dr-zones:has(> :empty) {
+  .dr-zones--one {
     grid-template-columns: minmax(0, 560px);
     justify-content: center;
   }
