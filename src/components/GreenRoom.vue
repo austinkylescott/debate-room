@@ -41,7 +41,11 @@ const glyphFill = computed(() => shapeFill(props.upNext?.number ?? 0, { pinkOnSc
 <template>
   <div ref="diagram" class="dr-green-room" :style="vars">
     <svg class="dr-green-room__drawing" :viewBox="viewBox" aria-hidden="true">
-      <circle class="dr-green-room__spectator-ring" :r="GREEN_ROOM.spectatorRing" />
+      <circle
+        v-if="spectators.length"
+        class="dr-green-room__spectator-ring"
+        :r="GREEN_ROOM.spectatorRing"
+      />
       <circle class="dr-green-room__shell" :r="GREEN_ROOM.shell" />
       <template v-for="(electron, i) in layout.spectators" :key="`s${i}`">
         <AtomElectron
