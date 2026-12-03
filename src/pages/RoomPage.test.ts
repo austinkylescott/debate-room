@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // A visitor at the Room's door: joining checks the nickname in the page and shows it's
 // waiting on the Room, and the Host PIN form hands focus back to "I'm the Host" on Back.
-import { mount } from "@vue/test-utils";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { nextTick, ref, shallowRef } from "vue";
 import type { Intent, Rejection, View } from "../room/room";
@@ -15,10 +15,26 @@ const room = {
   reconnect: vi.fn(),
 };
 
+// Announcements are watched on their way to UI SDK's announcer, which still gets them.
+const announced = vi.hoisted(() => vi.fn());
+vi.mock("@ui-sdk/core", async (importOriginal) => {
+  const core = await importOriginal<typeof import("@ui-sdk/core")>();
+  return {
+    ...core,
+    announce: (...args: Parameters<typeof core.announce>) => {
+      announced(...args);
+      core.announce(...args);
+    },
+  };
+});
+
 // The Room's connection is the boundary: everything on this side of it is real.
 vi.mock("../lib/useRoom", () => ({ useRoom: () => room }));
 
 const { default: RoomPage } = await import("./RoomPage.vue");
+
+// Each test's page goes away with it, so it doesn't keep reacting to the next test's Room.
+enableAutoUnmount(afterEach);
 
 const liveVisitorView: View = {
   phase: "live",
@@ -138,29 +154,48 @@ describe("the Preview opening into Join", () => {
     preview: [{ id: "r1", setup: { format: "spectrum" }, prompts: [] }],
     previewHost: "Robin",
   };
+  const OPEN = "The Room is open. Pick a nickname to join.";
+  const roomOpenAnnouncements = () => announced.mock.calls.filter(([text]) => text === OPEN);
 
-  /** What the polite live region says, once its short delay has passed. */
-  async function politelySaid() {
-    await new Promise((r) => setTimeout(r, 150));
-    return document.querySelector('[aria-live="polite"][data-ui-sdk-announcer]')?.textContent ?? "";
-  }
+  beforeEach(() => announced.mockClear());
 
-  it("tells screen readers, politely, that the Room is open and they can join", async () => {
+  it("tells screen readers, politely and once, that the Room is open and they can join", async () => {
     room.view.value = planningVisitorView;
     const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
     await settle();
     expect(wrapper.text()).toContain("This Room isn't open yet");
-    expect(await politelySaid()).toBe("");
+    expect(roomOpenAnnouncements()).toEqual([]);
 
     room.view.value = liveVisitorView;
     await settle();
     expect(wrapper.text()).toContain("Join the Room");
-    expect(await politelySaid()).toBe("The Room is open. Pick a nickname to join.");
+    room.view.value = { ...liveVisitorView, capacity: { joined: 2, limit: 15 } };
+    await settle();
+    expect(roomOpenAnnouncements()).toHaveLength(1);
+    // Polite is the announcer's default: it waits for a pause, never interrupts.
+    expect(roomOpenAnnouncements()[0]?.[1]?.priority).not.toBe("assertive");
   });
 
   it("says nothing to someone who arrives once the Room is already open", async () => {
     visit();
     await settle();
-    expect(await politelySaid()).toBe("");
+    expect(roomOpenAnnouncements()).toEqual([]);
+  });
+
+  it("says nothing to the Host or a Participant when the Room opens", async () => {
+    for (const you of [
+      { role: "host", personId: "host", nickname: "Robin" },
+      { role: "participant", personId: "p1", nickname: "Ada" },
+    ] as const) {
+      announced.mockClear();
+      const inRoom = { ...liveVisitorView, you, waitingRoom: { people: [], spectators: [] } };
+      room.view.value = { ...inRoom, phase: "planning" };
+      const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+      await settle();
+      room.view.value = inRoom;
+      await settle();
+      expect(roomOpenAnnouncements()).toEqual([]);
+      wrapper.unmount();
+    }
   });
 });

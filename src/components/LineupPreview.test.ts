@@ -44,7 +44,10 @@ describe("the Preview", () => {
     const wrapper = poster();
     expect(wrapper.get("h1").text()).toBe("This Room isn't open yet");
     expect(wrapper.text()).toContain("Watching for the Host to open the Room…");
-    expect(wrapper.text()).toContain("turns into Join by itself");
+    expect(wrapper.text()).toContain(
+      "It lets you in by itself: pick a nickname when the Room opens.",
+    );
+    expect(wrapper.text()).not.toContain("Planning");
   });
 
   it("names Debate Room and the Host", () => {
@@ -62,7 +65,8 @@ describe("the Preview", () => {
     const wrapper = poster();
     const heading = wrapper.findAll("h2").find((h) => h.text().startsWith("The Lineup"))!;
     expect(accessibleText(heading.element)).toBe("The Lineup");
-    expect(wrapper.text()).toContain("3 Rounds · 2 Surprises tonight");
+    expect(wrapper.get(".dr-bill__count").text()).toBe("3 Rounds");
+    expect(wrapper.get(".dr-bill__surprises").text()).toBe("2 Surprises tonight");
   });
 
   it("bills each Round with its number, its Format and what the Format is", () => {
@@ -84,14 +88,17 @@ describe("the Preview", () => {
     expect(wrapper.text()).toContain("Pineapple belongs on pizza");
     const sealed = wrapper.findAll(".dr-bill__prompt.is-surprise");
     expect(sealed).toHaveLength(2);
-    for (const row of sealed) expect(accessibleText(row.element)).toBe("Surprise Prompt");
+    for (const row of sealed) {
+      expect(accessibleText(row.element)).toBe("Surprise Prompt, revealed when it's played");
+    }
   });
 
   it("counts one Round and one Surprise in the singular, and leaves out no Surprises", () => {
     const one: PreviewRound[] = [
       { id: "r1", setup: { format: "spectrum" }, prompts: [{ id: "a", surprise: true }] },
     ];
-    expect(poster(one).text()).toContain("1 Round · 1 Surprise tonight");
+    expect(poster(one).get(".dr-bill__count").text()).toBe("1 Round");
+    expect(poster(one).get(".dr-bill__surprises").text()).toBe("1 Surprise tonight");
     const none: PreviewRound[] = [
       {
         id: "r1",

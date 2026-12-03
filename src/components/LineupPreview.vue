@@ -25,13 +25,8 @@ const surprises = computed(() =>
   props.rounds.reduce((n, round) => n + round.prompts.filter((p) => p.surprise).length, 0),
 );
 
-/** "3 Rounds · 2 Surprises tonight": the bill's count, beside its heading, never inside it. */
-const billCount = computed(() => {
-  const rounds = plural(props.rounds.length, "Round", "Rounds");
-  return surprises.value > 0
-    ? `${rounds} · ${plural(surprises.value, "Surprise", "Surprises")} tonight`
-    : rounds;
-});
+/** The bill's count of Rounds, beside its heading, never inside it. */
+const roundCount = computed(() => plural(props.rounds.length, "Round", "Rounds"));
 
 // Pink stays off the page, so its shapes never break the one-pink rule as the bill grows.
 // The shell's electron is mustard; the Rounds' badges and glyphs step on from it.
@@ -61,7 +56,6 @@ const billHeading = useId();
         </g>
       </svg>
       <div class="dr-poster__calm">
-        <p class="dr-poster__tag"><span class="dr-tag">Planning</span></p>
         <h1>This Room isn't open yet</h1>
       </div>
     </div>
@@ -72,25 +66,28 @@ const billHeading = useId();
       Watching for the Host to open the Room…
     </p>
 
+    <p class="dr-poster__lead">
+      Keep this page open. It lets you in by itself: pick a nickname when the Room opens.
+    </p>
     <p v-if="host" class="dr-poster__lead">
-      <strong class="dr-poster__host" :title="host">{{ host }}</strong> is hosting a Debate Room: a
-      discussion show for friends on a call. Each Round has its own Format, and every Prompt asks
-      you to take a position.
+      <strong class="dr-poster__host">{{ host }}</strong> is hosting a Debate Room: a discussion
+      show for friends on a call.
     </p>
     <p v-else class="dr-poster__lead">
-      This is a Debate Room: a discussion show for friends on a call. Each Round has its own Format,
-      and every Prompt asks you to take a position.
-    </p>
-    <p class="dr-poster__lead">
-      Keep this page open. When the Host opens the Room, it turns into Join by itself: pick a
-      nickname and come in as a Participant or a Spectator.
+      This is a Debate Room: a discussion show for friends on a call.
     </p>
 
     <section class="dr-bill" :aria-labelledby="billHeading">
       <header class="dr-bill__header">
         <h2 :id="billHeading">The Lineup</h2>
-        <p v-if="rounds.length > 0" class="dr-bill__count">{{ billCount }}</p>
+        <p v-if="rounds.length > 0" class="dr-bill__count">{{ roundCount }}</p>
       </header>
+      <p v-if="surprises > 0" class="dr-bill__surprises">
+        <svg class="dr-bill__sparkle" viewBox="-50 -50 100 100" aria-hidden="true">
+          <path :d="SPARKLE" />
+        </svg>
+        {{ plural(surprises, "Surprise", "Surprises") }} tonight
+      </p>
       <p v-if="rounds.length === 0" class="dr-bill__empty">
         The Host hasn't planned any Rounds yet.
       </p>
@@ -137,10 +134,14 @@ const billHeading = useId();
                 <span class="dr-bill__prompt-text">{{ prompt.text }}</span>
               </template>
               <template v-else>
-                <svg class="dr-bill__seal" viewBox="-50 -50 100 100" aria-hidden="true">
+                <svg class="dr-bill__sparkle" viewBox="-50 -50 100 100" aria-hidden="true">
                   <path :d="SPARKLE" />
                 </svg>
-                <span class="dr-bill__prompt-text">Surprise Prompt</span>
+                <span class="dr-bill__sealed">
+                  <span class="dr-bill__prompt-text">Surprise Prompt</span>
+                  <span class="sr-only">, </span>
+                  <span class="dr-bill__seal-note">revealed when it's played</span>
+                </span>
               </template>
             </li>
           </ol>

@@ -16,9 +16,9 @@ export const FORMAT_NAMES: Record<Format, string> = {
 /** Each Format in one line, for strangers reading the Preview. */
 export const FORMAT_BLURBS: Record<Format, string> = {
   spectrum:
-    "Everyone places themselves from Strongly Disagree to Strongly Agree, hidden until the reveal.",
+    "Everyone Playing places themselves from Strongly Disagree to Strongly Agree, hidden until the reveal.",
   "middle-ground":
-    "Everyone picks a Side, then chooses whether to step into the middle, hidden until the reveal.",
+    "Everyone Playing picks a Side, then chooses whether to step into the middle, hidden until the reveal.",
   surrounded:
     "One Center defends the Prompts while Challengers take the Chair, one Exchange at a time.",
 };
