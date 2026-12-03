@@ -118,11 +118,15 @@
   fill: var(--agree);
 }
 
-/* The you star, on the mark's upper-right rim like on an electron. */
+/* The you star, on the mark's upper-right rim like on an electron, on a ground disc so it
+   stays clear of the starburst's spokes. */
 .dr-notch-row__you {
   position: absolute;
-  top: -4px;
-  right: -6px;
+  top: -12px;
+  right: -14px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--surface);
 }
 
 .dr-notch-row__label {
