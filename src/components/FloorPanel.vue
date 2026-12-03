@@ -204,13 +204,14 @@ function takeBack() {
       </svg>
 
       <div class="dr-floor__who">
-        <p class="dr-floor__label">{{ speaker ? "On the Floor" : "No one has the Floor" }}</p>
+        <p class="dr-floor__label">On the Floor</p>
         <p v-if="speaker" class="dr-floor__speaker">
           <span class="dr-floor__name" :title="speaker.nickname">{{ speaker.nickname }}</span>
           <span v-if="speakerMood" role="img" :aria-label="speakerMood.label">{{
             speakerMood.emoji
           }}</span>
         </p>
+        <p v-else class="dr-floor__speaker">No one yet</p>
         <p v-if="floor.holders.length > 1" class="dr-floor__more">
           and {{ floor.holders.length - 1 }} more
         </p>

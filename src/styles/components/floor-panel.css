@@ -36,6 +36,14 @@
   overflow: visible;
 }
 
+/* On a phone the kidney reaches into the card's padding, like a print laid over the card's
+   edge, so the name beside it has room. */
+@media (max-width: 480px) {
+  .dr-floor__atom {
+    margin-left: calc(-1 * var(--space-4) + var(--space-1));
+  }
+}
+
 .dr-floor__kidney {
   fill: var(--floor-fill);
 }
@@ -199,16 +207,30 @@
 
 .dr-floor__give {
   max-width: 100%;
+  min-width: 0;
 }
 
 .dr-floor__give-name {
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .dr-floor__timer-field {
-  flex-basis: 100%;
+  flex: 0 1 200px;
+}
+
+/* Wider than a phone, the strip and its actions centre under the Prompt, as the diagrams do. */
+@media (min-width: 481px) {
+  .dr-floor--stage .dr-floor__strip,
+  .dr-floor--stage .dr-floor__actions {
+    justify-content: center;
+  }
+
+  .dr-floor--stage .dr-floor__who {
+    flex: 0 1 220px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

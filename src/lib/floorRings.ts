@@ -67,14 +67,18 @@ export function useRingsDrawn(): ComputedRef<ReadonlySet<string>> {
 }
 
 /**
- * Floor marks for a Stage's diagrams and seats: no ring for the speaker the Floor's nucleus
- * already rings.
+ * Floor marks for a Stage's diagrams and seats, and the rows under them: no ring for the
+ * speaker the Floor's nucleus already rings, and no raised-hand diamonds, since the queue
+ * shows once, on the Floor's outer orbit right under the Prompt.
  */
 export function useDiagramMarks(
   floor: () => FloorView | null | undefined,
 ): ComputedRef<(personId: string) => FloorMarks> {
   const rings = inject(KEY, null);
-  return computed(() => ringOnce(floorMarks(floor() ?? null), rings?.led.value ?? NONE));
+  return computed(() => {
+    const marks = ringOnce(floorMarks(floor() ?? null), rings?.led.value ?? NONE);
+    return (personId) => ({ ...marks(personId), hand: null });
+  });
 }
 
 /** Floor marks for a row: no ring for anyone a nucleus, diagram or seat already rings. */
