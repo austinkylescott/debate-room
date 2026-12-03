@@ -1,0 +1,37 @@
+/* The Stage: a Surrounded Round (SurroundedStage). The atom above carries the Exchange
+   (atoms.css); here are the line that explains it, your part, and the Host's controls. */
+
+/* One line under the atom: who's who, what an Exchange is, how it ends. */
+.dr-surrounded__line {
+  max-width: 34rem;
+  margin: 0 auto 16px;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.dr-surrounded__yours {
+  margin-bottom: 16px;
+}
+
+/* The Host's controls, the most used first. Ending the Prompt stands apart under a hairline,
+   so it's never pressed for "End this Exchange", and it asks first. */
+.dr-surrounded__host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.dr-surrounded__end {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.dr-surrounded__end.is-over {
+  display: block;
+  padding-top: 0;
+  border-top: 0;
+}

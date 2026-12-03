@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useDiagramMarks, useDrawsRings } from "../lib/floorRings";
+import { ask } from "../lib/ask";
+import { useDiagramMarks } from "../lib/floorRings";
+import { surroundedLine } from "../lib/surroundedCopy";
 import type { FloorView, Intent, StageView } from "../room/room";
 import type { ExchangeEnd, Yielder } from "../room/surrounded";
-import Electron from "./Electron.vue";
 import MoodPanel from "./MoodPanel.vue";
 import PromptAmoeba from "./PromptAmoeba.vue";
 import SelectField from "./SelectField.vue";
 import SurroundedAtom from "./SurroundedAtom.vue";
-import Timer from "./Timer.vue";
 
 const props = defineProps<{
   stage: Extract<StageView, { format: "surrounded" }>;
@@ -35,6 +35,11 @@ const canVote = computed(
 const over = computed(() => surrounded.value.step === "summary");
 const checkInOpen = computed(() => props.stage.checkIn?.status === "open");
 
+/** The line under the atom: who's who, what an Exchange is and how it ends. */
+const line = computed(() => surroundedLine(surrounded.value, props.personId));
+/** The Challenger in the Chair, by first name, for the vote button. */
+const challengerName = computed(() => chair.value?.challenger.nickname.split(/\s+/)[0] ?? "");
+
 const ENDED_BY: Record<ExchangeEnd, string> = {
   timer: "Time ran out",
   vote: "Voted out",
@@ -51,18 +56,8 @@ function endedLabel(endedBy: ExchangeEnd, yieldedBy?: Yielder): string {
     : ENDED_BY[endedBy];
 }
 
-/** Someone's current Mood, shown on their electron. */
-const moodOf = (personId: string) => props.stage.moods[personId] ?? null;
-
+// The atom draws everyone once, each with their Floor ring (SurroundedAtom reports them).
 const marks = useDiagramMarks(() => props.floor);
-// The Center's and the Chair's seats carry their Floor rings (the atom above leaves them off).
-useDrawsRings(() =>
-  over.value
-    ? []
-    : [surrounded.value.center?.personId, chair.value?.challenger.personId].filter(
-        (id): id is string => Boolean(id),
-      ),
-);
 
 const centerChoices = computed(() =>
   props.stage.surrounded.challengers.map((person) => ({
@@ -86,12 +81,22 @@ function send(intent: Intent) {
   emit("send", intent);
 }
 
-const advanceLabel = computed(() => {
-  if (!over.value) return "End this Prompt";
-  return props.stage.promptNumber < props.stage.promptCount
-    ? "Next Prompt"
-    : "Back to the Waiting Room";
-});
+/** Ending the Prompt mid-Round can't be undone, so the Host is asked first. */
+async function endPrompt() {
+  const yes = await ask({
+    title: "End this Prompt?",
+    description: chair.value
+      ? `${chair.value.challenger.nickname}'s Exchange ends with it, and nobody else takes the Chair on this Prompt.`
+      : "Nobody else takes the Chair on this Prompt.",
+    confirmLabel: "End this Prompt",
+    cancelLabel: "Keep going",
+  });
+  if (yes) send({ type: "advance" });
+}
+
+const nextLabel = computed(() =>
+  props.stage.promptNumber < props.stage.promptCount ? "Next Prompt" : "Back to the Waiting Room",
+);
 </script>
 
 <template>
@@ -106,71 +111,32 @@ const advanceLabel = computed(() => {
     <slot name="floor" />
 
     <template v-if="!over">
-      <!-- The Center as the nucleus, the Chair on its bond, the Challengers on the shell -->
+      <!-- The atom carries the Exchange: the Center, the Chair, the timer and the votes -->
       <SurroundedAtom
         :surrounded="surrounded"
         :moods="stage.moods"
         :marks="marks"
         :you-id="personId"
       />
-
-      <!-- The Center and the Chair, by name, with the Exchange timer and the votes -->
-      <div class="pair surrounded">
-        <div class="seat">
-          <p class="eyebrow">Center</p>
-          <Electron
-            v-if="surrounded.center"
-            :name="surrounded.center.nickname"
-            size="lg"
-            :mood="moodOf(surrounded.center.personId)"
-            v-bind="marks(surrounded.center.personId)"
-          />
-          <p v-else class="muted">Waiting for a Center to step up</p>
-        </div>
-        <div class="seat">
-          <p class="eyebrow">The Chair</p>
-          <template v-if="chair">
-            <Electron
-              :name="chair.challenger.nickname"
-              size="lg"
-              :mood="moodOf(chair.challenger.personId)"
-              v-bind="marks(chair.challenger.personId)"
-            />
-            <Timer
-              class="exchange-timer"
-              :ends-at="chair.endsAt"
-              :total-seconds="(chair.endsAt - chair.startedAt) / 1000"
-              label="Exchange time"
-            />
-            <p class="small">
-              Votes to remove: {{ chair.votes.length }} of {{ chair.votesNeeded }} needed
-              <template v-if="chair.votes.length">
-                ({{ chair.votes.map((v) => v.nickname).join(", ") }})
-              </template>
-            </p>
-          </template>
-          <p v-else class="muted">Empty</p>
-        </div>
-      </div>
+      <p class="dr-surrounded__line">{{ line }}</p>
 
       <!-- Your part -->
-      <div v-if="playing" class="stack">
-        <template v-if="!surrounded.center">
-          <button class="primary" type="button" @click="send({ type: 'volunteer-center' })">
-            Step up as the Center
-          </button>
-        </template>
-        <template v-else-if="isCenter">
-          <p class="muted">You're the Center: defend the Prompt.</p>
-          <button v-if="chair" type="button" @click="send({ type: 'yield-chair' })">
-            Yield this Exchange
-          </button>
-        </template>
-        <template v-else-if="inChair">
-          <p class="muted">You have the chair. Make your case.</p>
-          <button type="button" @click="send({ type: 'yield-chair' })">Yield the Chair</button>
-        </template>
-        <template v-else>
+      <div v-if="playing" class="stack dr-surrounded__yours">
+        <button
+          v-if="!surrounded.center"
+          class="primary"
+          type="button"
+          @click="send({ type: 'volunteer-center' })"
+        >
+          Step up as the Center
+        </button>
+        <button v-else-if="isCenter && chair" type="button" @click="send({ type: 'yield-chair' })">
+          Yield this Exchange
+        </button>
+        <button v-else-if="inChair" type="button" @click="send({ type: 'yield-chair' })">
+          Yield the Chair
+        </button>
+        <template v-else-if="!isCenter">
           <button
             v-if="!chair && !onCooldown"
             class="primary"
@@ -180,34 +146,28 @@ const advanceLabel = computed(() => {
             Take the Chair
           </button>
           <p v-else-if="!chair" class="muted">
-            You just had the Chair. Someone else needs a turn first.
+            You just had the Chair: it's yours again once someone else has had it.
           </p>
           <button
             v-if="canVote"
             type="button"
-            :class="{ danger: !youVoted }"
             @click="send({ type: 'vote-remove', remove: !youVoted })"
           >
-            {{ youVoted ? "Take back your vote" : "Vote to remove the Challenger" }}
+            {{ youVoted ? "Take back your vote" : `Vote ${challengerName} out` }}
           </button>
         </template>
       </div>
       <p v-else-if="isSpectator" class="muted">
-        You're a Spectator: you watch the Chair and the votes.
+        You're a Spectator: watch the Exchanges and the votes.
       </p>
       <p v-else-if="!isHost" class="muted">
         You joined mid-Prompt: you'll be in from the next one.
       </p>
 
-      <p v-if="surrounded.cooldown && !onCooldown" class="muted small">
-        {{ surrounded.cooldown.nickname }} just had the Chair and waits for someone else's turn.
+      <p v-if="surrounded.cooldown && !onCooldown && !chair" class="muted small">
+        {{ surrounded.cooldown.nickname }} just had the Chair, and can take it again once someone
+        else has had it.
       </p>
-
-      <ul v-if="surrounded.exchanges.length" class="moves small">
-        <li v-for="(exchange, i) in surrounded.exchanges" :key="i">
-          {{ exchange.nickname }}: {{ endedLabel(exchange.endedBy, exchange.yieldedBy) }}
-        </li>
-      </ul>
     </template>
 
     <MoodPanel :stage="stage" :person-id="personId" @send="send" />
@@ -226,20 +186,16 @@ const advanceLabel = computed(() => {
           </tr>
         </tbody>
       </table>
-      <p v-else class="muted">Nobody took the chair.</p>
+      <p v-else class="muted">Nobody took the Chair.</p>
     </template>
 
-    <!-- Host controls -->
-    <div v-if="isHost" class="host-controls stack">
-      <template v-if="!over">
+    <!-- Host controls: the most used first; ending the Prompt set apart, and asked first -->
+    <div v-if="isHost" class="dr-surrounded__host">
+      <div v-if="!over" class="stack">
+        <button v-if="chair" type="button" @click="send({ type: 'end-exchange' })">
+          End this Exchange
+        </button>
         <!-- Pick someone and it's sent; the select goes back to its placeholder. -->
-        <SelectField
-          :label="surrounded.center ? 'Replace the Center' : 'Pick the Center'"
-          placeholder="Choose someone"
-          :options="centerChoices"
-          :model-value="null"
-          @update:model-value="(id) => id && send({ type: 'choose-center', personId: id })"
-        />
         <SelectField
           v-if="surrounded.center"
           label="Put in the Chair"
@@ -248,30 +204,20 @@ const advanceLabel = computed(() => {
           :model-value="null"
           @update:model-value="(id) => id && send({ type: 'seat-challenger', personId: id })"
         />
-        <button v-if="chair" type="button" @click="send({ type: 'end-exchange' })">
-          End this Exchange
+        <SelectField
+          :label="surrounded.center ? 'Replace the Center' : 'Pick the Center'"
+          placeholder="Choose someone"
+          :options="centerChoices"
+          :model-value="null"
+          @update:model-value="(id) => id && send({ type: 'choose-center', personId: id })"
+        />
+      </div>
+      <div v-if="!checkInOpen" class="dr-surrounded__end" :class="{ 'is-over': over }">
+        <button v-if="!over" type="button" @click="endPrompt">End this Prompt</button>
+        <button v-else class="primary" type="button" @click="send({ type: 'advance' })">
+          {{ nextLabel }}
         </button>
-      </template>
-      <button
-        v-if="!checkInOpen"
-        :class="{ primary: over }"
-        type="button"
-        @click="send({ type: 'advance' })"
-      >
-        {{ advanceLabel }}
-      </button>
+      </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.surrounded .seat {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.75rem;
-  text-align: center;
-}
-.exchange-timer {
-  margin: 0.25rem 0;
-}
-</style>

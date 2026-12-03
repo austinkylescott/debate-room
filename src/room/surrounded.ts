@@ -1,7 +1,7 @@
 // Surrounded: the rules of a Surrounded Round. One Center defends the Prompts
 // for the whole Round; the other people Playing are Challengers, who race to
 // take the chair for a timed exchange with the Center. An exchange ends when
-// its timer runs out, when a majority of the Challengers not in the chair vote
+// its timer runs out, when a majority of the Challengers not in the Chair vote
 // to remove the Challenger, when the Center or the Challenger yields, or when
 // the Host ends it. Nothing is hidden. Pure and dependency-free like the rest of
 // the Room module.
@@ -149,7 +149,7 @@ export function becomeCenter(surrounded: Surrounded, personId: string): Outcome 
   // A Challenger in the chair who becomes the Center can't argue with themselves.
   const { chair } = surrounded.prompt;
   if (chair?.challengerId === personId) {
-    return refuse("center-cant-challenge", "Leave the chair before stepping up as the Center.");
+    return refuse("center-cant-challenge", "Leave the Chair before stepping up as the Center.");
   }
   return unchangedExchanges({ ...surrounded, centerId: personId });
 }
@@ -189,10 +189,13 @@ export function takeChair(surrounded: Surrounded, personId: string, now: number)
   if (check) return check;
   const { prompt } = surrounded;
   if (prompt.chair) {
-    return refuse("chair-taken", "Someone else got to the chair first.");
+    return refuse("chair-taken", "Someone else got to the Chair first.");
   }
   if (prompt.cooldownId === personId) {
-    return refuse("chair-cooldown", "You just had the chair. Someone else needs a turn first.");
+    return refuse(
+      "chair-cooldown",
+      "You just had the Chair: it's yours again once someone else has had it.",
+    );
   }
   return seated(surrounded, personId, now, null);
 }
@@ -220,7 +223,7 @@ export function voteToRemove(surrounded: Surrounded, personId: string, remove: b
   const chair = prompt.chair;
   if (!chair) return NO_EXCHANGE;
   if (!voters(surrounded).includes(personId)) {
-    return refuse("cant-vote", "Only Challengers not in the chair vote to remove the Challenger.");
+    return refuse("cant-vote", "Only Challengers not in the Chair vote to remove the Challenger.");
   }
   if (chair.votes.includes(personId) === remove) return unchangedExchanges(surrounded);
   const votes = chair.votes.filter((id) => id !== personId);
@@ -241,7 +244,7 @@ export function yieldExchange(surrounded: Surrounded, personId: string): Outcome
         ? "challenger"
         : null;
   if (yieldedBy === null) {
-    return refuse("cant-yield", "Only the Center or the Challenger in the chair can yield.");
+    return refuse("cant-yield", "Only the Center or the Challenger in the Chair can yield.");
   }
   return endExchange(surrounded, { challengerId: chair.challengerId, endedBy: "yield", yieldedBy });
 }
@@ -360,10 +363,10 @@ function checkChallenger(surrounded: Surrounded, personId: string): Outcome | nu
   if (!prompt.playing.includes(personId)) return NOT_PLAYING;
   if (prompt.step === "summary") return EXCHANGES_OVER;
   if (surrounded.centerId === null) {
-    return refuse("no-center", "The chair opens once the Round has its Center.");
+    return refuse("no-center", "The Chair opens once the Round has its Center.");
   }
   if (surrounded.centerId === personId) {
-    return refuse("center-cant-challenge", "The Center defends: they don't take the chair.");
+    return refuse("center-cant-challenge", "The Center defends: they don't take the Chair.");
   }
   return null;
 }
@@ -449,6 +452,6 @@ const NOT_PLAYING = refuse(
   "You're not Playing this Prompt. You'll be in from the next one.",
 );
 
-const NO_EXCHANGE = refuse("no-exchange", "Nobody is in the chair right now.");
+const NO_EXCHANGE = refuse("no-exchange", "Nobody is in the Chair right now.");
 
 const EXCHANGES_OVER = refuse("exchanges-over", "This Prompt is over.");

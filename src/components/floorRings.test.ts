@@ -183,7 +183,7 @@ describe("the Floor's rings on Surrounded", () => {
     },
   } as unknown as Extract<StageView, { format: "surrounded" }>;
 
-  it("rings the Center at the nucleus and the Chair on its seat, once each", async () => {
+  it("rings the Center at the Floor's nucleus and the Chair on the atom, once each", async () => {
     const floor = floorOf("p1", "p2");
     page(() =>
       h(
@@ -198,7 +198,8 @@ describe("the Floor's rings on Surrounded", () => {
     expect(document.querySelectorAll(".dr-floor__atom .dr-atom-electron__speaking")).toHaveLength(
       1,
     );
-    expect(ringedRows(".seat")).toEqual(["p2"]);
+    // The atom draws the Center without a ring (the Floor's nucleus has it) and rings the Chair.
+    expect(document.querySelectorAll(".dr-atoms .dr-atom-electron__speaking")).toHaveLength(1);
     expect(ringedRows(".dr-floor__also")).toEqual([]);
   });
 });

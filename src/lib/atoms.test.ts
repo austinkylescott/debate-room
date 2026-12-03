@@ -37,6 +37,34 @@ describe("seats on an orbit", () => {
     expect(seats).not.toContainEqual(extra);
   });
 
+  it("keeps a gap in the orbit clear when given an arc, however many people", () => {
+    // The top quarter stays clear: everyone sits on the arc from upper right round to upper left.
+    const gap = Math.PI / 2;
+    for (let count = 1; count <= 40; count++) {
+      const { seats, extra } = seatsOnOrbit(
+        { x: 0, y: 0 },
+        166,
+        112,
+        count,
+        R,
+        -Math.PI / 2 + gap / 2,
+        2 * Math.PI - gap,
+      );
+      const all = extra ? [...seats, extra] : seats;
+      if (all.length > 1) expect(apart(all)).toBeGreaterThan(2 * R + 2);
+      for (const seat of all) {
+        const angle = Math.atan2(seat.y / 112, seat.x / 166);
+        expect(Math.abs(angle + Math.PI / 2)).toBeGreaterThanOrEqual(gap / 2 - 0.01);
+      }
+    }
+  });
+
+  it("seats one person on an arc at its middle", () => {
+    const { seats } = seatsOnOrbit({ x: 0, y: 0 }, 50, 50, 1, R, 0, Math.PI);
+    expect(seats[0].x).toBeCloseTo(0, 0);
+    expect(seats[0].y).toBeCloseTo(50, 0);
+  });
+
   it("seats nobody for nobody", () => {
     expect(seatsOnOrbit({ x: 0, y: 0 }, 54, 54, 0, R)).toEqual({
       seats: [],
