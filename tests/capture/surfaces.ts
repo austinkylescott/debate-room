@@ -293,6 +293,20 @@ const extra: Surface[] = [
     },
   },
   {
+    id: "03b-room-still-trying",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await page.routeWebSocket(/\/api\/parties\//, () => {
+        /* never connects */
+      });
+      await page.goto(`/r/${room.id}`);
+      await expect(page.getByText("Still trying… check your connection.")).toBeVisible({
+        timeout: 15_000,
+      });
+      return room;
+    },
+  },
+  {
     id: "04-room-removed",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });

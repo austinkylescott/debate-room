@@ -5,6 +5,7 @@ import BusyButton from "../components/BusyButton.vue";
 import ChoiceCheckbox from "../components/ChoiceCheckbox.vue";
 import ChoiceRadio from "../components/ChoiceRadio.vue";
 import Disclosure from "../components/Disclosure.vue";
+import EdgeState from "../components/EdgeState.vue";
 import FloorPanel from "../components/FloorPanel.vue";
 import { ask } from "../lib/ask";
 import InviteCard from "../components/InviteCard.vue";
@@ -14,14 +15,17 @@ import Notice from "../components/Notice.vue";
 import MiddleGroundStage from "../components/MiddleGroundStage.vue";
 import NicknameField from "../components/NicknameField.vue";
 import ParticipantLimitField from "../components/ParticipantLimitField.vue";
+import HomeLink from "../components/HomeLink.vue";
 import HostPinForm from "../components/HostPinForm.vue";
 import RecapPanel from "../components/RecapPanel.vue";
+import RoomConnecting from "../components/RoomConnecting.vue";
 import SpectrumStage from "../components/SpectrumStage.vue";
 import SurroundedStage from "../components/SurroundedStage.vue";
 import WaitingRoomList from "../components/WaitingRoomList.vue";
 import { forgetHostSecret } from "../lib/device";
 import { rejectedField } from "../lib/rejectedField";
 import { inviteUrl, navigate } from "../lib/route";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useRoom } from "../lib/useRoom";
 import { useRoomToasts } from "../lib/useRoomToasts";
 import { FORMAT_NAMES } from "../room/lineup";
@@ -29,8 +33,22 @@ import { DEFAULT_PARTICIPANT_LIMIT, type JoinRole } from "../room/room";
 
 const props = defineProps<{ roomId: string }>();
 const room = useRoom(props.roomId);
-const { view, rejection, status, recap } = room;
+const { view, rejection, status, recap, reconnect } = room;
 const send = useRoomToasts(room);
+
+/** The edge state the page is in, if any, before there's a Room to show. */
+const edge = computed(() => {
+  if (status.value === "missing") return "missing";
+  if (status.value === "removed" || view.value?.you.role === "removed") return "removed";
+  return null;
+});
+const EDGE_TITLES = { missing: "Room not found", removed: "Removed from the Room" } as const;
+useDocumentTitle(() => {
+  if (edge.value) return EDGE_TITLES[edge.value];
+  if (status.value === "reconnecting") return "Reconnecting…";
+  if (!view.value) return "Connecting…";
+  return null;
+});
 
 const nickname = ref("");
 const hostFormOpen = ref(false);
@@ -162,25 +180,33 @@ function claimHostWithPin(pin: string) {
 </script>
 
 <template>
-  <section v-if="status === 'missing'" class="card">
-    <h1>Room not found</h1>
-    <p>
-      This invite link doesn't match a Room. Check the link and try again. Rooms expire after 7 days
-      without activity.
+  <EdgeState v-if="edge === 'missing'" motif="shell-empty" heading="Room not found">
+    <p class="dr-edge__lead">Ask whoever sent the link for a fresh one.</p>
+    <p class="muted">
+      This link is for Room <span class="dr-edge__code">{{ roomId }}</span>, which isn't here. It
+      may have a typo, or the Room may have expired: Rooms expire after 7 days without activity.
     </p>
-    <p><a class="dr-link" href="/" @click.prevent="navigate('/')">Create a Room</a></p>
-  </section>
+    <div class="dr-edge__foot">
+      <p class="muted">
+        New to Debate Room? Stage a discussion night with your friends, alongside your own call.
+      </p>
+      <HomeLink>Create a Room</HomeLink>
+    </div>
+  </EdgeState>
 
-  <section v-else-if="status === 'removed' || view?.you.role === 'removed'" class="card">
-    <h1>You were removed from this Room</h1>
-    <p>The Host removed you, so you can't rejoin from this device.</p>
-  </section>
+  <EdgeState
+    v-else-if="edge === 'removed'"
+    motif="outside"
+    heading="You've been removed from this Room"
+  >
+    <p>The Host took you out of this Room. You can still start your own and invite your friends.</p>
+    <p class="dr-edge__actions"><HomeLink>Start your own Room</HomeLink></p>
+  </EdgeState>
 
-  <section v-else-if="!view" class="card">
-    <p class="muted">Connecting to the Room…</p>
-  </section>
+  <RoomConnecting v-else-if="!view" :reconnecting="status === 'reconnecting'" @retry="reconnect" />
 
   <template v-else>
+    <RoomConnecting v-if="status === 'reconnecting'" reconnecting compact @retry="reconnect" />
     <!-- Ended: everyone, whatever their role, sees the Recap. There's no Host PIN form:
          an Ended Room is read-only and the Room refuses a PIN there, even the right one
          (only the Host link still gets the Host back in). -->

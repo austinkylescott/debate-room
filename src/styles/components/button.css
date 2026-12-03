@@ -148,6 +148,32 @@ button[aria-busy="true"] {
   cursor: progress;
 }
 
+/* A next step that goes somewhere (components/HomeLink.vue): a real link, drawn as a secondary pill. */
+a.dr-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  box-sizing: border-box;
+  padding: 8px 20px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font: 600 1rem/1.2 var(--font-body);
+  text-decoration: none;
+  transition: transform 0.12s ease;
+}
+
+a.dr-pill:hover {
+  transform: translateY(-1px);
+  background: var(--raised);
+}
+
+a.dr-pill:active {
+  transform: translateY(3px);
+}
+
 .btn-spin {
   flex: none;
   width: 18px;
@@ -162,7 +188,8 @@ button[aria-busy="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button {
+  button,
+  a.dr-pill {
     transition: none;
   }
 

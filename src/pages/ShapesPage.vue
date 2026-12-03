@@ -20,6 +20,8 @@ const MARKS: { glyph: GlyphName; job: string }[] = [
   { glyph: "surrounded", job: "Ring and dot: the Center and a taken Chair" },
   { glyph: "surrounded-empty", job: "An empty Chair: an open, dashed seat" },
   { glyph: "shell", job: "The dashed outer shell: people waiting" },
+  { glyph: "shell-empty", job: "An empty shell: no Room here (Room not found)" },
+  { glyph: "outside", job: "One electron outside the shell: removed from the Room" },
   { glyph: "you", job: "The compass star: you" },
 ];
 /** Electrons at the Spectrum orbit's size, one mark at a time and then all together. */
