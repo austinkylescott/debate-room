@@ -48,6 +48,13 @@ describe("the line under the Surrounded atom", () => {
     );
   });
 
+  it("says when a single vote is enough", () => {
+    const one = { ...seated(), votesNeeded: 1 };
+    expect(surroundedLine(stage({ chair: one }), "p3")).toMatch(
+      /or when one other Challenger votes Ada out\.$/,
+    );
+  });
+
   it("counts the votes so far", () => {
     expect(surroundedLine(stage({ chair: seated(["p3"]) }), "p4")).toMatch(
       /vote Ada out \(1 so far\)\.$/,

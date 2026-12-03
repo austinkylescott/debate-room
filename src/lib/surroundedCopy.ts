@@ -19,13 +19,16 @@ export function surroundedLine(surrounded: SurroundedView, personId: string): st
   }
   const challenger = chair.challenger.nickname;
   const youChair = chair.challenger.personId === personId;
-  const votes = `${chair.votesNeeded} of the other Challengers`;
   const soFar = chair.votes.length ? ` (${chair.votes.length} so far)` : "";
+  const voteOut = (who: string) =>
+    chair.votesNeeded === 1
+      ? `one other Challenger votes ${who} out${soFar}`
+      : `${chair.votesNeeded} of the other Challengers vote ${who} out${soFar}`;
   if (youChair) {
-    return `You're in an Exchange with ${center.nickname}. It ends when time's up, when either of you yields, or when ${votes} vote you out${soFar}.`;
+    return `You're in an Exchange with ${center.nickname}. It ends when time's up, when either of you yields, or when ${voteOut("you")}.`;
   }
   if (youCenter) {
-    return `${challenger} is in an Exchange with you. It ends when time's up, when either of you yields, or when ${votes} vote ${challenger} out${soFar}.`;
+    return `${challenger} is in an Exchange with you. It ends when time's up, when either of you yields, or when ${voteOut(challenger)}.`;
   }
-  return `${challenger} is in an Exchange with ${center.nickname}. It ends when time's up, when either of them yields, or when ${votes} vote ${challenger} out${soFar}.`;
+  return `${challenger} is in an Exchange with ${center.nickname}. It ends when time's up, when either of them yields, or when ${voteOut(challenger)}.`;
 }
