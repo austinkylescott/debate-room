@@ -2,7 +2,8 @@
 // Getting into the Room, or back into it after the connection dropped. Says so, and
 // announces it; after a while without a connection it says it's still trying and offers
 // Try again, which asks for a new attempt now and starts the wait over.
-//   full     the whole page before the Room has shown: the atom assembling, and a heading
+//   full     the whole page before the Room has shown: the atom assembling, and a heading;
+//            it waits until the Room shows, even once the connection is open
 //   compact  sits above a Room already on show and appears only while it reconnects
 // A drop is announced only once it has lasted a moment, so a flaky network isn't chatty,
 // and once it was, getting the Room back is announced too. Styled by
@@ -65,7 +66,10 @@ watch(
       }, ANNOUNCE_DROP_AFTER);
       wait();
     } else {
-      stop();
+      // Before the Room shows, an open connection is still a wait: the full page keeps
+      // counting until the Room replaces it.
+      if (props.compact) stop();
+      else clearTimeout(dropTimer);
       if (status === "open" && dropAnnounced) announce(BACK);
       dropAnnounced = false;
     }

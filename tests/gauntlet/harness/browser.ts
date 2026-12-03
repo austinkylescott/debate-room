@@ -57,7 +57,7 @@ export async function openRoom(page: Page, room: TestRoom, who: "host" | "visito
     { roomId: room.id, token, hostSecret },
   );
   await page.goto(`/r/${room.id}`);
-  await expect(page.getByText("Connecting to the Room…")).toHaveCount(0);
+  await expect(page.locator("main").getByText("Connecting to the Room…")).toHaveCount(0);
   if (who === "visitor") {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   } else {

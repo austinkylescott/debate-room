@@ -26,6 +26,28 @@
   margin: var(--space-2) 0 0;
 }
 
+/*
+ * On a desktop window the card sits on the optical third, not hugging the top: the page
+ * column fills the window below the app bar, with one part of the spare height above the
+ * card and two below.
+ */
+@media (min-width: 1280px) {
+  .shell:has(> .dr-edge) {
+    min-height: calc(100dvh - 44px - var(--space-4));
+    box-sizing: border-box;
+  }
+  .shell:has(> .dr-edge)::before,
+  .shell:has(> .dr-edge)::after {
+    content: "";
+  }
+  .shell:has(> .dr-edge)::before {
+    flex: 1;
+  }
+  .shell:has(> .dr-edge)::after {
+    flex: 2;
+  }
+}
+
 .dr-edge__motif {
   flex: none;
   max-width: 100%;
@@ -37,7 +59,7 @@
   stroke-width: 2.5px;
   stroke-dasharray: 4 7;
 }
-.dr-edge__motif :is([data-paint="fill"], [data-paint="hollow"]) {
+.dr-edge__motif :is([data-paint="fill"], [data-paint="hollow"], [data-paint="seat"]) {
   stroke-width: 2.5px;
 }
 

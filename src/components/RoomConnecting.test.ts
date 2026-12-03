@@ -148,3 +148,12 @@ describe("reconnecting to a Room on show", () => {
     expect(announce).toHaveBeenLastCalledWith("Back in the Room");
   });
 });
+
+describe("before the Room shows", () => {
+  it("keeps waiting on an open connection that hasn't brought the Room yet", async () => {
+    const wrapper = await connecting("connecting");
+    await wrapper.setStatus("open");
+    await vi.advanceTimersByTimeAsync(STILL_TRYING_AFTER);
+    expect(wrapper.text()).toContain(STILL_TRYING);
+  });
+});

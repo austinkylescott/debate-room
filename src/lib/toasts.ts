@@ -14,9 +14,8 @@ const SHOWS_FOR_MS = 5000;
 
 export const toaster = createToaster({ duration: SHOWS_FOR_MS });
 
-export function showToast(toast: RoomToast, { retry }: { retry?: () => void } = {}) {
+export function showToast(toast: RoomToast) {
   const extras: ToastExtras = { name: toast.name, close: toast.close ?? "Dismiss" };
-  const retrying = toast.action === "retry" && retry;
   return toaster({
     id: toast.id,
     type: toast.type,
@@ -26,7 +25,6 @@ export function showToast(toast: RoomToast, { retry }: { retry?: () => void } = 
     priority: toast.type === "error" ? "assertive" : "polite",
     // An error stays until it's resolved: only coming back replaces it.
     dismissible: toast.type !== "error",
-    action: retrying ? { label: "Retry", onAction: retry, dismiss: false } : undefined,
     data: extras,
   });
 }

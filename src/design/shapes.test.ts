@@ -186,12 +186,12 @@ describe("glyphs", () => {
     expect(paints).not.toContain("outline");
   });
 
-  it("draws an empty shell as the dashed shell alone: no Room inside, nobody waiting", () => {
-    expect(GLYPHS["shell-empty"].map((part) => part.paint)).toEqual(["dashed"]);
+  it("draws an empty shell as an atom with nobody home: the shell round an empty-Chair nucleus", () => {
+    expect(GLYPHS["shell-empty"].map((part) => part.paint)).toEqual(["dashed", "seat"]);
   });
 
-  it("draws someone outside as one neutral electron clear of a shell round its nucleus", () => {
-    expect(GLYPHS.outside.map((part) => part.paint)).toEqual(["dashed", "fill", "hollow"]);
+  it("draws someone outside as one neutral electron clear of a shell round its ink nucleus", () => {
+    expect(GLYPHS.outside.map((part) => part.paint)).toEqual(["dashed", "ink", "hollow"]);
     const { shell, electron } = OUTSIDE;
     const gap = Math.hypot(electron.x - shell.x, electron.y - shell.y);
     expect(gap - electron.r).toBeGreaterThan(shell.r + 4);

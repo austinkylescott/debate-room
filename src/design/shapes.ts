@@ -337,12 +337,18 @@ export const GLYPHS = {
       return { d: circlePath(7, Math.cos(a) * 40, Math.sin(a) * 40), paint: "hollow" };
     }),
   ],
-  /** The dashed shell with nothing in it: no Room here, and nobody waiting. */
-  "shell-empty": [{ d: circlePath(40), paint: "dashed" }],
-  /** Outside the Room: one neutral electron alone, beyond the shell round its nucleus. */
+  /**
+   * An atom with nobody home: the dashed shell round an empty nucleus, drawn like an empty
+   * Chair (a dashed dot filled with the surface). No Room here, and nobody waiting.
+   */
+  "shell-empty": [
+    { d: circlePath(40), paint: "dashed" },
+    { d: circlePath(14), paint: "seat" },
+  ],
+  /** Outside the Room: one neutral electron alone, beyond the shell round its ink nucleus. */
   outside: [
     { d: circlePath(OUTSIDE.shell.r, OUTSIDE.shell.x, OUTSIDE.shell.y), paint: "dashed" },
-    { d: circlePath(OUTSIDE.shell.nucleus, OUTSIDE.shell.x, OUTSIDE.shell.y), paint: "fill" },
+    { d: circlePath(OUTSIDE.shell.nucleus, OUTSIDE.shell.x, OUTSIDE.shell.y), paint: "ink" },
     { d: circlePath(OUTSIDE.electron.r, OUTSIDE.electron.x, OUTSIDE.electron.y), paint: "hollow" },
   ],
   /**
