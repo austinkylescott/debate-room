@@ -297,6 +297,15 @@ function atom(): GlyphPart[] {
   return [...orbits, { d: circlePath(ATOM.nucleus), paint: "ink" }, ...electrons];
 }
 
+/**
+ * Someone outside the Room: a shell round its nucleus, set back to the lower left, and one
+ * neutral electron alone beyond it, upper right, with clear space between.
+ */
+export const OUTSIDE = {
+  shell: { x: -10, y: 8, r: 30, nucleus: 10 },
+  electron: { x: 34, y: -32, r: 9 },
+} as const;
+
 export const GLYPHS = {
   /** The atom emblem: an ink nucleus, three dashed orbits and an electron on each. */
   atom: atom(),
@@ -327,6 +336,20 @@ export const GLYPHS = {
       const a = (deg * Math.PI) / 180;
       return { d: circlePath(7, Math.cos(a) * 40, Math.sin(a) * 40), paint: "hollow" };
     }),
+  ],
+  /**
+   * An atom with nobody home: the dashed shell round an empty nucleus, drawn like an empty
+   * Chair (a dashed dot filled with the surface). No Room here, and nobody waiting.
+   */
+  "shell-empty": [
+    { d: circlePath(40), paint: "dashed" },
+    { d: circlePath(14), paint: "seat" },
+  ],
+  /** Outside the Room: one neutral electron alone, beyond the shell round its ink nucleus. */
+  outside: [
+    { d: circlePath(OUTSIDE.shell.r, OUTSIDE.shell.x, OUTSIDE.shell.y), paint: "dashed" },
+    { d: circlePath(OUTSIDE.shell.nucleus, OUTSIDE.shell.x, OUTSIDE.shell.y), paint: "ink" },
+    { d: circlePath(OUTSIDE.electron.r, OUTSIDE.electron.x, OUTSIDE.electron.y), paint: "hollow" },
   ],
   /**
    * A Surprise Prompt: its amoeba behind a veil of three crossing ink hairlines, there but

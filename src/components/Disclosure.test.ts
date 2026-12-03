@@ -63,7 +63,8 @@ describe("a disclosure", () => {
   it("is a 44px target: a real button, at the button's 44px, not made smaller", () => {
     disclosure();
     expect(trigger().tagName).toBe("BUTTON");
-    expect(rule(css("button"), "button")).toMatch(/min-height:\s*44px/);
+    // Buttons share their base rule with pill links (button.css).
+    expect(rule(css("button"), "button,\na.dr-pill")).toMatch(/min-height:\s*44px/);
     expect(rule(css("disclosure"), ".dr-disclosure__trigger")).not.toMatch(/min-height|height:/);
   });
 });

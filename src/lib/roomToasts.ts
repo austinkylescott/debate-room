@@ -1,8 +1,8 @@
 // The toasts a change in the Room shows (docs/design/components/Toast.md).
-// They only ever read who is in the Room, your own role, the Lineup the Host and
-// Co-Hosts already see, and the connection: never anything hidden before a reveal.
+// They only ever read who is in the Room, your own role and the Lineup the Host and
+// Co-Hosts already see: never anything hidden before a reveal. A dropped connection is
+// the reconnecting line above the Room (RoomConnecting.vue), not a toast.
 import type { View, WaitingRoomPerson } from "../room/room";
-import type { ConnectionStatus } from "./useRoom";
 
 export type RoomToastType = "info" | "success" | "warning" | "error";
 
@@ -17,8 +17,6 @@ export interface RoomToast {
   name?: string;
   /** How long it shows, in ms; the toaster's 5 seconds when left out. */
   duration?: number;
-  /** The one action: "retry" reconnects. Toasts without one get a close button. */
-  action?: "retry";
   /** The close button's label. */
   close?: string;
 }
@@ -114,24 +112,4 @@ export function savedToast(
     title: `Participant limit saved: ${after.capacity.limit}.`,
     close: "Dismiss",
   };
-}
-
-/** The connection dropping, which stays until it's back, and coming back. */
-export function connectionToast(
-  before: ConnectionStatus,
-  after: ConnectionStatus,
-): RoomToast | null {
-  if (before === "open" && after === "reconnecting") {
-    return {
-      id: "connection",
-      type: "error",
-      title: "Connection lost. Reconnecting…",
-      duration: Infinity,
-      action: "retry",
-    };
-  }
-  if (before === "reconnecting" && after === "open") {
-    return { id: "connection", type: "success", title: "Reconnected", close: "Dismiss" };
-  }
-  return null;
 }

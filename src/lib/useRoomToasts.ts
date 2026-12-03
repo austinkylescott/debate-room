@@ -1,9 +1,9 @@
-// Shows the Room's toasts as its views and connection change. Returns the
+// Shows the Room's toasts as its views change. Returns the
 // Room's `send`, wrapped so a change you make is confirmed once it lands.
 import { onBeforeUnmount, watch } from "vue";
 import { isLineupIntent } from "../room/lineup";
 import type { Intent } from "../room/room";
-import { changeToasts, connectionToast, savedToast } from "./roomToasts";
+import { changeToasts, savedToast } from "./roomToasts";
 import { showToast, toaster } from "./toasts";
 import type { useRoom } from "./useRoom";
 
@@ -22,11 +22,6 @@ export function useRoomToasts(room: ReturnType<typeof useRoom>) {
 
   watch(room.rejection, (rejection) => {
     if (rejection) saving = null;
-  });
-
-  watch(room.status, (after, before) => {
-    const toast = connectionToast(before, after);
-    if (toast) showToast(toast, { retry: room.reconnect });
   });
 
   onBeforeUnmount(() => toaster.dismiss());

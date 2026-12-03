@@ -92,3 +92,17 @@ describe("the atom emblem", () => {
     expect(new Set(fills).size).toBe(3);
   });
 });
+
+describe("a page that isn't there", () => {
+  it("says so in a sentence, names itself in the title, and has a way home", async () => {
+    const wrapper = await app();
+    const main = wrapper.get("main");
+    expect(main.get("h1").text()).toBe("Page not found");
+    expect(main.get("p").text()).toMatch(/\.$/);
+    expect(document.title).toBe("Page not found · Debate Room");
+    const home = main.findAll("a").find((a) => a.text() === "Go home")!;
+    await home.trigger("click");
+    expect(route.value.name).toBe("home");
+    expect(document.title).toBe("Debate Room");
+  });
+});

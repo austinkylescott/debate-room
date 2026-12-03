@@ -35,3 +35,11 @@ export const roomPath = (roomId: string) => `/r/${roomId}`;
 export const inviteUrl = (roomId: string) => `${location.origin}${roomPath(roomId)}`;
 export const hostUrl = (roomId: string, hostSecret: string) =>
   `${location.origin}${roomPath(roomId)}/host#${hostSecret}`;
+
+/** A link Home: a plain click goes Home in the app; a modified one (new tab, new window) is the browser's. */
+export function goHome(event: MouseEvent) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+    return;
+  event.preventDefault();
+  if (route.value.name !== "home") navigate("/");
+}

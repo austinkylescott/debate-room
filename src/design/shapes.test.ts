@@ -8,6 +8,7 @@ import {
   FORMAT_GLYPH,
   GLYPHS,
   ON_FILL,
+  OUTSIDE,
   SHAPE_FILLS,
   SHAPES,
   breatheValues,
@@ -183,6 +184,17 @@ describe("glyphs", () => {
     expect(paints).toContain("dashed");
     expect(paints.filter((paint) => paint === "hollow")).toHaveLength(3);
     expect(paints).not.toContain("outline");
+  });
+
+  it("draws an empty shell as an atom with nobody home: the shell round an empty-Chair nucleus", () => {
+    expect(GLYPHS["shell-empty"].map((part) => part.paint)).toEqual(["dashed", "seat"]);
+  });
+
+  it("draws someone outside as one neutral electron clear of a shell round its ink nucleus", () => {
+    expect(GLYPHS.outside.map((part) => part.paint)).toEqual(["dashed", "ink", "hollow"]);
+    const { shell, electron } = OUTSIDE;
+    const gap = Math.hypot(electron.x - shell.x, electron.y - shell.y);
+    expect(gap - electron.r).toBeGreaterThan(shell.r + 4);
   });
 
   it("draws a Surprise Prompt as its amoeba behind an ink veil, never the selected sparkle", () => {
