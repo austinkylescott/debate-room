@@ -477,3 +477,64 @@ describe("the Floor between Rounds", () => {
     }
   });
 });
+
+// From 1024px the page is two zones (room-zones.css, front-door.css). What lands in which
+// zone, and in what order, is the page's; the CSS only lays the zones side by side.
+describe("the laptop's two zones", () => {
+  const people = [
+    { id: "host", nickname: "Robin", isHost: true, isCoHost: false },
+    { id: "p1", nickname: "Ada", isHost: false, isCoHost: false },
+  ];
+  const inRoom = (you: View["you"], over: Partial<View> = {}): View => ({
+    ...liveVisitorView,
+    you,
+    waitingRoom: { people, spectators: [] },
+    floor: { holders: [], raisedHands: [], timerSeconds: 60 },
+    ...over,
+  });
+  const open = (view: View) => {
+    room.view.value = view;
+    return mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+  };
+  const headings = (zone: Pick<ReturnType<typeof open>, "findAll">) =>
+    zone.findAll("h1, h2").map((h) => h.text().replace(/\s+/g, " "));
+
+  it("puts the Host's Start the Round in the Stage zone, and the invite then the Waiting Room beside it", async () => {
+    const wrapper = open(
+      inRoom(
+        { role: "host", personId: "host", nickname: "Robin" },
+        { runsRoom: true, lineup: [], nextRoundId: null },
+      ),
+    );
+    await settle();
+    const stage = wrapper.find(".dr-zones__stage");
+    const side = wrapper.find(".dr-zones__side");
+    expect(headings(stage)).toContain("No Rounds left to play");
+    const sideHeadings = headings(side);
+    const invite = sideHeadings.indexOf("Invite your friends");
+    const waitingRoom = sideHeadings.findIndex((h) => h.startsWith("Waiting Room"));
+    expect(invite).toBeGreaterThanOrEqual(0);
+    expect(waitingRoom).toBeGreaterThan(invite);
+    expect(sideHeadings.indexOf("Room settings")).toBeGreaterThan(waitingRoom);
+  });
+
+  it("gives a Participant between Rounds the Waiting Room alone, with no empty Stage zone", async () => {
+    const wrapper = open(inRoom({ role: "participant", personId: "p1", nickname: "Ada" }));
+    await settle();
+    expect(wrapper.find(".dr-zones__stage").exists()).toBe(false);
+    expect(wrapper.find(".dr-zones").classes()).toContain("dr-zones--one");
+    expect(headings(wrapper.find(".dr-zones__side"))[0]).toMatch(/^Waiting Room/);
+  });
+
+  it("tells a visitor at the door how a night goes, after the card: Lineup, Round, Recap", async () => {
+    const wrapper = visit();
+    await settle();
+    const aside = wrapper.find("aside.dr-front__aside");
+    expect(aside.attributes("aria-labelledby")).toBe(aside.find("h2").attributes("id"));
+    expect(aside.find("h2").text()).toBe("How a night goes");
+    expect(aside.findAll("li h3").map((h) => h.text())).toEqual(["Lineup", "Round", "Recap"]);
+    const front = wrapper.find(".dr-front").element;
+    expect(front.firstElementChild?.querySelector("form")).not.toBeNull();
+    expect(front.lastElementChild).toBe(aside.element);
+  });
+});
