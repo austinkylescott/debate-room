@@ -44,7 +44,7 @@ const BOWL = { x: 179, y: 200, radius: 80 };
 const BOWL_SCALE = BOWL.radius / 48;
 const BOWL_ROWS = bowlRows(BOWL, R);
 /** While choices are hidden, a dashed shell closes over the bowl: its lid's height. */
-const LID = 34;
+const LID = 40;
 const SHELL = `M${BOWL.x - BOWL.radius - 6},${BOWL.y} A${BOWL.radius + 6},${LID} 0 0 1 ${BOWL.x + BOWL.radius + 6},${BOWL.y} A${BOWL.radius + 6},${BOWL.radius + 6} 0 0 1 ${BOWL.x - BOWL.radius - 6},${BOWL.y}Z`;
 /**
  * The reveal's starburst: ball-tipped rays standing out from the bowl all round, clear of
@@ -271,7 +271,19 @@ const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
         class="dr-atoms__label dr-atoms__label--caption"
         aria-hidden="true"
         :style="{ left: pct(BOWL.x, VIEW.width), top: pct(VIEW.height - 10, VIEW.height) }"
-        >{{ hidden ? "The middle · hidden until the reveal" : "The middle" }}</span
+        >The middle</span
+      >
+      <!-- The shell's calm centre says why it's closed, so the drawing never reads as a face -->
+      <span
+        v-if="hidden"
+        class="dr-mg__sealed"
+        aria-hidden="true"
+        :style="{
+          left: pct(BOWL.x, VIEW.width),
+          top: pct(BOWL.y - LID / 2, VIEW.height),
+          maxWidth: pct(2 * BOWL.radius - 24, VIEW.width),
+        }"
+        >Hidden until the reveal</span
       >
 
       <ToggleGroup

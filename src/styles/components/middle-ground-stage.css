@@ -18,10 +18,21 @@
    who may not see it, and the drawing never reads as an empty face. */
 .dr-mg__shell {
   fill: var(--surface);
-  fill-opacity: 0.55;
+  fill-opacity: 0.7;
   stroke: var(--ink);
   stroke-width: 1.5;
   stroke-dasharray: 4 5;
+}
+
+/* In the shell's calm centre, over its surface fill: ink, never across the dashed edge. */
+.dr-mg__sealed {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  font: 600 12px/1.2 var(--font-body);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
 }
 
 /* Tap targets over each atom and the bowl: transparent, a 3px ring on focus (base.css). */
