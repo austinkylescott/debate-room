@@ -66,7 +66,7 @@ const SHOTS: Shot[] = [
       await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza", "Cats are better than dogs"]);
       await planRound(room, { format: "middle-ground", sides: ["Cats", "Dogs"] }, []);
       await openRoom(page, room, "host");
-      const source = page.getByRole("combobox", { name: "Add Prompts from" }).first();
+      const source = page.getByRole("combobox", { name: "Prompts from" }).first();
       return {
         room,
         focus: source,

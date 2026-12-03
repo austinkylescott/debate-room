@@ -214,7 +214,8 @@ function claimHostWithPin(pin: string) {
         <button class="primary" type="button" @click="send({ type: 'open-room' })">
           Open the Room
         </button>
-        <p>
+        <p class="dr-card__foot dr-card__foot--apart">
+          <span class="muted">Not running it after all?</span>
           <button type="button" class="link danger" @click="cancelRoom">Cancel the Room</button>
         </p>
       </section>
