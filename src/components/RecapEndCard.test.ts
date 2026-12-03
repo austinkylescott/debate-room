@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The Ended screen: the end card leads with the night's standout Prompt, what was played and
-// the cast, and offers one next step; the log after it marks your own lines and runs names
+// the cast, and offers one next step; the Recap after it marks your own lines and runs names
 // together without a space before a comma.
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vite-plus/test";
@@ -109,7 +109,7 @@ describe("the Recap's end card", () => {
   });
 });
 
-describe("the Recap's log", () => {
+describe("the Recap, Prompt by Prompt", () => {
   it("marks your own lines and your notch, and never puts a space before a comma", () => {
     const log = mount(RecapPanel, { props: { roomId: "room", events: night, youId: "a" } });
     const revealed = log.find(".dr-recap__names");
