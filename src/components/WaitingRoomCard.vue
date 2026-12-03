@@ -1,0 +1,127 @@
+<script setup lang="ts">
+// The Waiting Room, for everyone in the Room: one roster. Between Rounds it leads with the
+// green room (GreenRoom.vue), what's up next in its calm centre and the people as electrons
+// round it; under it, the accessible list with each person's name and, for whoever runs the
+// Room, their actions (⋯). The heading's count is the people listed, the Host included, so
+// it always matches the rows. A Participant's status line tracks the Rounds played; a
+// Spectator can switch to Participant between Rounds.
+import { computed } from "vue";
+import type { Intent, View } from "../room/room";
+import GreenRoom from "./GreenRoom.vue";
+import WaitingRoomList from "./WaitingRoomList.vue";
+
+const props = defineProps<{
+  view: View & { waitingRoom: NonNullable<View["waitingRoom"]> };
+  personId: string;
+  /** The page's first heading when nothing above it has one (no Stage, no card of yours). */
+  headingLevel: "h1" | "h2";
+  renameError: string | null;
+}>();
+const emit = defineEmits<{ send: [intent: Intent] }>();
+
+const people = computed(() => props.view.waitingRoom.people);
+const spectators = computed(() => props.view.waitingRoom.spectators);
+const betweenRounds = computed(() => props.view.phase === "live" && !props.view.stage);
+const counts = computed(() =>
+  [
+    `${people.value.length} in`,
+    spectators.value.length ? `${spectators.value.length} watching` : null,
+  ]
+    .filter(Boolean)
+    .join(" · "),
+);
+
+/** Whom the Floor's holders are, for the Give the Floor and Take it back items on their rows. */
+const floorHolders = computed(() =>
+  props.view.runsRoom && props.view.floor
+    ? props.view.floor.holders.map((h) => h.personId)
+    : undefined,
+);
+
+/** A Participant between Rounds can ask for the Floor while it's hidden (no holder, no hand). */
+const canRaise = computed(() => {
+  const floor = props.view.floor;
+  const id = props.personId;
+  return Boolean(
+    floor &&
+    !floor.holders.some((h) => h.personId === id) &&
+    !floor.raisedHands.some((h) => h.personId === id),
+  );
+});
+
+/** What a Participant is waiting for, by how far into the night the Room is. */
+const youreIn = computed(() => {
+  if (!props.view.upNext) return "You're in. That's every Round so far: the Host may add another.";
+  if (props.view.roundsPlayed === 0) return "You're in. The Host will start the first Round soon.";
+  return `You're in. The Host will start Round ${props.view.upNext.number} soon.`;
+});
+const participantsFull = computed(() => props.view.capacity.joined >= props.view.capacity.limit);
+</script>
+
+<template>
+  <section class="card dr-waiting-room">
+    <component :is="headingLevel" class="dr-waiting-room__heading">
+      Waiting Room
+      <span class="count">{{ counts }}</span>
+    </component>
+    <GreenRoom
+      v-if="betweenRounds"
+      :people="people"
+      :spectators="spectators"
+      :you-id="personId"
+      :up-next="view.upNext"
+    />
+    <p v-if="view.you.role === 'participant' && betweenRounds && !view.coHost" class="dr-youre-in">
+      {{ youreIn }}
+      <button v-if="canRaise" type="button" @click="emit('send', { type: 'raise-hand' })">
+        Raise your hand
+      </button>
+    </p>
+    <WaitingRoomList
+      :people="people"
+      :you-id="personId"
+      :can-manage="view.runsRoom"
+      :is-host="view.you.role === 'host'"
+      can-be-co-hosts
+      :rename-error="renameError"
+      :floor-holders="floorHolders"
+      @rename="(id, nickname) => emit('send', { type: 'rename-person', personId: id, nickname })"
+      @remove="(id) => emit('send', { type: 'remove-person', personId: id })"
+      @grant="(id) => emit('send', { type: 'grant-co-host', personIds: [id] })"
+      @revoke="(id) => emit('send', { type: 'revoke-co-host', personId: id })"
+      @give-floor="(id) => emit('send', { type: 'give-floor', personId: id })"
+      @take-floor="(id) => emit('send', { type: 'take-floor', personId: id })"
+    />
+
+    <h3>Spectators</h3>
+    <WaitingRoomList
+      v-if="spectators.length"
+      :people="spectators"
+      spectators
+      :you-id="personId"
+      :can-manage="view.runsRoom"
+      :is-host="view.you.role === 'host'"
+      :rename-error="renameError"
+      @rename="(id, nickname) => emit('send', { type: 'rename-person', personId: id, nickname })"
+      @remove="(id) => emit('send', { type: 'remove-person', personId: id })"
+    />
+    <p v-else class="muted small">No one is watching yet.</p>
+
+    <template v-if="view.you.role === 'spectator'">
+      <p class="muted">You're watching as a Spectator.</p>
+      <template v-if="!view.stage">
+        <button
+          v-if="!participantsFull"
+          type="button"
+          @click="emit('send', { type: 'become-participant' })"
+        >
+          Switch to Participant
+        </button>
+        <p v-else class="muted small">
+          The Participant places are all taken. You can switch if one frees up.
+        </p>
+      </template>
+      <p v-else class="muted small">You can switch to Participant once this Round is over.</p>
+    </template>
+  </section>
+</template>

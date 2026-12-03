@@ -3,11 +3,15 @@
 // marker, a round-tipped plus that drops its upright spoke to a minus while open.
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 
-defineProps<{ label: string }>();
+defineProps<{
+  label: string;
+  /** Open at first: where the section holds the next thing to do. */
+  defaultOpen?: boolean;
+}>();
 </script>
 
 <template>
-  <Collapsible class="dr-disclosure">
+  <Collapsible class="dr-disclosure" :default-open="defaultOpen">
     <CollapsibleTrigger class="dr-disclosure__trigger">
       <svg class="dr-disclosure__marker" viewBox="0 0 16 16" aria-hidden="true">
         <path class="dr-disclosure__spoke" d="M2.5 8h11" />

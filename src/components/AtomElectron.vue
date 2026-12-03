@@ -28,6 +28,8 @@ const props = defineProps<{
   you?: boolean;
   /** A Host or Co-Host who isn't Playing, seeing a choice before the reveal. */
   peek?: boolean;
+  /** A Spectator: a dashed outline, as on their Electron in a list. */
+  spectator?: boolean;
   radius?: number;
   /** The free side in a cluster (radians), which its marks face; see electronMarks. */
   away?: number;
@@ -45,7 +47,11 @@ const emoji = computed(() => MOODS.find((m) => m.id === props.mood)?.emoji ?? nu
 <template>
   <g class="dr-atom-electron" :transform="`translate(${x.toFixed(2)} ${y.toFixed(2)})`">
     <circle v-if="speaking && !ringless" class="dr-atom-electron__speaking" :r="r + 5" />
-    <circle class="dr-atom-electron__disc" :class="[`is-${fill}`, { 'is-peek': peek }]" :r="r" />
+    <circle
+      class="dr-atom-electron__disc"
+      :class="[`is-${fill}`, { 'is-peek': peek, 'is-spectator': spectator }]"
+      :r="r"
+    />
     <text class="dr-atom-electron__initials" :class="`is-${fill}`" dominant-baseline="central">
       {{ label }}
     </text>

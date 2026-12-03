@@ -105,6 +105,12 @@
   fill: var(--raised);
 }
 
+/* A Spectator: a dashed outline, as on their Electron in a list. */
+.dr-atom-electron__disc.is-spectator {
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
 /* Before the reveal, seen only by a Host who isn't Playing: a dashed outline, as on Electron. */
 .dr-atom-electron__disc.is-peek {
   stroke-dasharray: 3 3;
