@@ -1,9 +1,12 @@
 // Each Floor ring is drawn once (DESIGN.md, the Spark Rule). The Room page keeps one
-// registry; whatever draws people with their Floor marks (a Stage diagram, the Surrounded
-// seats) reports the people it draws, and every other place a person appears (rows,
-// lists, the Floor's Take back list) drops the ring for exactly those people. A holder no
-// diagram draws (bundled into a "+N" electron, say) keeps the ring where they're listed.
-// The name still says "has the Floor" wherever the ring is dropped.
+// registry; whatever draws people with their Floor marks reports the people it draws, and
+// every other place a person appears drops the ring for exactly those people. The Floor
+// itself leads: its nucleus rings the speaker, so the Stage's diagrams and seats draw the
+// speaker without one (`useDiagramMarks`) and ring only the holders the nucleus doesn't
+// show. Rows and lists (and anything else below a diagram) drop the ring for everyone a
+// nucleus, diagram or seat already rings (`useRowMarks`). A holder no drawing shows (bundled
+// into a "+N" electron, say) keeps the ring where they're listed. The name still says "has
+// the Floor" wherever the ring is dropped.
 import {
   computed,
   inject,
@@ -14,41 +17,67 @@ import {
   type ComputedRef,
   type InjectionKey,
 } from "vue";
-import { ringOnce, type FloorMarks } from "./electron";
+import { floorMarks, ringOnce, type FloorMarks } from "./electron";
+import type { FloorView } from "../room/floor";
+
+interface Drawer {
+  ids: ReadonlySet<string>;
+  /** The Floor's nucleus: drawn before the diagrams, which leave its people unringed. */
+  lead: boolean;
+}
 
 interface FloorRings {
-  drawers: Map<symbol, ReadonlySet<string>>;
+  drawers: Map<symbol, Drawer>;
+  /** Everyone some nucleus, diagram or seat rings. */
   drawn: ComputedRef<ReadonlySet<string>>;
+  /** Everyone the Floor's nucleus rings. */
+  led: ComputedRef<ReadonlySet<string>>;
 }
 
 const KEY: InjectionKey<FloorRings> = Symbol("floor-rings");
 const NONE: ReadonlySet<string> = new Set();
 
+const union = (drawers: Iterable<Drawer>): ReadonlySet<string> =>
+  new Set([...drawers].flatMap((drawer) => [...drawer.ids]));
+
 /** On the page that holds the Stage and the Floor: one registry for both. */
 export function provideFloorRings(): void {
-  const drawers = reactive(new Map<symbol, ReadonlySet<string>>());
-  const drawn = computed<ReadonlySet<string>>(
-    () => new Set([...drawers.values()].flatMap((ids) => [...ids])),
-  );
-  provide(KEY, { drawers, drawn });
+  const drawers = reactive(new Map<symbol, Drawer>());
+  const drawn = computed(() => union(drawers.values()));
+  const led = computed(() => union([...drawers.values()].filter((drawer) => drawer.lead)));
+  provide(KEY, { drawers, drawn, led });
 }
 
-/** A diagram or seat reports the people it draws with their Floor ring. */
-export function useDrawsRings(ids: () => Iterable<string>): void {
+/**
+ * A diagram or seat reports the people it draws with their Floor ring; the Floor's nucleus
+ * reports its speaker with `lead`.
+ */
+export function useDrawsRings(ids: () => Iterable<string>, { lead = false } = {}): void {
   const rings = inject(KEY, null);
   if (!rings) return;
   const key = Symbol("drawer");
-  watchEffect(() => rings.drawers.set(key, new Set(ids())));
+  watchEffect(() => rings.drawers.set(key, { ids: new Set(ids()), lead }));
   onUnmounted(() => rings.drawers.delete(key));
 }
 
-/** Everyone some diagram or seat already rings. */
+/** Everyone some nucleus, diagram or seat already rings. */
 export function useRingsDrawn(): ComputedRef<ReadonlySet<string>> {
   const rings = inject(KEY, null);
   return computed(() => rings?.drawn.value ?? NONE);
 }
 
-/** Floor marks for a row: no ring for anyone a diagram or seat already rings. */
+/**
+ * Floor marks for a Stage's diagrams and seats: no ring for the speaker the Floor's nucleus
+ * already rings.
+ */
+export function useDiagramMarks(
+  floor: () => FloorView | null | undefined,
+): ComputedRef<(personId: string) => FloorMarks> {
+  const rings = inject(KEY, null);
+  return computed(() => ringOnce(floorMarks(floor() ?? null), rings?.led.value ?? NONE));
+}
+
+/** Floor marks for a row: no ring for anyone a nucleus, diagram or seat already rings. */
 export function useRowMarks(
   marks: () => (personId: string) => FloorMarks,
 ): ComputedRef<(personId: string) => FloorMarks> {

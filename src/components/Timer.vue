@@ -2,9 +2,8 @@
 // A shared, server-timed countdown (docs/design/components/Timer.md). The
 // server owns the deadline; this only draws it. The dial is the atom timer;
 // the bar is the surfboard, for headers and the Mood Check-in.
-import { computed, nextTick, ref, useId, watch } from "vue";
-import { useCountdown } from "../lib/serverClock";
-import { clockDigits, timeRemaining, timerAnnouncement } from "../lib/timer";
+import { computed, useId } from "vue";
+import { useTimer } from "../lib/useTimer";
 
 const props = withDefaults(
   defineProps<{
@@ -21,27 +20,12 @@ const props = withDefaults(
   { variant: "dial", timeUp: false },
 );
 
-const countdown = useCountdown(() => !props.timeUp);
-const secondsLeft = computed(() => (props.timeUp ? 0 : countdown(props.endsAt)));
-const done = computed(() => secondsLeft.value === 0);
-/** The last 10 seconds. Not an error, so never red. */
-const low = computed(() => !done.value && secondsLeft.value <= 10);
-const fraction = computed(() =>
-  props.totalSeconds > 0 ? Math.min(1, secondsLeft.value / props.totalSeconds) : 0,
-);
-const name = computed(() => `${props.label}: ${timeRemaining(secondsLeft.value)}`);
-
-// Spoken only at 30 s, 10 s and 0, through a polite live region. The timer
-// itself stays silent (role="timer" is aria-live off), so it never reads every second.
-const announcement = ref("");
-watch(secondsLeft, async (current, previous) => {
-  const said = timerAnnouncement(previous, current);
-  if (!said) return;
-  // Clear first, so the same words are announced again on a later countdown.
-  announcement.value = "";
-  await nextTick();
-  announcement.value = `${props.label}: ${said}`;
-});
+const { done, low, fraction, name, digits, announcement } = useTimer(() => ({
+  endsAt: props.endsAt,
+  totalSeconds: props.totalSeconds,
+  label: props.label,
+  timeUp: props.timeUp,
+}));
 
 // The dial: an arc of radius 30 in an 86px box, drawn from 12 o'clock.
 const ARC_R = 30;
@@ -87,7 +71,7 @@ const stripeEnd = computed(() => 22 + 314 * fraction.value);
           <circle cx="43" :cy="43 - ARC_R" r="4" />
         </g>
       </svg>
-      <span class="dr-timer__num">{{ done ? "Time" : clockDigits(secondsLeft) }}</span>
+      <span class="dr-timer__num">{{ digits }}</span>
     </span>
 
     <span
@@ -118,7 +102,7 @@ const stripeEnd = computed(() => 22 + 314 * fraction.value);
           :style="{ transform: `translateX(${stripeEnd}px)` }"
         />
       </svg>
-      <span class="dr-timer__num">{{ done ? "Time" : clockDigits(secondsLeft) }}</span>
+      <span class="dr-timer__num">{{ digits }}</span>
     </span>
 
     <span class="sr-only" aria-live="polite">{{ announcement }}</span>

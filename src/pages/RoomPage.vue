@@ -20,6 +20,7 @@ import RecapPanel from "../components/RecapPanel.vue";
 import SpectrumStage from "../components/SpectrumStage.vue";
 import SurroundedStage from "../components/SurroundedStage.vue";
 import WaitingRoomList from "../components/WaitingRoomList.vue";
+import { floorFill } from "../design/floorAtom";
 import { forgetHostSecret } from "../lib/device";
 import { provideFloorRings } from "../lib/floorRings";
 import { rejectedField } from "../lib/rejectedField";
@@ -171,6 +172,33 @@ async function cancelRoom() {
   navigate("/");
 }
 
+/**
+ * The Floor, the same wherever it shows: on a Stage, as its strip under the Prompt (its kidney
+ * stepping round the amoeba's fill, and the Middle Ground bowl's avocado); outside a Round, as
+ * a card of its own.
+ */
+const floorProps = computed(() => {
+  const v = view.value;
+  const stage = v?.stage ?? null;
+  const place = stage ? { roundId: stage.roundId, promptNumber: stage.promptNumber } : null;
+  return {
+    floor: v?.floor ?? { holders: [], raisedHands: [], timerSeconds: null },
+    youId: personId.value,
+    isHost: v?.you.role === "host" || Boolean(v?.runsRoom),
+    isSpectator: v?.you.role === "spectator",
+    moods: stage?.moods,
+    fill: floorFill(place, { avoid: stage?.format === "middle-ground" ? ["avocado"] : [] }),
+    onStage: stage !== null,
+  };
+});
+/** Outside a Round the Floor shows only once someone has it or a hand is up. */
+const floorBetweenRounds = computed(() => {
+  const floor = view.value?.floor;
+  return Boolean(!view.value?.stage && floor && (floor.holders.length || floor.raisedHands.length));
+});
+/** Whom the Floor's holders are, for the Give the Floor and Take it back items on their rows. */
+const floorHolders = computed(() => view.value?.floor?.holders.map((h) => h.personId) ?? []);
+
 function claimHostWithPin(pin: string) {
   send({ type: "claim-host-pin", pin });
 }
@@ -230,7 +258,11 @@ function claimHostWithPin(pin: string) {
           :person-id="personId"
           :floor="view.floor"
           @send="send"
-        />
+        >
+          <template #floor>
+            <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+          </template>
+        </SpectrumStage>
         <MiddleGroundStage
           v-else-if="view.stage?.format === 'middle-ground'"
           :stage="view.stage"
@@ -238,7 +270,11 @@ function claimHostWithPin(pin: string) {
           :person-id="personId"
           :floor="view.floor"
           @send="send"
-        />
+        >
+          <template #floor>
+            <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+          </template>
+        </MiddleGroundStage>
         <SurroundedStage
           v-else-if="view.stage?.format === 'surrounded'"
           :stage="view.stage"
@@ -246,7 +282,11 @@ function claimHostWithPin(pin: string) {
           :person-id="personId"
           :floor="view.floor"
           @send="send"
-        />
+        >
+          <template #floor>
+            <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+          </template>
+        </SurroundedStage>
         <section v-else-if="view.phase === 'live'" class="card">
           <p class="eyebrow">Waiting Room</p>
           <template v-if="nextRound">
@@ -272,15 +312,7 @@ function claimHostWithPin(pin: string) {
             <p class="muted">Add a Round to the Lineup to keep going.</p>
           </template>
         </section>
-        <FloorPanel
-          v-if="view.floor"
-          :floor="view.floor"
-          :people="view.waitingRoom?.people ?? []"
-          :you-id="personId"
-          is-host
-          :moods="view.stage?.moods"
-          @send="send"
-        />
+        <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
         <section class="card">
           <p><span class="dr-tag dr-tag--live">Live</span></p>
           <h2>Invite your friends</h2>
@@ -321,7 +353,11 @@ function claimHostWithPin(pin: string) {
         :floor="view.floor"
         :is-spectator="view.you.role === 'spectator'"
         @send="send"
-      />
+      >
+        <template #floor>
+          <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+        </template>
+      </SpectrumStage>
       <MiddleGroundStage
         v-else-if="view.stage?.format === 'middle-ground'"
         :stage="view.stage"
@@ -330,7 +366,11 @@ function claimHostWithPin(pin: string) {
         :floor="view.floor"
         :is-spectator="view.you.role === 'spectator'"
         @send="send"
-      />
+      >
+        <template #floor>
+          <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+        </template>
+      </MiddleGroundStage>
       <SurroundedStage
         v-else-if="view.stage?.format === 'surrounded'"
         :stage="view.stage"
@@ -339,7 +379,11 @@ function claimHostWithPin(pin: string) {
         :floor="view.floor"
         :is-spectator="view.you.role === 'spectator'"
         @send="send"
-      />
+      >
+        <template #floor>
+          <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+        </template>
+      </SurroundedStage>
       <section v-else-if="view.coHost && view.phase === 'live'" class="card">
         <p class="eyebrow">Waiting Room · Co-Host</p>
         <h1 v-if="nextRound">Up next: Round {{ nextRound.number }}</h1>
@@ -357,16 +401,7 @@ function claimHostWithPin(pin: string) {
           If you're not Playing, you'll see where people are leaning before the reveal.
         </p>
       </section>
-      <FloorPanel
-        v-if="view.floor"
-        :floor="view.floor"
-        :people="view.waitingRoom?.people ?? []"
-        :you-id="personId"
-        :is-host="view.runsRoom"
-        :is-spectator="view.you.role === 'spectator'"
-        :moods="view.stage?.moods"
-        @send="send"
-      />
+      <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
       <LineupEditor
         v-if="view.lineup"
         :rounds="view.lineup"
@@ -466,10 +501,13 @@ function claimHostWithPin(pin: string) {
         :is-host="view.you.role === 'host'"
         can-be-co-hosts
         :rename-error="renameError"
+        :floor-holders="view.runsRoom && view.floor ? floorHolders : undefined"
         @rename="renamePerson"
         @remove="removePerson"
         @grant="(id) => send({ type: 'grant-co-host', personIds: [id] })"
         @revoke="(id) => send({ type: 'revoke-co-host', personId: id })"
+        @give-floor="(id) => send({ type: 'give-floor', personId: id })"
+        @take-floor="(id) => send({ type: 'take-floor', personId: id })"
       />
       <p v-if="view.you.role === 'participant' && !view.stage && !view.coHost" class="muted">
         You're in. The Host will start the first Round soon.

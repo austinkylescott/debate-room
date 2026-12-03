@@ -663,7 +663,7 @@ const extra: Surface[] = [
       await room.host.act({ type: "give-floor", personId: ada.personId }, (v) =>
         Boolean(v.floor?.holders.some((h) => h.endsAt !== null)),
       );
-      await expect(page.locator(".dr-timer.is-low")).toBeVisible();
+      await expect(page.locator(".dr-floor .is-low")).toBeAttached();
       return room;
     },
   },

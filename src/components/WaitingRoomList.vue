@@ -24,12 +24,19 @@ const props = defineProps<{
   spectators?: boolean;
   /** The Room refused the rename just sent: shown on the open row's field. */
   renameError?: string | null;
+  /**
+   * Who has the Floor, when people here can be given it: each row's actions then give them
+   * the Floor, or take it back. Only for someone who runs the Room (`canManage`).
+   */
+  floorHolders?: readonly string[];
 }>();
 const emit = defineEmits<{
   rename: [personId: string, nickname: string];
   remove: [personId: string];
   grant: [personId: string];
   revoke: [personId: string];
+  giveFloor: [personId: string];
+  takeFloor: [personId: string];
 }>();
 
 const list = ref<HTMLUListElement | null>(null);
@@ -109,6 +116,8 @@ function act(person: WaitingRoomPerson, action: unknown) {
   else if (action === "remove") menu.later(() => void confirmRemove(person));
   else if (action === "grant") emit("grant", person.id);
   else if (action === "revoke") emit("revoke", person.id);
+  else if (action === "give-floor") emit("giveFloor", person.id);
+  else if (action === "take-floor") emit("takeFloor", person.id);
 }
 
 /** Make or revoke Co-Host: the Host only, and never for the Host or a Spectator. */
@@ -176,6 +185,17 @@ const canRemove = (person: WaitingRoomPerson) =>
             <MoreGlyph />
           </MenuTrigger>
           <MenuContent class="dr-menu">
+            <template v-if="floorHolders">
+              <MenuItem
+                v-if="floorHolders.includes(person.id)"
+                class="dr-menu__item"
+                value="take-floor"
+              >
+                Take the Floor back
+              </MenuItem>
+              <MenuItem v-else class="dr-menu__item" value="give-floor">Give the Floor</MenuItem>
+              <MenuSeparator class="dr-menu__sep" />
+            </template>
             <MenuItem class="dr-menu__item" value="rename">Rename…</MenuItem>
             <template v-if="canCoHost(person)">
               <MenuItem v-if="person.isCoHost" class="dr-menu__item" value="revoke">
