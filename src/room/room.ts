@@ -290,6 +290,11 @@ export interface View {
   lineup: Round[] | null;
   /** The Preview of the Lineup, for visitors while the Room is in Planning. Null for everyone else. */
   preview: PreviewRound[] | null;
+  /**
+   * The Host's nickname, beside the Preview, so the poster can say whose night it is.
+   * Null for everyone else (people in the Room see the Host in the Waiting Room).
+   */
+  previewHost: string | null;
   /** The current Round, for people in the Room while one is being played. Null otherwise. */
   stage: StageView | null;
   /** The Round that "Start Round" would start, for the Host and Co-Hosts. Null for everyone else. */
@@ -508,6 +513,7 @@ export function viewFor(state: RoomState, viewer: Actor): View {
   const inRoom = you.role === "host" || you.role === "participant" || you.role === "spectator";
   const runsRoom = canRunRoom(state, viewer);
   const coHost = coHostOf(state, viewer);
+  const seesPreview = state.phase === "planning" && you.role === "visitor";
   return {
     phase: state.phase,
     you,
@@ -522,8 +528,8 @@ export function viewFor(state: RoomState, viewer: Actor): View {
         }
       : null,
     lineup: runsRoom ? state.lineup.rounds : null,
-    preview:
-      state.phase === "planning" && you.role === "visitor" ? previewLineup(state.lineup) : null,
+    preview: seesPreview ? previewLineup(state.lineup) : null,
+    previewHost: seesPreview ? state.hostNickname : null,
     stage:
       inRoom && state.round
         ? stageView(state.round, { personId: you.personId, runsRoom }, roundPeople(state))

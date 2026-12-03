@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { announce } from "@ui-sdk/core";
 import { RadioGroup } from "@ui-sdk/vue/radio";
 import { computed, nextTick, ref, useId, watch } from "vue";
 import BusyButton from "../components/BusyButton.vue";
@@ -84,6 +85,17 @@ watch(
     if (limit !== undefined) limitDraft.value = limit;
   },
   { immediate: true },
+);
+
+// The Preview turns into Join by itself when the Host opens the Room: say so to screen
+// readers too, politely, since the page changed under them.
+watch(
+  () => view.value?.phase,
+  (phase, was) => {
+    if (was === "planning" && phase === "live" && you.value?.role === "visitor") {
+      announce("The Room is open. Pick a nickname to join.");
+    }
+  },
 );
 
 // A full Participant limit offers Spectator instead.
@@ -377,13 +389,7 @@ function claimHostWithPin(pin: string) {
         />
       </template>
       <template v-else-if="view.phase === 'planning'">
-        <p><span class="dr-tag">Planning</span></p>
-        <h1>This Room isn't open yet</h1>
-        <p>
-          The Host is still getting things ready. Keep this page open: you can join here as soon as
-          the Room opens.
-        </p>
-        <LineupPreview v-if="view.preview" :rounds="view.preview" />
+        <LineupPreview :rounds="view.preview ?? []" :host="view.previewHost" />
       </template>
       <template v-else-if="view.phase === 'live'">
         <h1>Join the Room</h1>
