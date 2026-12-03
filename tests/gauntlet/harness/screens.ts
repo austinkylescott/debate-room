@@ -157,8 +157,9 @@ export const SCREENS: Screen[] = [
     redesignedOnly: [],
   },
   {
-    // Toasts (#60): someone joins, then the connection drops. The pointer rests on the
-    // toasts, which pauses them, so they stay for the checks.
+    // Toasts (#60): someone joins, then the connection drops, which shows the reconnecting
+    // line above the Room (#105). The pointer rests on the toasts, which pauses them, so
+    // they stay for the checks.
     name: "Waiting Room (Host), with toasts",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
@@ -168,7 +169,7 @@ export const SCREENS: Screen[] = [
       await join(room, ["Marcus Okonkwo-Hale"]);
       await expect(page.getByText("joined the Room")).toBeVisible();
       await drop();
-      await expect(page.getByText("Connection lost. Reconnecting…")).toBeVisible();
+      await expect(page.locator("main").getByText("Reconnecting to the Room…")).toBeVisible();
       await page.locator("[data-slot=toast]").first().hover();
       return { room, names: ["Robin", "Ada", "Marcus Okonkwo-Hale"] };
     },
