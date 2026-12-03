@@ -50,6 +50,8 @@ const liveVisitorView: View = {
   roundUnderWay: null,
   stage: null,
   nextRoundId: null,
+  upNext: null,
+  roundsPlayed: 0,
   floor: null,
   seesRecap: false,
   expiresAt: Date.UTC(2026, 11, 6),
