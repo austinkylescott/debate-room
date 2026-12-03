@@ -236,7 +236,13 @@ Everything else is ink, mustard or teal: a host notice has a teal dashed edge (3
 
 ## Layout
 
-Phone first: a 390px screen with a 16px gutter, so content is 358px wide. Spacing is a 4px base (space-1 to space-8). Screens are a single column of cards; on a laptop the content width is capped and centred until a real laptop layout is designed (still open: the laptop layout must not end up as the phone column centred).
+Phone first: a 390px screen with a 16px gutter, so content is 358px wide. Spacing is a 4px base (space-1 to space-8). Under 1024px every screen is a single column of cards, at most 560px wide and centred, so a laptop at half width beside the call (about 640–900px) reads like a phone.
+
+**From 1024px, two zones** (PRODUCT: a laptop beside Discord), in a page at most 1120px wide, with the app bar spanning it and space-8 between the zones. Never the phone column centred in bare ground.
+
+- **A Room** (`.dr-zones`, `room-zones.css`): the **Stage zone** takes the wide left (the Stage with the Floor's strip; between Rounds the Up next card, and the Floor's card once someone has it), and the **side zone** sits at its right, 400px wide, a phone column, so what's in it keeps the measure it was drawn for: the invite, the Waiting Room, the Lineup, Room settings, then Recap so far. The Host's Start the Round, invite and Waiting Room are on the first screen together. In Planning the widths flip: the Lineup being built is the work, so it leads the wide side and the Open the Room card is the narrow left. Ended: the Recap's end card on the left (its amoeba still a phone's proportions), Prompt by Prompt beside it. A Participant or Spectator between Rounds has no Stage zone, so their Waiting Room keeps a phone column.
+- **The front door** (`FrontDoor.vue`, `.dr-front`: Home, Join, the Preview, the Host PIN form, and the edge states but Connecting, which lasts a moment and gives way to the Room): the screen's card keeps its 560px column on the left; beside it, on the bare ground with no card of its own, the hero emblem and **How a night goes**, three steps (Lineup → Round → Recap) hung off a 2px dashed muted spine on ball-starburst numbers, the Lineup's running order in miniature (fills vary, never pink). It shows only from 1024px.
+- The DOM order is the reading order at every width: the Stage zone, then the side zone; the card, then How a night goes. Nothing is reordered by CSS.
 
 The seven Moods fit on one row at 390px. Menus never clip, and under 420px they become a bottom sheet. Choice rows put the control right beside its label, and the whole row is the target. Every control is at least 44×44px.
 

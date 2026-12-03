@@ -676,6 +676,14 @@ function claimHostWithPin(pin: string) {
           <InviteCard :url="inviteUrl(roomId)" />
         </section>
 
+        <!-- While planning, the Lineup being built leads; once Live, who's here does. -->
+        <LineupEditor
+          v-if="view.lineup && view.phase === 'planning'"
+          :rounds="view.lineup"
+          :people="view.waitingRoom?.people ?? []"
+          @send="send"
+        />
+
         <!-- Waiting Room, for everyone in the Room -->
         <section v-if="view.waitingRoom" class="card">
           <h2>
@@ -751,7 +759,7 @@ function claimHostWithPin(pin: string) {
         </section>
 
         <LineupEditor
-          v-if="view.lineup"
+          v-if="view.lineup && view.phase !== 'planning'"
           :rounds="view.lineup"
           :people="view.waitingRoom?.people ?? []"
           @send="send"

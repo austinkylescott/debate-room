@@ -121,6 +121,10 @@ textarea:focus-visible {
  * keeps a phone column, centred.
  */
 @media (min-width: 1024px) {
+  .shell {
+    max-width: none;
+  }
+
   .shell > * {
     width: 100%;
     max-width: 560px;
