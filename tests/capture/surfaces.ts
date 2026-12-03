@@ -2,7 +2,7 @@
 // Room harness and opened as the person whose view it is. Used by
 // surfaces.capture.ts (screenshots) and hold.ts (a live page to scan).
 // See tests/capture/README.md.
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type WebSocketRoute } from "@playwright/test";
 import { openRoom } from "../gauntlet/harness/browser.ts";
 import {
   createRoom,
@@ -81,7 +81,7 @@ async function openAs(page: Page, room: TestRoom, token: string | null) {
     { id: room.id, token },
   );
   await page.goto(`/r/${room.id}`);
-  await expect(page.getByText("Connecting to the Room…")).toHaveCount(0);
+  await expect(page.locator("main").getByText("Connecting to the Room…")).toHaveCount(0);
 }
 
 /**
@@ -249,6 +249,22 @@ const extra: Surface[] = [
     },
   },
   {
+    // Join while a Round is under way (#107), in a crowd: the atom's "+N" electron, and the
+    // line saying which Round it is, with nothing of the Round itself.
+    id: "06d-visitor-join-round-under-way-crowd",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(
+        room,
+        Array.from({ length: 22 }, (_, i) => `Friend ${i + 1}`),
+      );
+      await startRound(room, { format: "middle-ground" });
+      await openRoom(page, room, "visitor");
+      await expect(page.getByText(/Round 1 · Middle Ground/)).toBeVisible();
+      return room;
+    },
+  },
+  {
     id: "10b-visitor-host-pin-checking",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
@@ -403,7 +419,48 @@ const extra: Surface[] = [
         /* never connects */
       });
       await page.goto(`/r/${room.id}`);
-      await expect(page.getByText("Connecting to the Room…")).toBeVisible();
+      await expect(page.locator("main").getByText("Connecting to the Room…")).toBeVisible();
+      return room;
+    },
+  },
+  {
+    id: "03b-room-still-trying",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await page.routeWebSocket(/\/api\/parties\//, () => {
+        /* never connects */
+      });
+      await page.goto(`/r/${room.id}`);
+      await expect(
+        page.locator("main").getByText("Still trying. Check your connection, then try again."),
+      ).toBeVisible({
+        timeout: 15_000,
+      });
+      return room;
+    },
+  },
+  {
+    // A Participant in the Waiting Room whose connection drops and doesn't come back: only
+    // the first connection is routed through to the Room; the page then goes offline, so
+    // every attempt after the drop fails.
+    id: "03c-room-reconnecting",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada] = await join(room, ["Ada"]);
+      const connections: WebSocketRoute[] = [];
+      let attempts = 0;
+      await page.routeWebSocket(
+        (url) => url.pathname.startsWith("/api/parties/") && ++attempts === 1,
+        (ws) => {
+          connections.push(ws);
+          ws.connectToServer();
+        },
+      );
+      await openAs(page, room, ada.token);
+      await expect(page.getByText("You're in.", { exact: false })).toBeVisible();
+      await page.context().setOffline(true);
+      await connections[0]?.close();
+      await expect(page.locator("main").getByText("Reconnecting to the Room…")).toBeVisible();
       return room;
     },
   },

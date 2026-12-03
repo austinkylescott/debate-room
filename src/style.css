@@ -21,6 +21,8 @@
 @import "./styles/components/invite-card.css";
 @import "./styles/components/lineup.css";
 @import "./styles/components/preview.css";
+@import "./styles/components/pulse.css";
+@import "./styles/components/join.css";
 @import "./styles/components/stage.css";
 @import "./styles/components/spectrum-stage.css";
 @import "./styles/components/zone.css";
@@ -38,3 +40,4 @@
 @import "./styles/components/app-bar.css";
 @import "./styles/components/toast.css";
 @import "./styles/components/disclosure.css";
+@import "./styles/components/edge.css";

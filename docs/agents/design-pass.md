@@ -54,7 +54,13 @@ A ticket's PR gets one diff reviewer, covering standards and spec together: the 
 
 ## Checkpoints
 
-At each **checkpoint**, commit and push to your branch. A usage-limit stop or a restarted worker then costs at most one step. On resume: if your worktree is gone, fetch and check out your branch from origin; check your dev server answers on your port and restart it if not.
+At each **checkpoint**, commit and push to your branch. Worktrees don't survive a restarted worker, and only what is on origin does, so also:
+
+- Push the branch as soon as it exists (`git push -u origin <branch>` right after setup step 2), so a resume always finds it.
+- Push after every working change that passes typecheck, and at least every ~20 minutes of work, even mid-step. Small "wip:" commits are fine; the PR is squash-merged.
+- Before any long run (captures, the full suite, a build), commit and push first.
+
+On resume: if your worktree is gone, fetch and check out your branch from origin; check your dev server answers on your port and restart it if not. Never redo work from scratch without first checking origin for your branch.
 
 ## Known gotchas
 
