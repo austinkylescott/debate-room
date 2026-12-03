@@ -88,7 +88,7 @@ button.dr-mood[aria-disabled="true"] {
   font-size: 18px;
 }
 
-/* The Check-in's stripe is the spark only while it waits on you; once you've answered it steps down to ink. */
+/* The Check-in's stripe is the spark only while it waits on you; once you've answered it steps down to on-teal. */
 .mood-check-in.is-your-move .dr-timer-bar__stripe {
   fill: var(--primary);
 }

@@ -200,12 +200,12 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 1. **The screen's one primary action** (`button.primary`: Raise hand, Lock in, Start the Round, End this Prompt).
 2. **Your own move on a diagram:** your notch's compass star, the notch your own move just crossed (for a moment), and a shape that means your move (`shapeFill(seed, { yourMove: true })`).
-3. **Your position on the Spectrum while placing it is your move.** Locked in, the thumb is muted; after the reveal, when moving is optional, it is mustard.
-4. **The Mood Check-in's stripe while it waits on you.** Once you've answered, or if you aren't Playing, the stripe is ink.
-5. **Whoever has the Floor:** a 3px ring, drawn once. Where a Stage diagram rings their electron, their seats and rows elsewhere on the page carry no second ring (their names still say "has the Floor").
-6. **The Live and Revealed pills.**
+3. **Your position on the Spectrum while placing it is your move.** Locked in, the thumb is muted; after the reveal, when moving is optional, it is ink inside its ground ring and ink outline (never mustard, the Agree pole).
+4. **The Mood Check-in's stripe while it waits on you.** Once you've answered, or if you aren't Playing, the stripe is on-teal, quiet on its teal board.
+5. **Whoever has the Floor:** a 3px ring, drawn once per person. A diagram reports whom it draws (`src/lib/floorRings.ts`), and rows and lists elsewhere on the page drop the ring for exactly those people; a holder bundled into a "+N" electron keeps the ring where they're listed. On Surrounded the Center's and the Chair's seats carry the ring and the atom leaves it off. Names still say "has the Floor" wherever the ring is dropped.
+6. **The Live and Revealed pills**, as an edge and a glyph only: a raised pill with ink text, a 1.5px Ember (primary-text) edge and an Ember dot or sparkle, so the status never outranks your move.
 
-Everything else is ink, mustard or teal: host notices are ink-dashed like every notice, the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.
+Everything else is ink, mustard or teal: a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.
 
 **The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange.
 
@@ -297,7 +297,7 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 
 ### Chips (Tags)
 
-- **Style:** a 28px pill on raised with ink label text and a 1.5px muted edge (the edge holds 3:1 on every ground; the fill drops on a raised ground), or the Chill or Spicy text colour with its shape glyph. The Host tag is mustard with an espresso edge, the Co-Host a mustard ring with a muted inner line, since mustard alone is under 3:1 on cream. Revealed status is a primary pill.
+- **Style:** a 28px pill on raised with ink label text and a 1.5px muted edge (the edge holds 3:1 on every ground; the fill drops on a raised ground), or the Chill or Spicy text colour with its shape glyph. The Host tag is mustard with an espresso edge, the Co-Host a mustard ring with a muted inner line, since mustard alone is under 3:1 on cream. Live and Revealed are raised pills with an Ember edge and glyph (the Spark Rule).
 - **Status shapes** (the diamond, teardrop and sparkle leading a notice or toast) are ink-outlined like every atomic shape, so they hold 3:1 on cream.
 
 ### Cards / Containers
@@ -336,7 +336,7 @@ Each Spectrum notch is a nucleus with its people evenly spaced on a dashed orbit
 ### Mood, Timer, Menu, Toast
 
 - **Mood:** seven 44px emoji toggles (😀 ❤️ 😂 😮 🤔 😢 😠) in one single-select row.
-- **Timer:** an atom whose orbit drains, the arc mustard on a 1.5px ink keyline (ink alone in the last 10 seconds); never the spark, since a countdown is nobody's move. The surfboard bar's stripe is ink on its teal board, the spark only on a Check-in still waiting on you. `role="timer"`, announcing only at 30s, 10s and 0.
+- **Timer:** an atom whose orbit drains, the arc mustard on a 1.5px ink keyline (ink alone in the last 10 seconds); never the spark, since a countdown is nobody's move. The surfboard bar's stripe is on-teal on its teal board, the spark only on a Check-in still waiting on you. `role="timer"`, announcing only at 30s, 10s and 0.
 - **Menu and Select:** a popover listbox with a sparkle on the selected item (a checked menu item too: the sparkle is the one "selected" mark); a bottom sheet under 420px. When a field's label alone is ambiguous (every Round has a "Format"), the list carries a Righteous title naming it ("Round 2 · Format"), which also names the listbox.
 - **Toast:** short, warm status in a polite live region.
 

@@ -4,7 +4,7 @@
  *
  *   .dr-notice            ink outline: plain notices and heads-ups (Room full, save your Host link)
  *   .dr-notice--host      what only you see because you aren't Playing ("Only you can see this"):
- *                         the same ink outline, led by the eye; never the spark, since it isn't your move
+ *                         a teal dashed edge (3:1 or more on every ground), led by the eye; never the spark
  *   .dr-notice--error     a refusal or failure: spicy outline and an outlined triangle, never orange
  *
  * Error lines still written as <p class="error"> get the same look as .dr-notice--error.
@@ -26,6 +26,10 @@
 
 .dr-notice > :last-child {
   min-width: 0;
+}
+
+.dr-notice--host {
+  border-color: var(--teal);
 }
 
 .dr-notice--error,

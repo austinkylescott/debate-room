@@ -239,7 +239,9 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
     />
     <template v-if="spectrum.step === 'revealed'">
       <p class="dr-stage-status">
-        <span class="dr-tag dr-tag--revealed">✦ Revealed</span>
+        <span class="dr-tag dr-tag--revealed"
+          ><span class="dr-tag__glyph" aria-hidden="true">✦</span>Revealed</span
+        >
         <span>
           {{ lockedCount }} of {{ spectrum.people.length }} locked in<template v-if="canMove">
             · you can move now</template

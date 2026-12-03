@@ -125,14 +125,14 @@
   aspect-ratio: 358 / 24;
 }
 
-/* Teal holds the countdown board; the ink stripe drains toward the tail. It takes the
+/* Teal holds the countdown board; the on-teal stripe drains toward the tail. It takes the
    spark only while the countdown is waiting on you (the Check-in you haven't answered, mood.css). */
 .dr-timer-bar__board {
   fill: var(--teal);
 }
 
 .dr-timer-bar__stripe {
-  fill: var(--ink);
+  fill: var(--on-teal);
 }
 
 .dr-timer-bar__clip {
