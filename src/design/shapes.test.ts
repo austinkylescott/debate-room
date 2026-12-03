@@ -197,6 +197,14 @@ describe("glyphs", () => {
     expect(gap - electron.r).toBeGreaterThan(shell.r + 4);
   });
 
+  it("draws a Surprise Prompt as its amoeba behind an ink veil, never the selected sparkle", () => {
+    const [prompt, ...veil] = GLYPHS.veiled;
+    expect(prompt?.paint).toBe("fill");
+    expect(commands(prompt?.d ?? "")).toBe(commands(SHAPES.amoeba));
+    expect(veil.map((part) => part.paint)).toEqual(["ink"]);
+    expect(commands(veil[0]?.d ?? "")).not.toBe(commands(SHAPES.sparkle));
+  });
+
   it("keeps the badge's spokes and balls clear of its calm centre, where the number sits", () => {
     const spokes = GLYPHS.badge.filter((part) => part.paint === "ink");
     expect(spokes.length).toBeGreaterThanOrEqual(8);

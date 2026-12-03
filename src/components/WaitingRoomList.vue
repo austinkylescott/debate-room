@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@ui-sdk/vue/menu";
 import { ref, watch } from "vue";
+import { afterMenuCloses } from "../lib/afterMenuCloses";
 import { ask } from "../lib/ask";
 import { useMenuPresentation } from "../lib/mediaQuery";
 import { useEditRow } from "../lib/useEditRow";
 import { NICKNAME_MAX_LENGTH, type WaitingRoomPerson } from "../room/room";
 import BusyButton from "./BusyButton.vue";
 import Electron from "./Electron.vue";
+import MoreGlyph from "./MoreGlyph.vue";
 import TextField from "./TextField.vue";
 
 const props = defineProps<{
@@ -99,22 +101,14 @@ async function confirmRemove(person: WaitingRoomPerson) {
   if (yes) emit("remove", person.id);
 }
 
-// Renaming and removing wait until the menu has closed and handed focus back, so the
-// rename field or the dialog takes focus after it rather than having it taken away.
-let afterClose: (() => void) | null = null;
+// Renaming and removing open once the menu has handed focus back.
+const menu = afterMenuCloses();
 
 function act(person: WaitingRoomPerson, action: unknown) {
-  if (action === "rename") afterClose = () => void startRename(person);
-  else if (action === "remove") afterClose = () => void confirmRemove(person);
+  if (action === "rename") menu.later(() => void startRename(person));
+  else if (action === "remove") menu.later(() => void confirmRemove(person));
   else if (action === "grant") emit("grant", person.id);
   else if (action === "revoke") emit("revoke", person.id);
-}
-
-function onMenuSettled(open: boolean) {
-  if (open) return;
-  const next = afterClose;
-  afterClose = null;
-  next?.();
 }
 
 /** Make or revoke Co-Host: the Host only, and never for the Host or a Spectator. */
@@ -159,22 +153,27 @@ const canRemove = (person: WaitingRoomPerson) =>
       <template v-else>
         <!-- The Host and Co-Host tags say the role in words, so no role badge on the disc. -->
         <Electron :name="person.nickname" layout="row" :spectator="spectators" />
-        <span v-if="person.isHost" class="dr-tag dr-tag--host">
-          <svg viewBox="0 0 14 14" aria-hidden="true">
-            <path d="M1,11 L2,4 L5,7 L7,2 L9,7 L12,4 L13,11Z" />
-          </svg>
-          Host
+        <span
+          v-if="person.isHost || person.isCoHost || person.id === youId"
+          class="dr-people__tags"
+        >
+          <span v-if="person.isHost" class="dr-tag dr-tag--host">
+            <svg viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M1,11 L2,4 L5,7 L7,2 L9,7 L12,4 L13,11Z" />
+            </svg>
+            Host
+          </span>
+          <span v-if="person.isCoHost" class="dr-tag dr-tag--cohost">Co-Host</span>
+          <span v-if="person.id === youId" class="dr-tag dr-tag--outline">You</span>
         </span>
-        <span v-if="person.isCoHost" class="dr-tag dr-tag--cohost">Co-Host</span>
-        <span v-if="person.id === youId" class="dr-tag dr-tag--outline">You</span>
         <Menu
           v-if="canManage"
           :presentation="presentation"
           @action="(value: unknown) => act(person, value)"
-          @open-change-complete="onMenuSettled"
+          @open-change-complete="menu.settled"
         >
           <MenuTrigger class="dr-menu-trigger" :aria-label="`Actions for ${person.nickname}`">
-            <span aria-hidden="true">⋯</span>
+            <MoreGlyph />
           </MenuTrigger>
           <MenuContent class="dr-menu">
             <MenuItem class="dr-menu__item" value="rename">Rename…</MenuItem>

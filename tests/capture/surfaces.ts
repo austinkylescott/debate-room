@@ -32,7 +32,6 @@ const FROM_HARNESS: Record<string, string> = {
   "13-host-planning-lineup": "Planning (Host)",
   "14-host-planning-prompt-picker": "Planning (Host), adding Prompts",
   "15-host-planning-picking-prompts": "Planning, picking Prompts (Host)",
-  "16-host-planning-select-open": "Planning (Host), a select open",
   "17-host-waiting-room": "Waiting Room (Host)",
   "18-host-waiting-room-menu": "Waiting Room (Host), a person's actions open",
   "19-host-waiting-room-confirm": "Waiting Room (Host), asked before removing someone",
@@ -62,6 +61,15 @@ const harness: Surface[] = Object.entries(FROM_HARNESS).map(([id, name]) => {
   if (!screen) throw new Error(`No harness screen named "${name}"`);
   return { id, open: async (page, baseURL) => (await screen.open(page, baseURL)).room };
 });
+
+/** Waits until a popup's transitions and animations have finished and it's fully opaque. */
+async function settled(page: Page, selector: string) {
+  const popup = page.locator(selector).first();
+  await popup.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => null))),
+  );
+  await expect.poll(() => popup.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+}
 
 /** Opens the Room as a bot that may no longer be in it (no Waiting Room to wait for). */
 async function openAs(page: Page, room: TestRoom, token: string | null) {
@@ -225,10 +233,82 @@ const extra: Surface[] = [
       const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
       await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
       await openRoom(page, room, "host");
-      await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+      await page.getByRole("button", { name: "Actions for “Pineapple belongs on pizza”" }).click();
+      // On a phone the actions open as a sheet: let it finish rising before pressing.
+      await page.waitForTimeout(500);
+      await page.getByRole("menuitem", { name: "Edit “Pineapple belongs on pizza”" }).click();
       await page.getByRole("textbox", { name: "Prompt text" }).fill("");
       await page.locator(".rename-row").getByRole("button", { name: "Save" }).click();
       await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
+    // A select open, as a popover or a bottom sheet: captured once the sheet has risen and
+    // faded in, so the page doesn't show through it mid-transition.
+    id: "16-host-planning-select-open",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, "host");
+      await page.getByRole("combobox", { name: "Format" }).first().click();
+      await expect(page.getByRole("listbox")).toBeVisible();
+      await settled(page, ".dr-menu");
+      return room;
+    },
+  },
+  {
+    // A Round with a Surprise Prompt (the veiled glyph), and a Prompt's actions open.
+    id: "13d-host-planning-prompt-actions",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await room.host.act(
+        {
+          type: "add-round",
+          setup: { format: "surrounded", centerId: null, exchangeSeconds: 120 },
+          prompts: [
+            { text: "Pineapple belongs on pizza", surprise: false },
+            { text: "Cats are better than dogs", surprise: true },
+            { text: "Cereal is a soup", surprise: false },
+          ],
+        },
+        (view) => (view.lineup?.length ?? 0) > 0,
+      );
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Actions for “Cats are better than dogs”" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+      await settled(page, ".dr-menu");
+      return room;
+    },
+  },
+  {
+    // Picking Prompts: one already Added, two picked, the add bar counting them.
+    id: "15b-host-planning-prompts-picked",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Pick Prompts" }).click();
+      await page.getByRole("checkbox", { name: "A hot dog is a sandwich" }).click();
+      await page.getByRole("checkbox", { name: "Cereal is a soup" }).click();
+      await expect(page.getByRole("button", { name: "Add 2 Prompts" })).toBeVisible();
+      await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
+    // The toast that says what was just added, and the Added marks it left behind.
+    id: "15c-host-planning-prompts-added",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Pick Prompts" }).click();
+      await page.getByRole("checkbox", { name: "A hot dog is a sandwich" }).click();
+      await page.getByRole("checkbox", { name: "Cereal is a soup" }).click();
+      await page.getByRole("button", { name: "Add 2 Prompts" }).click();
+      await expect(page.getByText("Added 2 Prompts to Round 1.")).toBeVisible();
+      await page.locator("[data-slot=toast]").first().hover();
       return room;
     },
   },
