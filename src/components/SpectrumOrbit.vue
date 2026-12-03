@@ -1,17 +1,23 @@
 <script setup lang="ts">
-// The Spectrum after the reveal, as an orbit (AtomicStage.md): five notches on an
-// arc around a turning atom, and each notch's people as electrons on a small orbit.
+// The Spectrum as an orbit (AtomicStage.md): five notches on an arc around a turning
+// atom, and each notch's people as electrons on a small orbit. It's the same picture
+// before and after the reveal. Before it, someone who may not see positions gets the
+// skeleton (`hidden`): the arc, its notches and their labels with no counts, and only
+// their own electron; a Host or Co-Host who isn't Playing sees everyone dimmed (`peek`).
 // Your orbit is open, with name pills; tapping another orbit opens it instead.
 // Geometry lives in lib/orbit.ts. The drawing is hidden from screen readers: each
 // orbit is a toggle button that names its notch, its count and its people, and
-// the group of them is named with every count.
+// the group of them is named with every count. Your position control sits right
+// under the drawing, in the `control` slot.
 import { Toggle, ToggleGroup } from "@ui-sdk/vue/toggle";
 import { computed, ref, watch } from "vue";
 import { compassPoints } from "../design/shapes";
 import type { FloorMarks } from "../lib/electron";
 import {
+  countStacked,
   ELECTRON_RADIUS,
   labelPoint,
+  ringPath,
   layoutOrbit,
   NUCLEUS,
   notchPoint,
@@ -41,6 +47,15 @@ const props = defineProps<{
   marks: (personId: string) => FloorMarks;
   /** The notch value your own move just crossed: its starburst flashes. */
   crossedNotch: number | null;
+  /**
+   * Before the reveal, for anyone who may not see positions: `people` holds no one else,
+   * and the drawing shows no counts and offers no orbits to open.
+   */
+  hidden?: boolean;
+  /** Before the reveal, for a Host or Co-Host who isn't Playing: everyone, dimmed. */
+  peek?: boolean;
+  /** The people the Host might call on, ringed in ink on their electrons. */
+  called?: readonly string[];
 }>();
 
 const ARC = `M${CENTER.x - ARC_RADIUS},${CENTER.y} A${ARC_RADIUS},${ARC_RADIUS} 0 0 1 ${CENTER.x + ARC_RADIUS},${CENTER.y}`;
@@ -118,7 +133,12 @@ const orbits = computed(() =>
       pills: pills?.map((pill, j) => ({ ...pill, text: names[j], person: people[j] })) ?? null,
       fallback: isOpen && people.length > 0 && pills === null,
       point: notchPoint(i),
-      labelAt: labelPoint(i),
+      labelAt: labelPoint(i, layout),
+      // Before the reveal the labels carry no counts: a "1" by your own notch reads like a tally.
+      countLine: props.hidden ? null : countStacked(i, people.length) ? "own" : "after",
+      ringPaths: layout.rings.map((radius, r) =>
+        ringPath(layout.center, radius, r === 1 ? layout.outerArc : null),
+      ),
       reach,
       buttonLabel: orbitLabel(
         i,
@@ -176,14 +196,12 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
             'is-crossed': orbit.crossed,
           }"
         >
-          <circle
-            v-for="(radius, r) in orbit.layout.rings"
+          <path
+            v-for="(d, r) in orbit.ringPaths"
             :key="r"
             class="dr-orbit__ring"
-            :class="{ 'is-filled': orbit.isOpen && r === orbit.layout.rings.length - 1 }"
-            :cx="orbit.point.x"
-            :cy="orbit.point.y"
-            :r="radius"
+            :class="{ 'is-filled': orbit.isOpen && r === 0 }"
+            :d="d"
           />
           <polygon
             v-if="orbit.isYours"
@@ -221,6 +239,8 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
                 :fill="poleFill(orbit.index)"
                 :mood="moods[electron.person.personId] ?? null"
                 :you="electron.person.you"
+                :peek="peek"
+                :called="called?.includes(electron.person.personId)"
                 :away="markAway(orbit.layout, electron)"
                 v-bind="marks(electron.person.personId)"
               />
@@ -247,10 +267,20 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
               :dy="w ? '1.15em' : 0"
             >
               {{ word
-              }}<tspan v-if="w === orbit.words.length - 1" class="dr-orbit__count" dx="4">{{
-                orbit.count
-              }}</tspan>
+              }}<tspan
+                v-if="w === orbit.words.length - 1 && orbit.countLine === 'after'"
+                class="dr-orbit__count"
+                dx="4"
+                >{{ orbit.count }}</tspan
+              >
             </tspan>
+            <tspan
+              v-if="orbit.countLine === 'own'"
+              class="dr-orbit__count"
+              :x="orbit.labelAt.x.toFixed(1)"
+              dy="1.15em"
+              >{{ orbit.count }}</tspan
+            >
           </text>
         </g>
       </svg>
@@ -272,6 +302,7 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
       </template>
 
       <ToggleGroup
+        v-if="!hidden"
         class="dr-orbit__buttons"
         :aria-label="summary"
         :value="open === null ? [] : [String(open)]"
@@ -292,7 +323,11 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
       </ToggleGroup>
     </div>
 
-    <p class="dr-orbit__hint">
+    <!-- Your position, right under the orbit it moves you on -->
+    <slot name="control" />
+
+    <p v-if="hidden" class="dr-orbit__hint">Everyone's place on the orbit shows at the reveal</p>
+    <p v-else class="dr-orbit__hint">
       Tap any orbit to see who's in it<template v-if="yourNotch !== null">
         · yours is open</template
       >

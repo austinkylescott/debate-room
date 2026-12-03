@@ -148,3 +148,10 @@
   fill: var(--on-sky);
   text-anchor: middle;
 }
+
+/* Someone the Host might call on (the calling aids): an ink ring, never the spark. */
+.dr-atom-electron__called {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}

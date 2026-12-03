@@ -194,3 +194,24 @@ button.dr-orbit__button:active:not(:disabled) {
     animation: none;
   }
 }
+
+/*
+ * Before the reveal, for a Host or Co-Host who isn't Playing: everyone on the orbit, dimmed.
+ * Only the fill dims (40% of the pole over the card), with the dashed outline from atoms.css
+ * and ink initials, so the initials keep AA in both themes, as on a peeking Electron row.
+ */
+.dr-orbit .dr-atom-electron__disc.is-peek:is(.is-disagree, .is-agree) {
+  fill: color-mix(in srgb, var(--pole-fill) 40%, var(--surface));
+}
+
+.dr-orbit .dr-atom-electron__disc.is-peek.is-disagree {
+  --pole-fill: var(--disagree);
+}
+
+.dr-orbit .dr-atom-electron__disc.is-peek.is-agree {
+  --pole-fill: var(--agree);
+}
+
+.dr-orbit .dr-atom-electron__initials.is-peek {
+  fill: var(--ink);
+}
