@@ -97,6 +97,34 @@ describe("starting a Spectrum Round", () => {
       expect(stage.promptCount).toBe(2);
     }
   });
+
+  it("tells everyone whether the Prompt is Spicy", () => {
+    const state = run(
+      roomWith(),
+      [
+        {
+          type: "add-round",
+          setup: spectrum,
+          prompts: [
+            { text: "Voting should be compulsory", surprise: false, spicy: true },
+            { text: "Cereal is a soup", surprise: false },
+          ],
+        },
+        host,
+      ],
+      [start(), host],
+    );
+    for (const viewer of [host, alex, sam]) expect(stageOf(state, viewer).prompt.spicy).toBe(true);
+    const next = run(
+      state,
+      [lockIn(20), alex],
+      [lockIn(80), sam],
+      [advance, host],
+      waitOutCheckIn,
+      [advance, host],
+    );
+    expect(stageOf(next, alex).prompt).toMatchObject({ text: "Cereal is a soup", spicy: false });
+  });
 });
 
 describe("hidden positions before the reveal", () => {

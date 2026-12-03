@@ -1,0 +1,120 @@
+/*
+ * The Prompt amoeba (PromptAmoeba.vue), on every Format's Stage. DESIGN.md "Shapes".
+ *
+ *   .dr-prompt           three layers: small accents drifting, the amoeba, the Prompt
+ *   .dr-prompt__shape    the amoeba, stretched to the box the Prompt needs; it breathes
+ *   .dr-prompt__text     the Prompt, only in the calm centre (side insets here, top and
+ *                        bottom padding set by the component from design/promptAmoeba.ts)
+ *   .is-spicy            Jost 700, and everything holds still
+ *   .is-breaking         a word too long for the calm centre may split (last resort)
+ *
+ * Words stay whole: a very long Prompt or word steps the type down first (24/28, 20/24,
+ * set inline by the component), so the Prompt size here is 30/34.
+ *
+ * The fill comes from the component as --prompt-fill, with --prompt-ink (its on- token) for
+ * the text and --prompt-accent for the one coloured accent: never the spark.
+ */
+.dr-prompt {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 480px;
+  margin: 4px auto 16px;
+}
+
+.dr-prompt__accent {
+  position: absolute;
+  z-index: 0;
+  overflow: visible;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  animation: dr-drift var(--d) ease-in-out var(--delay) infinite alternate;
+  pointer-events: none;
+}
+
+.dr-prompt__accent-fill {
+  fill: var(--prompt-accent);
+}
+
+.dr-prompt__shape {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--prompt-fill);
+}
+
+/* The outline breathes through its frames over 11s (CSS, not SMIL, so the motion
+   preference stops it); where `d` can't animate, the amoeba simply stays put. */
+.dr-prompt__shape path {
+  d: var(--amoeba-0);
+  animation: dr-breathe 11s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes dr-breathe {
+  0%,
+  100% {
+    d: var(--amoeba-0);
+  }
+  33% {
+    d: var(--amoeba-1);
+  }
+  66% {
+    d: var(--amoeba-2);
+  }
+}
+
+.dr-prompt .dr-prompt__text {
+  position: relative;
+  z-index: 2;
+  margin: 0 var(--calm-right) 0 var(--calm-left);
+  color: var(--prompt-ink);
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 34px;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+/* The last resort, for a word too long for the calm centre even at the smallest step
+   (PromptAmoeba.vue steps the type down first): split it rather than cross the edge. */
+.dr-prompt .dr-prompt__text.is-breaking {
+  overflow-wrap: anywhere;
+}
+
+.dr-prompt.is-spicy .dr-prompt__text {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+/* On cream paper the fills drop under 3:1, so the amoeba keeps a 2px ink edge (the same
+   theme selectors as tokens.css). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .dr-prompt__shape path {
+    stroke: var(--ink);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+[data-theme="light"] .dr-prompt__shape path {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.dr-prompt.is-spicy .dr-prompt__accent,
+.dr-prompt.is-spicy .dr-prompt__shape path {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-prompt__accent,
+  .dr-prompt__shape path {
+    animation: none;
+  }
+}

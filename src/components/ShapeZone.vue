@@ -1,13 +1,10 @@
 <script setup lang="ts">
 // A breathing container (AtomicStage.md): small shapes drifting on a back layer,
 // the container shape whose edges morph, and content in a fixed inner area that
-// never moves. The amoeba holds the Prompt; the kidney holds the Floor.
-import { computed } from "vue";
+// never moves. The kidney holds the Floor; the Prompt's amoeba is PromptAmoeba.vue.
 import { breatheValues, SHAPES } from "../design/shapes";
 import { usePrefersReducedMotion } from "../lib/reducedMotion";
 import AtomShape from "./AtomShape.vue";
-
-const props = defineProps<{ variant: "prompt" | "floor" }>();
 
 interface Drift {
   kind: InstanceType<typeof AtomShape>["$props"]["kind"];
@@ -27,61 +24,7 @@ interface Drift {
 }
 
 // Positions and drifts from the design's preview (previews/AtomicStage.html), in its
-// 370×214 and 370×132 boxes, turned into percentages.
-const PROMPT: Drift[] = [
-  {
-    kind: "boomerang",
-    fill: "fill-mustard",
-    x: 19,
-    y: 90,
-    size: 110,
-    rotate: -12,
-    d: 18,
-    dx: 10,
-    dy: -6,
-    dr: 6,
-  },
-  {
-    kind: "kidney",
-    fill: "fill-pink",
-    x: 89,
-    y: 19,
-    size: 70,
-    rotate: 30,
-    d: 20,
-    dx: -8,
-    dy: 8,
-    dr: -10,
-    delay: -4,
-  },
-  { kind: "burst", x: 92, y: 87, size: 38, d: 15, dx: -6, dy: -8, dr: 20, delay: -2 },
-  {
-    kind: "sparkle",
-    fill: "fill-ink",
-    x: 6,
-    y: 13,
-    size: 22,
-    d: 14,
-    dx: 6,
-    dy: 8,
-    dr: 30,
-    delay: -6,
-  },
-  {
-    kind: "leaf-spine",
-    fill: "fill-teal",
-    x: 4,
-    y: 65,
-    size: 34,
-    rotate: -30,
-    d: 17,
-    dx: 8,
-    dy: -10,
-    dr: -12,
-    delay: -8,
-  },
-  { kind: "dots", x: 83, y: 8, size: 20, d: 12, dx: -8, dy: 6, dr: 0 },
-];
+// 370×132 box, turned into percentages.
 const FLOOR: Drift[] = [
   { kind: "sparkle", fill: "fill-ink", x: 95, y: 11, size: 20, d: 13, dx: -6, dy: 6, dr: 25 },
   // Mustard, not the preview's orange: the spark stays for "your move" (hard rule 2).
@@ -115,13 +58,13 @@ const FLOOR: Drift[] = [
 ];
 
 const reduce = usePrefersReducedMotion();
-const drifts = computed(() => (props.variant === "prompt" ? PROMPT : FLOOR));
-const shape = computed(() => (props.variant === "prompt" ? SHAPES.amoeba : SHAPES.kidney));
-const breathe = computed(() => breatheValues(shape.value, 3.5));
+const drifts = FLOOR;
+const shape = SHAPES.kidney;
+const breathe = breatheValues(shape, 3.5);
 </script>
 
 <template>
-  <div class="dr-zone" :class="`dr-zone--${variant}`">
+  <div class="dr-zone dr-zone--floor">
     <svg
       v-for="(drift, i) in drifts"
       :key="i"
@@ -155,7 +98,7 @@ const breathe = computed(() => breatheValues(shape.value, 3.5));
         <animate
           v-if="!reduce"
           attributeName="d"
-          :dur="variant === 'prompt' ? '11s' : '12s'"
+          dur="12s"
           repeatCount="indefinite"
           calcMode="spline"
           keyTimes="0;.33;.66;1"

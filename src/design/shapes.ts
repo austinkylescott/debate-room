@@ -89,16 +89,24 @@ export const ON_FILL = {
  * A shape's fill, from a seed such as the Prompt or Round number, so neighbours differ.
  * Orange only when the shape means "your move" (the Spark Rule); never otherwise. Pink is
  * for at most one shape per screen: pass `pinkOnScreen` when one already has it, and the
- * fill comes from the other four.
+ * fill comes from the other four. `avoid` steps around a neighbouring shape's fixed fill
+ * (the Middle Ground bowl's avocado beside the Prompt amoeba).
  */
 export function shapeFill(
   seed: number,
-  { yourMove = false, pinkOnScreen = false } = {},
+  {
+    yourMove = false,
+    pinkOnScreen = false,
+    avoid = [],
+  }: { yourMove?: boolean; pinkOnScreen?: boolean; avoid?: readonly ShapeFill[] } = {},
 ): ShapeFill {
   if (yourMove) return "primary";
-  const fills = pinkOnScreen ? SHAPE_FILLS.filter((fill) => fill !== "pink") : SHAPE_FILLS;
-  const n = fills.length;
-  return fills[((Math.trunc(seed) % n) + n) % n];
+  const fills = SHAPE_FILLS.filter(
+    (fill) => !(pinkOnScreen && fill === "pink") && !avoid.includes(fill),
+  );
+  const pool = fills.length > 0 ? fills : SHAPE_FILLS;
+  const n = pool.length;
+  return pool[((Math.trunc(seed) % n) + n) % n];
 }
 
 // ---------------------------------------------------------------------------

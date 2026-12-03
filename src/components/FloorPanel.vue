@@ -94,7 +94,7 @@ function setTimer(value: string | null) {
   <section class="card floor">
     <h2>The Floor</h2>
 
-    <ShapeZone variant="floor">
+    <ShapeZone>
       <div class="dr-floor">
         <span class="dr-floor__dial">
           <Timer

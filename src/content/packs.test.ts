@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { FORMATS, PROMPT_MAX_LENGTH, SIDE_MAX_LENGTH } from "../room/lineup";
 import { FEATURED_PACKS } from "./featured-packs";
-import { packsFor } from "./packs";
+import { newPackPrompt, packsFor } from "./packs";
 
 describe("Featured Packs", () => {
   it("covers six to eight Topics, each with one or two Packs", () => {
@@ -78,5 +78,25 @@ describe("the Packs a Host can browse", () => {
     expect(packs.slice(0, FEATURED_PACKS.length)).toEqual(FEATURED_PACKS);
     expect(packs.length).toBeGreaterThan(FEATURED_PACKS.length);
     for (const dummy of packs.slice(FEATURED_PACKS.length)) expect(dummy.title).toMatch(/dummy/);
+  });
+});
+
+describe("adding a Pack's Prompts to a Round", () => {
+  const spicy = FEATURED_PACKS.find((pack) => pack.intensity === "spicy")!;
+  const chill = FEATURED_PACKS.find((pack) => pack.intensity === "chill")!;
+
+  it("marks a Prompt from a Spicy Pack as Spicy, so the Stage sets it seriously", () => {
+    expect(newPackPrompt(spicy, "Tipping culture has gone too far")).toEqual({
+      text: "Tipping culture has gone too far",
+      surprise: false,
+      spicy: true,
+    });
+  });
+
+  it("leaves a Prompt from a Chill Pack unmarked", () => {
+    expect(newPackPrompt(chill, "Cereal is a soup")).toEqual({
+      text: "Cereal is a soup",
+      surprise: false,
+    });
   });
 });

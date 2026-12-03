@@ -111,6 +111,19 @@ describe("theme tokens", () => {
   });
 });
 
+describe("text on a shape", () => {
+  const fills = ["mustard", "teal", "avocado", "pink", "sky", "primary"];
+  const cases = fills.flatMap((fill) => [
+    [fill, "dark", colors.get(fill), colors.get(`on-${fill}`)],
+    [fill, "light", colors.get(`${fill}-light`), colors.get(`on-${fill}-light`)],
+  ]);
+
+  it.each(cases)("reads at 4.5:1 on %s in the %s theme", (_fill, _theme, fill, on) => {
+    expect(fill).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(contrast(on ?? "", fill ?? "")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe("the print layer", () => {
   const ground = { dark: colors.get("ground") ?? "", light: colors.get("ground-light") ?? "" };
   const lift = sidecar.extensions.shadows.find((shadow) => shadow.name === "lift")?.value;

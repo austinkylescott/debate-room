@@ -4,7 +4,14 @@
 // far away. Prompts already in the Round show as Added and can't be picked twice.
 import { CheckboxGroup } from "@ui-sdk/vue/checkbox";
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
-import { type Intensity, INTENSITY_NAMES, type Pack, PACKS, packsByTopic } from "../content/packs";
+import {
+  type Intensity,
+  INTENSITY_NAMES,
+  newPackPrompt,
+  type Pack,
+  PACKS,
+  packsByTopic,
+} from "../content/packs";
 import { customPrompts, forgetCustomPrompt, saveCustomPrompt } from "../lib/customPrompts";
 import { packOptions } from "../lib/selectOptions";
 import { type Format, FORMAT_NAMES, type NewPrompt, PROMPT_MAX_LENGTH } from "../room/lineup";
@@ -94,10 +101,11 @@ function tick(value: string[]) {
 
 // The add button disables once its picks clear: focus goes back to the step's title.
 async function addPicked() {
+  const from = pack.value;
   emit(
     "add",
-    picked.value.map((text) => ({ text, surprise: false })),
-    pack.value,
+    picked.value.map((text) => (from ? newPackPrompt(from, text) : { text, surprise: false })),
+    from,
   );
   picked.value = [];
   await nextTick();

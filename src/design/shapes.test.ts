@@ -267,6 +267,14 @@ describe("the fill rule: a shape's job is fixed, its fill varies", () => {
     }
   });
 
+  it("steps around a neighbour's fill, still varying", () => {
+    for (let i = 0; i < 20; i++) {
+      const fill = shapeFill(i, { avoid: ["avocado"], pinkOnScreen: true });
+      expect(["avocado", "pink"]).not.toContain(fill);
+      expect(fill).not.toBe(shapeFill(i + 1, { avoid: ["avocado"], pinkOnScreen: true }));
+    }
+  });
+
   it("fills with orange only when the shape means your move", () => {
     for (let i = -3; i < 40; i++) expect(shapeFill(i)).not.toBe("primary");
     expect(shapeFill(3, { yourMove: true })).toBe("primary");
