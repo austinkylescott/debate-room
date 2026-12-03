@@ -5,7 +5,7 @@
 // Under it the Lineup reads as the bill: each Round's number in a ball-starburst badge, its
 // Format glyph and a line on what the Format is, Middle Ground's Sides as a pair, and the
 // Prompts at the title size. Surprise Prompts reach this page as placeholders with no text
-// (previewLineup in room/lineup.ts), so they are only counted and sealed here.
+// (previewLineup in room/lineup.ts), so they are only counted here and shown veiled.
 // Styled by styles/components/preview.css.
 import { computed, useId } from "vue";
 import { FORMAT_GLYPH, SHAPES, shapeFill } from "../design/shapes";
@@ -33,7 +33,7 @@ const roundCount = computed(() => plural(props.rounds.length, "Round", "Rounds")
 const badgeFill = (index: number) => shapeFill(index + 1, { pinkOnScreen: true });
 const glyphFill = (index: number) => shapeFill(index + 2, { pinkOnScreen: true });
 
-/** The sparkle that seals a Surprise Prompt, in the shell's 100-box. */
+/** A back-layer accent in the poster's margins. */
 const SPARKLE = SHAPES.sparkle;
 const billHeading = useId();
 </script>
@@ -83,9 +83,7 @@ const billHeading = useId();
         <p v-if="rounds.length > 0" class="dr-bill__count">{{ roundCount }}</p>
       </header>
       <p v-if="surprises > 0" class="dr-bill__surprises">
-        <svg class="dr-bill__sparkle" viewBox="-50 -50 100 100" aria-hidden="true">
-          <path :d="SPARKLE" />
-        </svg>
+        <ShapeIcon name="veiled" :fill="shapeFill(0, { pinkOnScreen: true })" :size="24" />
         {{ plural(surprises, "Surprise", "Surprises") }} tonight
       </p>
       <p v-if="rounds.length === 0" class="dr-bill__empty">
@@ -134,9 +132,7 @@ const billHeading = useId();
                 <span class="dr-bill__prompt-text">{{ prompt.text }}</span>
               </template>
               <template v-else>
-                <svg class="dr-bill__sparkle" viewBox="-50 -50 100 100" aria-hidden="true">
-                  <path :d="SPARKLE" />
-                </svg>
+                <ShapeIcon name="veiled" :fill="badgeFill(index)" :size="24" />
                 <span class="dr-bill__sealed">
                   <span class="dr-bill__prompt-text">Surprise Prompt</span>
                   <span class="sr-only">, </span>

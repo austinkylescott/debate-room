@@ -83,11 +83,14 @@ describe("the Preview", () => {
     expect(accessibleText(sides.element)).toBe("Cat people vs Dog people");
   });
 
-  it("shows open Prompts and seals Surprise Prompts without a word of them", () => {
+  it("shows open Prompts and veils Surprise Prompts without a word of them", () => {
     const wrapper = poster();
     expect(wrapper.text()).toContain("Pineapple belongs on pizza");
     const sealed = wrapper.findAll(".dr-bill__prompt.is-surprise");
     expect(sealed).toHaveLength(2);
+    for (const row of [...sealed, wrapper.get(".dr-bill__surprises")]) {
+      expect(row.find(".dr-glyph--veiled").exists()).toBe(true);
+    }
     for (const row of sealed) {
       expect(accessibleText(row.element)).toBe("Surprise Prompt, revealed when it's played");
     }
