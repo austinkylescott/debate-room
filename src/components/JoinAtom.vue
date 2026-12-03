@@ -5,14 +5,16 @@
 // dashed outer shell (people waiting), upper right where the Preview's poster kept its live
 // electron. Your place is an open seat whose dashes turn slowly while you wait (still under
 // reduced motion), and it becomes your electron, initials and you star, as you type a
-// nickname. While the Room is full it stays an open seat. The drawing is hidden from screen
+// nickname. While the Room is full it stays an open seat with no you star: there's no
+// place for you yet. The drawing is hidden from screen
 // readers: the page says the same in words. Styled by styles/components/join.css.
 import { computed } from "vue";
-import { SHAPES, shapeFill } from "../design/shapes";
+import { electronMarks, SHAPES, shapeFill } from "../design/shapes";
 import { JOIN_ATOM, joinAtom } from "../lib/joinAtom";
 import { initials } from "../lib/electron";
 import { useDiagram } from "../lib/useDiagram";
 import AtomElectron from "./AtomElectron.vue";
+import ShapeGlyph from "./ShapeGlyph.vue";
 
 const props = defineProps<{
   /** The Host's nickname. */
@@ -21,10 +23,13 @@ const props = defineProps<{
   joined: number;
   /** The nickname being typed, previewed as your electron. Empty leaves an open seat. */
   nickname: string;
+  /** Whether there's a place for you: the open seat carries the you star only then. */
+  open: boolean;
 }>();
 
-const { vars } = useDiagram(JOIN_ATOM.view, () => null);
+const { vars, unit } = useDiagram(JOIN_ATOM.view, () => null);
 const atom = computed(() => joinAtom(props.joined));
+const seatStar = computed(() => electronMarks(atom.value.you.r, unit.value, { you: true }).you);
 const yours = computed(() => (initials(props.nickname) ? props.nickname.trim() : ""));
 const half = JOIN_ATOM.view / 2;
 const viewBox = `${-half} ${-half} ${JOIN_ATOM.view} ${JOIN_ATOM.view}`;
@@ -87,6 +92,7 @@ const SPARKLE = SHAPES.sparkle;
       />
       <g v-else :transform="`translate(${atom.you.x.toFixed(2)} ${atom.you.y.toFixed(2)})`">
         <circle class="dr-join-atom__seat" :r="atom.you.r" />
+        <ShapeGlyph v-if="open" name="you" :x="seatStar.x" :y="seatStar.y" :size="seatStar.r * 2" />
       </g>
     </svg>
     <div class="dr-join-atom__calm">

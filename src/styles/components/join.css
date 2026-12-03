@@ -3,7 +3,7 @@
  * (JoinAtom.vue): the welcome in the Room's calm centre, the people inside as electrons on
  * its orbit, and your place on the dashed outer shell. Under it, who's hosting and whether a
  * Round is under way; then the form, or, when every place is taken, a wait that needs no
- * action. From 900px the welcome and the form sit side by side.
+ * action.
  */
 
 .dr-join,
@@ -72,7 +72,8 @@
   fill: var(--sky);
 }
 
-/* Your place before you've a nickname: an open seat, its dashes turning while you wait. */
+/* Your place before you've a nickname: an open seat (marked yours by the you star unless the
+   Room is full), its dashes turning while you wait. */
 .dr-join-atom__seat {
   fill: var(--surface);
   stroke: var(--ink);
@@ -156,24 +157,6 @@
 .dr-join__wait .dr-pulse {
   justify-content: flex-start;
   text-align: start;
-}
-
-/* ---------- Laptop: the welcome beside the form ---------- */
-@media (min-width: 900px) {
-  .dr-join {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-8);
-  }
-
-  .dr-join-atom {
-    margin-top: 0;
-  }
-
-  .dr-join__act {
-    padding-top: var(--space-4);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

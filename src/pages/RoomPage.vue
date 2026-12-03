@@ -424,6 +424,7 @@ function claimHostWithPin(pin: string) {
             :host="view.visitorHost ?? ''"
             :joined="view.capacity.joined"
             :nickname="roomFull ? '' : nickname"
+            :open="!roomFull"
           >
             <h1 class="dr-join__title">You're invited to a Debate Room</h1>
           </JoinAtom>
@@ -459,8 +460,7 @@ function claimHostWithPin(pin: string) {
         <div v-if="roomFull" class="dr-join__act dr-join__wait">
           <h2>The Room is full right now</h2>
           <p>
-            All {{ view.capacity.limit }} Participant places and all
-            {{ view.spectatorCapacity.limit }} Spectator places are taken. Keep this page open: when
+            Every place is taken, for Participants and Spectators alike. Keep this page open: when
             someone leaves, you can join from here.
           </p>
           <p class="dr-pulse">

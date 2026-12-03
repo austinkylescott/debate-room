@@ -20,7 +20,7 @@ export const JOIN_ATOM = {
   youClearance: 24,
   /** The Host's electron and the "+N" carry text, so they're bigger than a Participant's. */
   labelledRadius: 15,
-  participantRadius: 9,
+  participantRadius: 11,
   /** The most electrons drawn on the orbit, a "+N" included. */
   maxElectrons: 16,
 } as const;

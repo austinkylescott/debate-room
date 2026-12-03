@@ -114,6 +114,87 @@ describe("joining a Live Room", () => {
   });
 });
 
+describe("the welcome at the door", () => {
+  it("says where you are, whose Room it is and who's in, before anything else", async () => {
+    room.view.value = {
+      ...liveVisitorView,
+      visitorHost: "Robin",
+      capacity: { joined: 3, limit: 15 },
+      spectatorCapacity: { joined: 1, limit: 25 },
+    };
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    expect(wrapper.get("h1").text()).toBe("You're invited to a Debate Room");
+    const lead = wrapper.get(".dr-join__lead").text().replace(/\s+/g, " ");
+    expect(lead).toBe(
+      "Robin is hosting a discussion show for friends on a call. 3 Participants and 1 Spectator are in.",
+    );
+  });
+
+  it("says when no Round is under way", () => {
+    expect(visit().text()).toContain("No Round is under way right now.");
+  });
+
+  it("says which Round is under way, and when a Participant joining now takes part", async () => {
+    room.view.value = { ...liveVisitorView, roundUnderWay: { number: 2, format: "middle-ground" } };
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    expect(wrapper.text()).toContain("Round 2 · Middle Ground is under way.");
+    expect(wrapper.text()).toContain("take part from the next Prompt");
+  });
+
+  it("previews your nickname as your electron, and keeps the drawing from screen readers", async () => {
+    const wrapper = visit();
+    await nicknameInput(wrapper).setValue("Grace Hopper");
+    await settle();
+    const drawing = wrapper.get(".dr-join-atom svg");
+    expect(drawing.attributes("aria-hidden")).toBe("true");
+    expect(drawing.text()).toContain("GH");
+  });
+});
+
+describe("a full Room's door", () => {
+  const fullView: View = {
+    ...liveVisitorView,
+    capacity: { joined: 2, limit: 2 },
+    spectatorCapacity: { joined: 25, limit: 25 },
+  };
+  const OPENED = "A place has opened. Pick a nickname to join.";
+
+  beforeEach(() => announced.mockClear());
+
+  it("offers no form and no primary action, and says what happens next", async () => {
+    room.view.value = fullView;
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    expect(wrapper.find("form").exists()).toBe(false);
+    expect(wrapper.find("button.primary").exists()).toBe(false);
+    expect(wrapper.text()).toContain("The Room is full right now");
+    expect(wrapper.text()).toContain("when someone leaves, you can join from here");
+  });
+
+  it("brings the form back when a place opens, and says so politely", async () => {
+    room.view.value = fullView;
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    room.view.value = { ...fullView, spectatorCapacity: { joined: 24, limit: 25 } };
+    await settle();
+    expect(wrapper.find("form").exists()).toBe(true);
+    expect(button(wrapper, /^Join$/)).toBeDefined();
+    const calls = announced.mock.calls.filter(([text]) => text === OPENED);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.[1]?.priority).not.toBe("assertive");
+  });
+
+  it("keeps the Spectator way in when only the Participant places are taken", async () => {
+    room.view.value = { ...fullView, spectatorCapacity: { joined: 3, limit: 25 } };
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    expect(wrapper.text()).toContain("you can watch as a Spectator");
+    expect(button(wrapper, /^Join$/)).toBeDefined();
+  });
+});
+
 describe("taking back Host control", () => {
   it("moves focus to the PIN as the form opens, and back to I'm the Host on Back", async () => {
     const wrapper = visit();
@@ -169,7 +250,7 @@ describe("the Preview opening into Join", () => {
 
     room.view.value = liveVisitorView;
     await settle();
-    expect(wrapper.text()).toContain("Join the Room");
+    expect(wrapper.text()).toContain("You're invited to a Debate Room");
     room.view.value = { ...liveVisitorView, capacity: { joined: 2, limit: 15 } };
     await settle();
     expect(roomOpenAnnouncements()).toHaveLength(1);
