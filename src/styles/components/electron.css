@@ -125,13 +125,6 @@
   outline-offset: 3px;
 }
 
-/* Each Floor ring is drawn once: when the Stage's diagram already rings whoever has the Floor
-   (AtomElectron), their rows and seats elsewhere on the page don't ring them again. The
-   accessible name still says "has the Floor". */
-body:has(.dr-atom-electron__speaking) .dr-electron.is-speaking .dr-electron__dot {
-  outline: none;
-}
-
 .dr-electron.is-you .dr-electron__dot::after {
   content: "YOU";
   position: absolute;

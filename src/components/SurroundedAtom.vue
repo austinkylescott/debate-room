@@ -9,6 +9,7 @@ import { computed } from "vue";
 import { awayFrom, seatsOnOrbit } from "../lib/atoms";
 import { BADGE_MIN_SIZE } from "../design/shapes";
 import type { FloorMarks } from "../lib/electron";
+import { useDrawsRings } from "../lib/floorRings";
 import { useDiagram } from "../lib/useDiagram";
 import type { Mood } from "../room/mood";
 import type { SurroundedView } from "../room/surrounded";
@@ -46,6 +47,9 @@ const shell = computed(() => {
     extra: seating.extra ? { ...seating.extra, overflow: seating.overflow } : null,
   };
 });
+
+// The Center's and the Chair's Floor rings go on their seats below, so here only the shell rings.
+useDrawsRings(() => shell.value.electrons.map((e) => e.person.personId));
 
 const summary = computed(() => {
   const s = props.surrounded;
@@ -94,6 +98,7 @@ const summary = computed(() => {
         :mood="moods[surrounded.center.personId] ?? null"
         :you="isYou(surrounded.center.personId)"
         v-bind="marks(surrounded.center.personId)"
+        ringless
       />
       <circle
         v-else
@@ -113,6 +118,7 @@ const summary = computed(() => {
           :you="isYou(chair.challenger.personId)"
           :away="-Math.PI / 2"
           v-bind="marks(chair.challenger.personId)"
+          ringless
         />
         <g
           v-if="chair.votes.length"

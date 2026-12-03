@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { floorMarks } from "../lib/electron";
+import { useDrawsRings } from "../lib/floorRings";
 import type { FloorView, Intent, StageView } from "../room/room";
 import type { ExchangeEnd, Yielder } from "../room/surrounded";
 import Electron from "./Electron.vue";
@@ -55,6 +56,14 @@ function endedLabel(endedBy: ExchangeEnd, yieldedBy?: Yielder): string {
 const moodOf = (personId: string) => props.stage.moods[personId] ?? null;
 
 const marks = computed(() => floorMarks(props.floor ?? null));
+// The Center's and the Chair's seats carry their Floor rings (the atom above leaves them off).
+useDrawsRings(() =>
+  over.value
+    ? []
+    : [surrounded.value.center?.personId, chair.value?.challenger.personId].filter(
+        (id): id is string => Boolean(id),
+      ),
+);
 
 const centerChoices = computed(() =>
   props.stage.surrounded.challengers.map((person) => ({
