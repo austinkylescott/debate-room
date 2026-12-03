@@ -5,9 +5,11 @@ import {
   CENTER,
   ELECTRON_RADIUS,
   ELECTRON_REACH,
+  labelBox,
   labelPoint,
   layoutOrbit,
   notchPoint,
+  NUCLEUS,
   orbitLabel,
   orbitSummary,
   pillName,
@@ -87,6 +89,63 @@ describe("an orbit's electrons", () => {
         for (const seat of extra ? [...seats, extra] : seats) {
           // The label's first line rises about 12px above its anchor, the baseline.
           expect(distance(seat, labelPoint(i))).toBeGreaterThan(ELECTRON_REACH + 12);
+        }
+      }
+    }
+  });
+
+  it("draws the second ring only over the outward side its people sit on", () => {
+    const crowd = layoutOrbit(2, 15, false);
+    const out = -Math.PI / 2;
+    expect(crowd.outerArc).not.toBeNull();
+    const { from, to } = crowd.outerArc!;
+    for (const seat of crowd.seats.filter((s) => s.ring === 1)) {
+      expect(seat.angle).toBeGreaterThan(from);
+      expect(seat.angle).toBeLessThan(to);
+    }
+    // Straight inward, toward the label, there's no ring.
+    expect(from).toBeGreaterThan(out - Math.PI);
+    expect(to).toBeLessThan(out + Math.PI);
+    expect(layoutOrbit(2, 6, false).outerArc).toBeNull();
+  });
+
+  it("keeps every notch's label clear of its rings and electrons, however full", () => {
+    for (let i = 0; i < 5; i++) {
+      for (let count = 0; count <= 25; count++) {
+        for (const open of [true, false]) {
+          const layout = layoutOrbit(i, count, open);
+          const at = labelPoint(i, layout);
+          const box = labelBox(i, count, at);
+          const inBox = (p: { x: number; y: number }, pad: number) =>
+            p.x > box.left - pad &&
+            p.x < box.right + pad &&
+            p.y > box.top - pad &&
+            p.y < box.bottom + pad;
+          // Every point on every ring the orbit draws.
+          layout.rings.forEach((radius, r) => {
+            const arc = r === 1 && layout.outerArc ? layout.outerArc : { from: 0, to: 2 * Math.PI };
+            for (let a = arc.from; a <= arc.to; a += Math.PI / 90) {
+              const point = {
+                x: layout.center.x + Math.cos(a) * radius,
+                y: layout.center.y + Math.sin(a) * radius,
+              };
+              expect(inBox(point, 2), `${count} at notch ${i}, ring ${r}`).toBe(false);
+            }
+          });
+          for (const seat of layout.extra ? [...layout.seats, layout.extra] : layout.seats) {
+            const nearest = {
+              x: Math.min(Math.max(seat.x, box.left), box.right),
+              y: Math.min(Math.max(seat.y, box.top), box.bottom),
+            };
+            expect(distance(seat, nearest)).toBeGreaterThan(ELECTRON_REACH + 2);
+          }
+          expect(distance(at, CENTER)).toBeLessThan(ARC_RADIUS);
+          // ...and of the hairline atom at the arc's centre.
+          const nearest = {
+            x: Math.min(Math.max(NUCLEUS.x, box.left), box.right),
+            y: Math.min(Math.max(NUCLEUS.y, box.top), box.bottom),
+          };
+          expect(distance(NUCLEUS, nearest)).toBeGreaterThan(NUCLEUS.size / 2);
         }
       }
     }

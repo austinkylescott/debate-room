@@ -19,6 +19,8 @@ const FIRST_RING = 6;
 const SECOND_RING = 8;
 /** The second ring fans over the outward side only, clear of the notch's label inside the arc. */
 const SECOND_SPREAD = (240 * Math.PI) / 180;
+/** The second ring's dashes run this far past its outermost seats, so they read as one orbit. */
+const OUTER_ARC_PAD = (12 * Math.PI) / 180;
 /** Your open orbit fans out over this arc when its people fit on it. */
 const OPEN_SPREAD = (170 * Math.PI) / 180;
 /** Electrons are drawn with a 2px ink outline, half of it outside their radius. */
@@ -72,6 +74,11 @@ export interface OrbitLayout {
   extra: Seat | null;
   /** Whether the people fan out on one side (your open orbit), rather than all the way round. */
   fanned: boolean;
+  /**
+   * The second ring, when there is one, drawn only over the outward side its people sit on
+   * (angles in radians, from < to), so it never runs under the notch's label inside the arc.
+   */
+  outerArc: { from: number; to: number } | null;
 }
 
 /**
@@ -126,7 +133,25 @@ export function layoutOrbit(index: number, count: number, open: boolean): OrbitL
     );
   }
   const extra = overflow > 0 ? seats.pop()! : null;
-  return { center, rings, seats, overflow, extra, fanned };
+  const span = SECOND_SPREAD / 2 + OUTER_ARC_PAD;
+  const outerArc = outerSlots > 0 ? { from: out - span, to: out + span } : null;
+  return { center, rings, seats, overflow, extra, fanned, outerArc };
+}
+
+/** The SVG path of a ring: a full circle, or just its arc from `from` to `to` (radians). */
+export function ringPath(
+  center: Point,
+  radius: number,
+  arc: { from: number; to: number } | null = null,
+): string {
+  const at = (angle: number) =>
+    `${(center.x + Math.cos(angle) * radius).toFixed(2)},${(center.y + Math.sin(angle) * radius).toFixed(2)}`;
+  if (!arc) {
+    // Two half circles: one arc command can't draw a whole circle.
+    return `M${at(0)} A${radius},${radius} 0 1 1 ${at(Math.PI)} A${radius},${radius} 0 1 1 ${at(0)}`;
+  }
+  const large = arc.to - arc.from > Math.PI ? 1 : 0;
+  return `M${at(arc.from)} A${radius},${radius} 0 ${large} 1 ${at(arc.to)}`;
 }
 
 /**
@@ -187,12 +212,125 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-/** Where a notch's label sits, inside the arc, as the design places it. */
-export function labelPoint(index: number): Point {
+/** Label text: Jost 600 at 12px, its lines 1.15em apart, and the count in Righteous at 15px. */
+const LABEL_CHAR = 6.4;
+const LABEL_LINE = 13.8;
+const LABEL_ASCENT = 11;
+const COUNT_CHAR = 8;
+
+export interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * Whether a notch's count goes on a line of its own under its label: at the two Strongly
+ * notches once it has two digits, where a crowd's orbit on one side and the hairline atom on
+ * the other leave no room for "Disagree 12" on one line.
+ */
+export function countStacked(index: number, count: number): boolean {
+  return (index === 0 || index === SPECTRUM_NOTCHES.length - 1) && count >= 10;
+}
+
+/**
+ * A generous guess at the box a notch's label covers, anchored (centred, first baseline) at
+ * `at`: one line per word, the count after the last (or under it, see countStacked).
+ */
+export function labelBox(index: number, count: number, at: Point): Box {
+  const words = SPECTRUM_NOTCHES[index].label.split(" ");
+  const countWidth = String(count).length * COUNT_CHAR;
+  const stacked = countStacked(index, count);
+  const widths = words.map((word, w) => {
+    const text = word.length * LABEL_CHAR;
+    return w === words.length - 1 && !stacked ? text + 4 + countWidth : text;
+  });
+  const width = Math.max(...widths, countWidth);
+  const top = at.y - LABEL_ASCENT;
+  return {
+    left: at.x - width / 2,
+    right: at.x + width / 2,
+    top,
+    bottom: top + (words.length + (stacked ? 1 : 0)) * LABEL_LINE,
+  };
+}
+
+/** Whether a ring or electron of this orbit runs into a label box (with a 2px margin). */
+function crowds(layout: OrbitLayout, box: Box): boolean {
+  const near = (p: Point, reach: number) => {
+    const x = Math.min(Math.max(p.x, box.left), box.right);
+    const y = Math.min(Math.max(p.y, box.top), box.bottom);
+    return Math.hypot(p.x - x, p.y - y) <= reach;
+  };
+  const seats = layout.extra ? [...layout.seats, layout.extra] : layout.seats;
+  if (seats.some((seat) => near(seat, ELECTRON_REACH + 2))) return true;
+  return layout.rings.some((radius, r) => {
+    const arc = r === 1 && layout.outerArc ? layout.outerArc : { from: 0, to: 2 * Math.PI };
+    for (let a = arc.from; a <= arc.to; a += Math.PI / 180) {
+      const p = {
+        x: layout.center.x + Math.cos(a) * radius,
+        y: layout.center.y + Math.sin(a) * radius,
+      };
+      const inside =
+        p.x >= box.left - 2 && p.x <= box.right + 2 && p.y >= box.top - 2 && p.y <= box.bottom + 2;
+      if (inside) return true;
+    }
+    return false;
+  });
+}
+
+/** The furthest a crowded label steps in from where the design places it. */
+const LABEL_STEP_MAX = 60;
+
+/**
+ * Where a notch's label sits, inside the arc, as the design places it; given the notch's
+ * orbit, stepped further in (toward the arc's centre) until it's clear of every ring and
+ * electron, so a crowd never runs its rings through "Neutral 15".
+ */
+export function labelPoint(index: number, layout?: OrbitLayout): Point {
   const ends = index === 0 || index === 4;
   const inset = index === 2 ? 64 : ends ? 78 : 58;
   const p = notchPoint(index, ARC_RADIUS - inset);
-  return { x: p.x, y: p.y + (ends ? -8 : 0) };
+  const home = { x: p.x, y: p.y + (ends ? -8 : 0) };
+  if (!layout) return home;
+  const count = layout.seats.length + layout.overflow;
+  const notch = notchPoint(index);
+  const inward = Math.atan2(CENTER.y - notch.y, CENTER.x - notch.x);
+  for (let step = 0; step <= LABEL_STEP_MAX; step += 2) {
+    for (const turn of LABEL_TURNS) {
+      const angle = inward + turn;
+      const at = { x: home.x + Math.cos(angle) * step, y: home.y + Math.sin(angle) * step };
+      const box = labelBox(index, count, at);
+      if (!crowds(layout, box) && !onNucleus(box) && inArc(box)) return at;
+      if (step === 0) break;
+    }
+  }
+  return home;
+}
+
+/** Ways a crowded label may step: straight in first, then turned a little either side. */
+const LABEL_TURNS = [0, 0.3, -0.3, 0.6, -0.6].map((t) => t * (Math.PI / 2));
+
+/** Whether a label box runs into the hairline atom at the arc's centre. */
+function onNucleus(box: Box): boolean {
+  const reach = NUCLEUS.size / 2 + 0.5;
+  const x = Math.min(Math.max(NUCLEUS.x, box.left), box.right);
+  const y = Math.min(Math.max(NUCLEUS.y, box.top), box.bottom);
+  return Math.hypot(NUCLEUS.x - x, NUCLEUS.y - y) <= reach;
+}
+
+/** Whether a label box stays inside the arc and above its baseline. */
+function inArc(box: Box): boolean {
+  const corners = [
+    { x: box.left, y: box.top },
+    { x: box.right, y: box.top },
+    { x: box.left, y: box.bottom },
+    { x: box.right, y: box.bottom },
+  ];
+  return corners.every(
+    (c) => Math.hypot(c.x - CENTER.x, c.y - CENTER.y) < ARC_RADIUS - 4 && c.y < CENTER.y + 16,
+  );
 }
 
 /** "4 people", "1 person", "nobody". */
