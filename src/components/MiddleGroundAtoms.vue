@@ -46,17 +46,30 @@ const BOWL_ROWS = bowlRows(BOWL, R);
 /** While choices are hidden, a dashed shell closes over the bowl: its lid's height. */
 const LID = 34;
 const SHELL = `M${BOWL.x - BOWL.radius - 6},${BOWL.y} A${BOWL.radius + 6},${LID} 0 0 1 ${BOWL.x + BOWL.radius + 6},${BOWL.y} A${BOWL.radius + 6},${BOWL.radius + 6} 0 0 1 ${BOWL.x - BOWL.radius - 6},${BOWL.y}Z`;
-/** The reveal's starburst: ball-tipped rays rising from behind the bowl's rim. */
-const BURST = Array.from({ length: 9 }, (_, i) => {
-  const angle = Math.PI + (Math.PI * (i + 0.5)) / 9;
-  const reach = i % 2 ? 118 : 136;
-  return {
-    x1: BOWL.x + Math.cos(angle) * (BOWL.radius - 20),
-    y1: BOWL.y + Math.sin(angle) * (BOWL.radius - 20),
-    x2: BOWL.x + Math.cos(angle) * reach,
-    y2: BOWL.y + Math.sin(angle) * reach,
-  };
-});
+/**
+ * The reveal's starburst: ball-tipped rays standing out from the bowl all round, clear of
+ * the atoms above it and the caption below, as if it lit up.
+ */
+const BURST = [
+  ...[18, 40, 140, 162].map((degrees) => {
+    const angle = (degrees * Math.PI) / 180;
+    const ray = (r: number) => ({
+      x: BOWL.x + Math.cos(angle) * r,
+      y: BOWL.y + Math.sin(angle) * r,
+    });
+    const [from, to] = [
+      ray(BOWL.radius + 6),
+      ray(BOWL.radius + ([40, 140].includes(degrees) ? 28 : 20)),
+    ];
+    return { x1: from.x, y1: from.y, x2: to.x, y2: to.y };
+  }),
+  ...[-52, -26, 0, 26, 52].map((dx) => ({
+    x1: BOWL.x + dx,
+    y1: BOWL.y - 6,
+    x2: BOWL.x + dx * 1.15,
+    y2: BOWL.y - (dx % 52 ? 30 : 22),
+  })),
+];
 const FILLS = ["disagree", "agree"] as const;
 
 const { vars, isYou } = useDiagram(VIEW.width, () => props.youId);
