@@ -954,8 +954,8 @@
     "motion": [
       {
         "name": "breathe",
-        "value": "11s (Prompt amoeba, CSS d keyframes; still on a Spicy Prompt), 12s (Floor kidney, SMIL), spline-eased, infinite",
-        "purpose": "Container outlines morph between nudged paths (PromptAmoeba.vue and prompt-amoeba.css for the amoeba, ShapeZone.vue for the kidney)."
+        "value": "11s (Prompt amoeba, CSS d keyframes; still on a Spicy Prompt), spline-eased, infinite",
+        "purpose": "The Prompt's amoeba outline morphs between nudged paths (PromptAmoeba.vue and prompt-amoeba.css). The Floor's small kidney holds still."
       },
       {
         "name": "drift",
@@ -1027,7 +1027,7 @@
       {
         "name": "floor-compact",
         "value": "480px",
-        "purpose": "The Floor panel tightens below this (max-width)."
+        "purpose": "Below this (max-width) the Floor's kidney reaches into the card's padding so the name beside it has room; above it the strip centres under the Prompt."
       },
       {
         "name": "shell-wide",
@@ -1121,9 +1121,16 @@
     {
       "name": "Electron",
       "kind": "custom",
-      "description": "A person: a 38px disc in their pole's fill with a 2px ink outline, initials, their Mood at bottom-right, a numbered sky diamond when their hand is up, and a 3px spark ring when they have the Floor, drawn once per screen.",
+      "description": "A person: a 38px disc in their pole's fill with a 2px ink outline, initials, their Mood at bottom-right, and a 3px spark ring when they have the Floor, drawn once per screen. A raised hand's numbered sky diamond shows once, on the Floor's queue.",
       "html": "<span class=\"ds-electron\"><span class=\"ds-electron-dot ds-agree\">PK<span class=\"ds-electron-mood\">😂</span></span><span class=\"ds-electron-name\">Priya K</span></span> <span class=\"ds-electron\"><span class=\"ds-electron-dot ds-disagree ds-speaking\">JO<span class=\"ds-electron-hand\"><span>1</span></span></span><span class=\"ds-electron-name\">Jordan</span></span>",
       "css": ".ds-electron { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; max-width: 72px; margin: 10px; color: var(--ink); } .ds-electron-dot { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); color: var(--ink); font: 700 13px/1 var(--font-body); white-space: nowrap; } .ds-agree { background: var(--agree); color: var(--on-agree); } .ds-disagree { background: var(--disagree); color: var(--on-disagree); } .ds-speaking { outline: 3px solid var(--primary); outline-offset: 3px; } .ds-electron-name { max-width: 100%; font: 600 12px/1.25 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-electron-mood { position: absolute; right: -8px; bottom: -5px; font-size: 15px; line-height: 1; } .ds-electron-hand { position: absolute; left: -9px; top: -8px; display: grid; place-items: center; width: 16px; height: 22px; font: 700 9px/1 var(--font-body); color: var(--on-teal); } .ds-electron-hand::before { content: ''; position: absolute; inset: 0; background: var(--sky); border: 1.5px solid var(--ink); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .ds-electron-hand span { position: relative; }"
+    },
+    {
+      "name": "The Floor",
+      "kind": "custom",
+      "description": "A compact strip right under the Prompt on every Stage (a card of its own outside a Round, shown once someone has the Floor or a hand is up). A small, still kidney in a varying fill carries the atom on a surface face: whoever has the Floor is the nucleus with the 3px spark ring, the speaking timer's mustard arc on an ink keyline rings them, and raised hands ride the dashed outer orbit as numbered electrons. Beside it: On the Floor, the name at the title size, the time left at the Count size and who's next. Under it: Raise your hand, or the Host's Give it to <next hand>.",
+      "html": "<div class=\"ds-floor\"><svg viewBox=\"0 0 120 120\" width=\"120\" height=\"120\" aria-hidden=\"true\"><circle cx=\"60\" cy=\"60\" r=\"58\" fill=\"var(--teal)\"/><circle cx=\"60\" cy=\"60\" r=\"50\" fill=\"var(--surface)\" stroke=\"var(--on-teal)\" stroke-width=\"2\"/><circle cx=\"60\" cy=\"60\" r=\"40\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"1.5\" stroke-dasharray=\"3 4\"/><circle cx=\"60\" cy=\"60\" r=\"26\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"8\"/><circle cx=\"60\" cy=\"60\" r=\"26\" fill=\"none\" stroke=\"var(--mustard)\" stroke-width=\"5\"/><circle cx=\"60\" cy=\"60\" r=\"19\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"60\" r=\"14\" fill=\"var(--raised)\" stroke=\"var(--ink)\" stroke-width=\"2\"/><text x=\"60\" y=\"64\" text-anchor=\"middle\" fill=\"var(--ink)\" font-size=\"12\" font-weight=\"700\">A</text></svg><div><p class=\"ds-floor__label\">On the Floor</p><p class=\"ds-floor__name\">Ada</p><p class=\"ds-floor__count\">1:59</p><p class=\"ds-floor__label\">Next: Dev, then Kiki</p></div></div>",
+      "css": ".ds-floor { display: flex; align-items: center; gap: 12px; color: var(--ink); } .ds-floor p { margin: 0; } .ds-floor__label { font: 600 13px/16px var(--font-body); color: var(--muted); } .ds-floor__name { font: 400 20px/24px var(--font-display); } .ds-floor__count { font: 400 40px/40px var(--font-display); font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Lineup Rundown",
@@ -1163,7 +1170,7 @@
     "rules": [
       {
         "name": "The Spark Rule",
-        "body": "Burnt orange means \"your move\" and nothing else. These are its only uses:\n\n1. The screen's one primary action (button.primary: Raise hand, Lock in, Start the Round, End this Prompt).\n2. Your own move on a diagram: your notch's compass star, the notch your own move just crossed (for a moment), and a shape that means your move (shapeFill(seed, { yourMove: true })).\n3. Your position on the Spectrum while placing it is your move. Locked in, the thumb is muted; after the reveal, when moving is optional, it is ink inside its ground ring and ink outline (never mustard, the Agree pole).\n4. The Mood Check-in's stripe while it waits on you. Once you've answered, or if you aren't Playing, the stripe is on-teal, quiet on its teal board.\n5. Whoever has the Floor: a 3px ring, drawn once per person. A diagram reports whom it draws (src/lib/floorRings.ts), and rows and lists elsewhere on the page drop the ring for exactly those people; a holder bundled into a \"+N\" electron keeps the ring where they're listed. On Surrounded the Center's and the Chair's seats carry the ring and the atom leaves it off. Names still say \"has the Floor\" wherever the ring is dropped.\n6. The Live and Revealed pills, as an edge and a glyph only: a raised pill with ink text, a 1.5px Ember (primary-text) edge and an Ember dot or sparkle, so the status never outranks your move.\n\nEverything else is ink, mustard or teal: a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.",
+        "body": "Burnt orange means \"your move\" and nothing else. These are its only uses:\n\n1. The screen's one primary action (button.primary: Raise hand, Lock in, Start the Round, End this Prompt).\n2. Your own move on a diagram: your notch's compass star, the notch your own move just crossed (for a moment), and a shape that means your move (shapeFill(seed, { yourMove: true })).\n3. Your position on the Spectrum while placing it is your move. Locked in, the thumb is muted; after the reveal, when moving is optional, it is ink inside its ground ring and ink outline (never mustard, the Agree pole).\n4. The Mood Check-in's stripe while it waits on you. Once you've answered, or if you aren't Playing, the stripe is on-teal, quiet on its teal board.\n5. Whoever has the Floor: a 3px ring, drawn once per person. The Floor's nucleus leads: it rings the speaker, so the Stage's diagrams and seats draw the speaker without one and ring only the holders the nucleus doesn't show. Every drawing reports whom it rings (src/lib/floorRings.ts), and rows and lists elsewhere on the page drop the ring for exactly those people; a holder bundled into a \"+N\" electron keeps the ring where they're listed. On Surrounded the Center's and the Chair's seats carry the ring and the atom leaves it off. Names still say \"has the Floor\" wherever the ring is dropped.\n6. The Live and Revealed pills, as an edge and a glyph only: a raised pill with ink text, a 1.5px Ember (primary-text) edge and an Ember dot or sparkle, so the status never outranks your move.\n\nEverything else is ink, mustard or teal: a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.",
         "section": "colors"
       },
       {
@@ -1198,7 +1205,7 @@
       },
       {
         "name": "The Two Big Shapes Rule",
-        "body": "At most two big shapes per screen (on the Stage: the amoeba and the kidney). A third means something is decoration and should go.",
+        "body": "At most two big shapes per screen. On the Stage they are the Prompt's amoeba and the Format diagram (the Spectrum orbit, Middle Ground's Side atoms and bowl, the Surrounded atom). The Floor is a compact strip right under the Prompt on a small kidney, not a third big shape. A third means something is decoration and should go.",
         "section": "shapes"
       },
       {

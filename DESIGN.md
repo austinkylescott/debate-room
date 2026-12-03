@@ -202,7 +202,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 2. **Your own move on a diagram:** your notch's compass star, the notch your own move just crossed (for a moment), and a shape that means your move (`shapeFill(seed, { yourMove: true })`).
 3. **Your position on the Spectrum while placing it is your move.** Locked in, the thumb is muted; after the reveal, when moving is optional, it is ink inside its ground ring and ink outline (never mustard, the Agree pole).
 4. **The Mood Check-in's stripe while it waits on you.** Once you've answered, or if you aren't Playing, the stripe is on-teal, quiet on its teal board.
-5. **Whoever has the Floor:** a 3px ring, drawn once per person. A diagram reports whom it draws (`src/lib/floorRings.ts`), and rows and lists elsewhere on the page drop the ring for exactly those people; a holder bundled into a "+N" electron keeps the ring where they're listed. On Surrounded the Center's and the Chair's seats carry the ring and the atom leaves it off. Names still say "has the Floor" wherever the ring is dropped.
+5. **Whoever has the Floor:** a 3px ring, drawn once per person. The Floor's nucleus leads: it rings the speaker, so the Stage's diagrams and seats draw the speaker without one and ring only the holders the nucleus doesn't show. Every drawing reports whom it rings (`src/lib/floorRings.ts`), and rows and lists elsewhere on the page drop the ring for exactly those people; a holder bundled into a "+N" electron keeps the ring where they're listed. On Surrounded the Center's and the Chair's seats carry the ring and the atom leaves it off. Names still say "has the Floor" wherever the ring is dropped.
 6. **The Live and Revealed pills**, as an edge and a glyph only: a raised pill with ink text, a 1.5px Ember (primary-text) edge and an Ember dot or sparkle, so the status never outranks your move.
 
 Everything else is ink, mustard or teal: a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.
@@ -253,9 +253,9 @@ Flat by design. Depth comes from overlapping shapes, the three ground layers (gr
 The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data, drawn in a 100×100 box centred on 0,0. Every shape has one job, so people learn the set. A shape's job is fixed and its fill varies (the Varying Fill Rule); "varies" below means one of mustard, teal, avocado, pink or sky, with its on- token for any text on it.
 
 - **Amoeba** (varies by Prompt, seeded by its Round and its place in the Round so back-to-back Prompts always differ; never orange: the Prompt isn't your move): holds the Prompt on every Format's Stage (`PromptAmoeba.vue`). It is drawn around the Prompt, growing with a long one, so the text stays in its calm centre (`AMOEBA_CALM` in `src/design/promptAmoeba.ts`, clear of the edge in every breathing frame). Its outline breathes over about 11s (CSS, so the motion preference stops it), and on cream paper it keeps a 2px ink edge. Beside the Middle Ground bowl it steps around avocado. Around it sit small accents only (a sparkle, dots, a small starburst, one small leaf in another fill, never pink; `PROMPT_ACCENTS`), clear of its outline and its calm centre however far they drift or it stretches, never a second big shape.
-- **Kidney** (varies): holds the Floor.
+- **Kidney** (varies; never the amoeba's fill above it, never pink, never sky): holds the Floor. A small, still carrier (about 200×148 on the Stage) for the Floor's atom, its surface face sitting at least 6px clear of the kidney's edge (`src/design/floorAtom.ts`); on cream paper it keeps a 2px ink edge. Outside a Round, with no Prompt above it, it is teal.
 - **Leaf with a spine** (disagree, agree): the poles. **Compass star** (primary): your notch on the Spectrum. **Ball starburst** (ink): every other notch.
-- **Compass star, small** (ink, with a ground edge): **you**. A 16px star with fattened diagonals (`COMPASS_SMALL`) so all eight points survive, anchored on the upper-right rim of your own electron on every diagram (the Spectrum orbit, Middle Ground's atoms, the Surrounded atom, the Floor's queue), so you can find yourself in a crowd. It is never the four-point sparkle, which stays a back-layer accent.
+- **Compass star, small** (ink, with a ground edge): **you**. A 16px star with fattened diagonals (`COMPASS_SMALL`) so all eight points survive, anchored on the upper-right rim of your own electron on every diagram (the Spectrum orbit, Middle Ground's atoms, the Surrounded atom, the Floor's nucleus; on the Floor's queue it sits outward, off the orbit), so you can find yourself in a crowd. It is never the four-point sparkle, which stays a back-layer accent.
 - **Sky diamond** (sky): a raised hand, numbered with its place in the queue. It means nothing else.
 - **Ball-starburst badge** (varies): a number in the calm centre of a ball-tipped starburst: Round numbers and counts, including the votes to remove a Challenger.
 - **Surfboard**: a countdown. **Bowl** (varies; avocado on the Stage): Middle Ground's middle.
@@ -275,7 +275,7 @@ Outside the big containers, shapes are Vue components usable on any surface: `Sh
 
 Controls are pills (radius-pill). Cards lean like a boomerang: corners alternate radius-lg and 8px, and neighbouring cards mirror each other.
 
-**The Two Big Shapes Rule.** At most two big shapes per screen (on the Stage: the amoeba and the kidney). A third means something is decoration and should go.
+**The Two Big Shapes Rule.** At most two big shapes per screen. On the Stage they are the Prompt's amoeba and the Format diagram (the Spectrum orbit, Middle Ground's Side atoms and bowl, the Surrounded atom). The Floor is a compact strip right under the Prompt on a small kidney, not a third big shape. A third means something is decoration and should go.
 
 **The Calm Centre Rule.** Text sits only in a shape's fixed inner area, never across an edge, a spine or a hairline. Small shapes sit behind containers or in margins and never cross text.
 
@@ -317,7 +317,16 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 
 ### Electron (signature)
 
-A person: a 14px-radius disc in their pole's fill with a 2px ink outline, their initials, their Mood emoji at bottom-right, a numbered sky diamond when their hand is up, and a 3px primary ring when they have the Floor, drawn once per screen (the Spark Rule). In the open orbit they get name pills; closed orbits show initials and bob 3px.
+A person: a 14px-radius disc in their pole's fill with a 2px ink outline, their initials, their Mood emoji at bottom-right, and a 3px primary ring when they have the Floor, drawn once per screen (the Spark Rule). A raised hand's numbered sky diamond shows once, on the Floor's queue; diagrams and rows leave it to the Floor. In the open orbit they get name pills; closed orbits show initials and bob 3px.
+
+### The Floor (signature)
+
+A compact strip right under the Prompt on every Stage, so who has the Floor is on the first screen (PRODUCT's glance test); outside a Round it is a card of its own, shown only once someone has the Floor or a hand is up.
+
+- **The atom**, on its small kidney: a surface face (2px edge in the kidney's on- token) holding everything, so its strokes and text are ink on surface whatever the fill. Whoever has the Floor is the **nucleus**: a 32px raised disc with their initials (13px), the 3px primary ring and, when it's you, the you star. No one has it: an open, dashed nucleus. The speaking timer's arc rings the nucleus (mustard on an 8px ink keyline, ink in the last 10 seconds); with no timer, two plain ink orbits cross behind it. The raised hands ride the dashed outer orbit as **numbered electrons**, in order, clockwise from the upper left: initials (12px) on a surface disc, the sky diamond with their place next along the orbit, the you star on yours, four seats at most and a "+N" past that.
+- **Beside it**, on the card: "On the Floor" (label, muted), the name at the title size with their Mood ("No one yet" when empty; "and N more" for further holders), the time left at the **Count** size (Righteous 40/40, tabular, `role="timer"`), and "Next: Dev, then Kiki".
+- **Under it**, one thing to do: Raise your hand (the primary, stepping down to secondary when the Stage waits on your move), your place with Lower your hand, or "You have the Floor." The Host and Co-Hosts get **Give it to <next hand>** in one tap, Take it back, and the speaking timer; giving the Floor to anyone else, or taking it back from one of several holders, is on that person's row in the Waiting Room (its ⋯), so no screen lists everyone twice.
+- On a phone the kidney reaches into the card's padding so the name has room; wider, the strip centres under the Prompt.
 
 ### The Orbit (signature)
 
@@ -337,7 +346,7 @@ Each Spectrum notch is a nucleus with its people evenly spaced on a dashed orbit
 ### Mood, Timer, Menu, Toast
 
 - **Mood:** seven 44px emoji toggles (😀 ❤️ 😂 😮 🤔 😢 😠) in one single-select row.
-- **Timer:** an atom whose orbit drains, the arc mustard on a 1.5px ink keyline (ink alone in the last 10 seconds); never the spark, since a countdown is nobody's move. The surfboard bar's stripe is on-teal on its teal board, the spark only on a Check-in still waiting on you. `role="timer"`, announcing only at 30s, 10s and 0.
+- **Timer:** an atom whose orbit drains, the arc mustard on a 1.5px ink keyline (ink alone in the last 10 seconds); never the spark, since a countdown is nobody's move. On the Floor the arc rings the speaker at the nucleus and its digits sit beside the atom at the Count size (`useTimer` in `src/lib/useTimer.ts` is what every countdown shares). The surfboard bar's stripe is on-teal on its teal board, the spark only on a Check-in still waiting on you. `role="timer"`, announcing only at 30s, 10s and 0.
 - **Menu and Select:** a popover listbox with a sparkle on the selected item (a checked menu item too: the sparkle is the one "selected" mark); a bottom sheet under 420px. When a field's label alone is ambiguous (every Round has a "Format"), the list carries a Righteous title naming it ("Round 2 · Format"), which also names the listbox.
 - **Toast:** short, warm status in a polite live region.
 
