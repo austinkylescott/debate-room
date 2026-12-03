@@ -286,3 +286,9 @@
   align-items: baseline;
   gap: var(--space-1);
 }
+
+/* The amoeba's lower lobe carries its weight, so the Prompt sits a touch low to look centred
+   (still well inside the calm centre). */
+.dr-end-card__standout .dr-prompt__text {
+  transform: translateY(6px);
+}
