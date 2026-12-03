@@ -538,6 +538,46 @@ const extra: Surface[] = [
     },
   },
   {
+    // The Host's end card after a night where a mind changed: the standout Prompt in the
+    // amoeba, "Run another night", Floor time, and a Spectrum summary with the Host absent.
+    id: "72-ended-recap-host",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus, grace] = await join(room, ["Ada", "Linus", "Grace"]);
+      await startRound(room, { format: "spectrum" });
+      ada.send({ type: "lock-in", position: 20 });
+      linus.send({ type: "lock-in", position: 80 });
+      grace.send({ type: "lock-in", position: 75 });
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "reveal",
+      );
+      room.host.send({ type: "give-floor", personId: linus.personId });
+      linus.send({ type: "set-mood", mood: "surprised" });
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      linus.send({ type: "move-position", position: 50, settled: true });
+      await room.host.until(
+        (v) =>
+          v.stage?.format === "spectrum" &&
+          v.stage.spectrum.people.some((p) => p.nickname === "Linus" && p.position === 50),
+        "Linus moved",
+      );
+      await room.host.act(
+        { type: "take-floor", personId: linus.personId },
+        (v) => v.floor?.holders.length === 0,
+      );
+      await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+      ada.send({ type: "set-mood", mood: "amused" });
+      linus.send({ type: "set-mood", mood: "thinking" });
+      grace.send({ type: "set-mood", mood: "love" });
+      await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
+      await room.host.act({ type: "end-room" }, (v) => v.phase === "ended");
+      await openAs(page, room, room.host.token);
+      await expect(page.getByRole("link", { name: "Run another night" })).toBeVisible();
+      return room;
+    },
+  },
+  {
     id: "71-live-recap-open",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });

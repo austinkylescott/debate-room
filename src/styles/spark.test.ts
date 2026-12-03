@@ -13,7 +13,8 @@ const sources = import.meta.glob<string>("../**/*.{css,vue}", {
 
 /** Each sanctioned use, by the selector that paints it. */
 const SANCTIONED: Record<string, string> = {
-  "button.primary": "the page's one primary action",
+  "button.primary,\na.dr-pill.primary":
+    "the page's one primary action; a.dr-pill.primary: a next step Home, when it's the page's one primary",
   '.spectrum [data-slot="slider-thumb"]': "your position, while placing it is your move",
   ".mood-check-in.is-your-move .dr-timer-bar__stripe": "the Check-in, while it waits on you",
   ".dr-orbit__star": "your own notch",
