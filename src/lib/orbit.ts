@@ -213,10 +213,10 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /** Label text: Jost 600 at 12px, its lines 1.15em apart, and the count in Righteous at 15px. */
-const LABEL_CHAR = 6.4;
-const LABEL_LINE = 13.8;
-const LABEL_ASCENT = 11;
-const COUNT_CHAR = 8;
+const LABEL_CHAR = 7.2;
+const LABEL_LINE = 15.5;
+const LABEL_ASCENT = 12;
+const COUNT_CHAR = 9;
 
 export interface Box {
   left: number;
@@ -227,11 +227,11 @@ export interface Box {
 
 /**
  * Whether a notch's count goes on a line of its own under its label: at the two Strongly
- * notches once it has two digits, where a crowd's orbit on one side and the hairline atom on
- * the other leave no room for "Disagree 12" on one line.
+ * notches, where a crowd's orbit on one side and the hairline atom on the other leave no
+ * room for "Disagree 12" on one line.
  */
-export function countStacked(index: number, count: number): boolean {
-  return (index === 0 || index === SPECTRUM_NOTCHES.length - 1) && count >= 10;
+export function countStacked(index: number): boolean {
+  return index === 0 || index === SPECTRUM_NOTCHES.length - 1;
 }
 
 /**
@@ -241,7 +241,7 @@ export function countStacked(index: number, count: number): boolean {
 export function labelBox(index: number, count: number, at: Point): Box {
   const words = SPECTRUM_NOTCHES[index].label.split(" ");
   const countWidth = String(count).length * COUNT_CHAR;
-  const stacked = countStacked(index, count);
+  const stacked = countStacked(index);
   const widths = words.map((word, w) => {
     const text = word.length * LABEL_CHAR;
     return w === words.length - 1 && !stacked ? text + 4 + countWidth : text;

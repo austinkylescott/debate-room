@@ -135,7 +135,7 @@ const orbits = computed(() =>
       point: notchPoint(i),
       labelAt: labelPoint(i, layout),
       // Before the reveal the labels carry no counts: a "1" by your own notch reads like a tally.
-      countLine: props.hidden ? null : countStacked(i, people.length) ? "own" : "after",
+      countLine: props.hidden ? null : countStacked(i) ? "own" : "after",
       ringPaths: layout.rings.map((radius, r) =>
         ringPath(layout.center, radius, r === 1 ? layout.outerArc : null),
       ),
@@ -326,8 +326,10 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
     <!-- Your position, right under the orbit it moves you on -->
     <slot name="control" />
 
-    <p v-if="hidden" class="dr-orbit__hint">Everyone's place on the orbit shows at the reveal</p>
-    <p v-else class="dr-orbit__hint">
+    <p v-if="hidden && !$slots.control" class="dr-orbit__hint">
+      Everyone's place on the orbit shows at the reveal
+    </p>
+    <p v-else-if="!hidden" class="dr-orbit__hint">
       Tap any orbit to see who's in it<template v-if="yourNotch !== null">
         · yours is open</template
       >

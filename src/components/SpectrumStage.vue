@@ -13,7 +13,7 @@ import {
   type SliderValueChangeDetails,
 } from "@ui-sdk/vue/slider";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { compassPoints } from "../design/shapes";
+import { COMPASS_SMALL, compassPoints } from "../design/shapes";
 import { poleOf } from "../lib/electron";
 import { useDiagramMarks, useRowMarks } from "../lib/floorRings";
 import { useSpectrumDraft } from "../lib/spectrumDraft";
@@ -40,8 +40,8 @@ const emit = defineEmits<{ send: [intent: Intent] }>();
 
 /** How often slider moves go to the Room while dragging. */
 const MOVE_INTERVAL_MS = 120;
-/** The thumb: a compass star, like your notch on the orbit. */
-const STAR = compassPoints();
+/** The thumb: a compass star, like your notch on the orbit, with fattened diagonals so it reads small. */
+const STAR = compassPoints(COMPASS_SMALL);
 
 const spectrum = computed(() => props.stage.spectrum);
 const yours = computed(() => spectrum.value.yours);
@@ -276,7 +276,7 @@ function percent(position: number) {
       </template>
     </SpectrumOrbit>
 
-    <div v-if="yours && spectrum.step === 'positioning'" class="stack">
+    <div v-if="yours && spectrum.step === 'positioning'" class="stack dr-spectrum-move">
       <button v-if="!lockedIn" class="primary" type="button" @click="lock">Lock in</button>
       <p v-else class="muted">Locked in. Waiting for everyone else…</p>
     </div>

@@ -95,8 +95,9 @@
 /* Your position: a compass star, your move while you place it, so the spark (painted through
    `color`, which the star's fill takes). */
 .spectrum [data-slot="slider-thumb"] {
-  width: 32px;
-  height: 32px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   color: var(--primary);
   cursor: grab;
@@ -140,17 +141,18 @@
   color: var(--ink);
 }
 
-/* A 44px target around the 32px star on touch screens. */
+/* A 44px target around the 36px star on touch screens. */
 @media (pointer: coarse) {
   .spectrum [data-slot="slider-thumb"]::after {
     content: "";
     position: absolute;
-    inset: -6px;
+    inset: -4px;
   }
 }
 
 .notch-labels {
   display: flex;
+  margin-top: -4px;
   justify-content: space-between;
   gap: 4px;
   color: var(--muted);
@@ -173,6 +175,11 @@
   color: var(--muted);
   font: 500 13px/18px var(--font-body);
   text-align: center;
+}
+
+/* Lock in, or where you stand, with room before the Mood row under it. */
+.dr-spectrum-move {
+  margin-bottom: var(--space-4);
 }
 
 /* Who to call on: each row ends in Give the Floor, one tap from the orbit that rings them. */
