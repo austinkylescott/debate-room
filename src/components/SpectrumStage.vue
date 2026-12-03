@@ -418,7 +418,11 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
     <!-- Summary card -->
     <template v-if="spectrum.summary">
       <h2>How it moved</h2>
-      <SpectrumSummary :before="spectrum.summary.before" :after="spectrum.summary.after" />
+      <SpectrumSummary
+        :before="spectrum.summary.before"
+        :after="spectrum.summary.after"
+        :yours="yours?.position ?? null"
+      />
     </template>
 
     <!-- Host controls -->
