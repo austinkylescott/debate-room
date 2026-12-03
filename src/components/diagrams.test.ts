@@ -192,13 +192,14 @@ describe("diagram text at 390", () => {
           { personId: "p2", nickname: "Grace Hopper" },
         ],
       },
-      people: [],
       youId: "p2",
       isHost: false,
     });
     expect(html.match(/dr-floor__queued/g)).toHaveLength(2);
     expect(html).toContain("dr-glyph--you");
-    const size = fontSizeOf("dr-floor__queued");
-    expect("px" in size && size.px).toBeGreaterThanOrEqual(12);
+    for (const kind of ["dr-floor__queued", "dr-floor__initials"]) {
+      const size = fontSizeOf(kind);
+      expect("px" in size && size.px).toBeGreaterThanOrEqual(12);
+    }
   });
 });

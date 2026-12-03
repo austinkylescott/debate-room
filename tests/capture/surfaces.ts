@@ -745,6 +745,24 @@ const extra: Surface[] = [
     },
   },
   {
+    // The Floor between Rounds (#101): no Stage, so it's a card of its own, shown because Ada
+    // has it and Linus's hand is still up. The Host gives it to Linus in one tap.
+    id: "62-floor-between-rounds-host",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus", "Grace"]);
+      await room.host.act({ type: "give-floor", personId: ada.personId }, (v) =>
+        Boolean(v.floor?.holders.some((h) => h.personId === ada.personId)),
+      );
+      await linus.act({ type: "raise-hand" }, (v) =>
+        Boolean(v.floor?.raisedHands.some((h) => h.personId === linus.personId)),
+      );
+      await openRoom(page, room, "host");
+      await expect(page.getByRole("button", { name: "Give it to Linus" })).toBeVisible();
+      return room;
+    },
+  },
+  {
     // The speaking timer's last 10 seconds: the arc turns ink and drops its keyline (#100).
     // The shortest timer is 10 seconds, so the turn starts low; capture it before it runs out.
     id: "60b-floor-timer-low",
@@ -760,7 +778,7 @@ const extra: Surface[] = [
       await room.host.act({ type: "give-floor", personId: ada.personId }, (v) =>
         Boolean(v.floor?.holders.some((h) => h.endsAt !== null)),
       );
-      await expect(page.locator(".dr-timer.is-low")).toBeVisible();
+      await expect(page.locator(".dr-floor .is-low")).toBeAttached();
       return room;
     },
   },

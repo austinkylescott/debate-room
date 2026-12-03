@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { floorMarks } from "../lib/electron";
-import { useDrawsRings } from "../lib/floorRings";
+import { useDiagramMarks, useDrawsRings } from "../lib/floorRings";
 import type { FloorView, Intent, StageView } from "../room/room";
 import type { ExchangeEnd, Yielder } from "../room/surrounded";
 import Electron from "./Electron.vue";
@@ -55,7 +54,7 @@ function endedLabel(endedBy: ExchangeEnd, yieldedBy?: Yielder): string {
 /** Someone's current Mood, shown on their electron. */
 const moodOf = (personId: string) => props.stage.moods[personId] ?? null;
 
-const marks = computed(() => floorMarks(props.floor ?? null));
+const marks = useDiagramMarks(() => props.floor);
 // The Center's and the Chair's seats carry their Floor rings (the atom above leaves them off).
 useDrawsRings(() =>
   over.value
@@ -103,6 +102,8 @@ const advanceLabel = computed(() => {
       :round-id="stage.roundId"
       :prompt-number="stage.promptNumber"
     />
+    <!-- The Floor, right under the Prompt, so who has it is on the first screen -->
+    <slot name="floor" />
 
     <template v-if="!over">
       <!-- The Center as the nucleus, the Chair on its bond, the Challengers on the shell -->

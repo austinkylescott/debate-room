@@ -1,122 +1,296 @@
 /*
- * The Floor (FloorPanel.vue). Spec: docs/design/components/AtomicStage.md ("Floor") and
- * HANDOFF.md "Spectrum Stage spec (revealed)", item 6: a teal kidney holding the atom
- * timer, who has the Floor with their Mood, who's next, and Raise. Text on the kidney
- * uses on-teal. The Host's controls stay below it.
+ * The Floor (FloorPanel.vue). DESIGN.md "The Floor": a compact strip right under the Prompt
+ * on every Stage, a card of its own outside a Round.
+ *
+ *   .dr-floor__strip    the atom on its small kidney, and who has the Floor beside it
+ *   .dr-floor__atom     drawn at its design size (design/floorAtom.ts), never scaled
+ *   .dr-floor__who      on the card's surface: who, the time left at the Count size, who's next
+ *   .dr-floor__actions  under the strip: raise or lower your hand; the Host's next-hand tap
+ *
+ * The kidney takes the varying fill (--floor-fill, set by the component) and holds still.
+ * Everything on the atom sits on its surface face, so its strokes and text are ink there,
+ * whatever the fill; the face's edge is the fill's on- token (--floor-ink).
  */
 
-.floor .dr-zone--floor {
-  margin-block: 4px 12px;
-}
-
-/* On a phone the card's padding leaves the kidney too narrow for a name: it reaches into it. */
-@media (max-width: 480px) {
-  .floor .dr-zone--floor {
-    width: calc(100% + 2 * var(--space-4));
-    margin-inline: calc(-1 * var(--space-4));
-    padding-inline: 18px 22px;
-  }
-}
-
 .dr-floor {
-  display: grid;
-  grid-template-columns: 86px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
+  margin: 0 0 var(--space-4);
 }
 
-.dr-floor__dial {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 86px;
-  height: 86px;
+.dr-floor--stage {
+  padding-block: var(--space-1) var(--space-2);
+}
+
+.dr-floor__title {
+  margin: 0 0 var(--space-2);
+}
+
+.dr-floor__strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .dr-floor__atom {
-  width: 86px;
-  height: 86px;
+  flex: none;
   overflow: visible;
-  fill: none;
-  stroke: var(--on-teal);
-  stroke-width: 1.25;
 }
 
-.dr-floor__atom circle {
-  fill: var(--on-teal);
+/* On a phone the kidney reaches into the card's padding, like a print laid over the card's
+   edge, so the name beside it has room. */
+@media (max-width: 480px) {
+  .dr-floor__atom {
+    margin-left: calc(-1 * var(--space-4) + var(--space-1));
+  }
+}
+
+.dr-floor__kidney {
+  fill: var(--floor-fill);
+}
+
+/* On cream paper the fills fall under 3:1, so the kidney keeps a 2px ink edge (as the amoeba). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .dr-floor__kidney {
+    stroke: var(--ink);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+[data-theme="light"] .dr-floor__kidney {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.dr-floor__face {
+  fill: var(--surface);
+  stroke: var(--floor-ink);
+  stroke-width: 2;
+}
+
+/* The outer orbit, where raised hands wait: dashed, like every shell of people waiting. */
+.dr-floor__orbit {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+/* With no timer, two plain orbits round the nucleus. */
+.dr-floor__atom-orbit {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* The time left: mustard on an ink keyline (8 under 5), drawn from 12 o'clock. Never the
+   spark: a countdown is nobody's move. The last 10 seconds turn the arc ink and thicker. */
+.dr-floor__keyline,
+.dr-floor__arc {
+  fill: none;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transition: stroke-dasharray 1s linear;
+}
+
+.dr-floor__keyline {
+  stroke: var(--ink);
+  stroke-width: 8;
+}
+
+.dr-floor__arc {
+  stroke: var(--mustard);
+  stroke-width: 5;
+}
+
+.is-low > .dr-floor__arc {
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+.is-low > .dr-floor__keyline {
   stroke: none;
 }
 
-/* The raised-hand queue, riding the timer's outer orbit. Neutral, not a pole fill. */
-.dr-floor__queued {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--ink);
-  /* 12px, the diagram text floor (design/diagramText.ts); the dial is never scaled. */
-  font: 700 12px/1 var(--font-body);
-  transform: translate(-50%, -50%);
+.dr-floor__tip {
+  fill: var(--ink);
+  transition: transform 1s linear;
 }
 
-/* Your own place in the queue: the compass star at its upper right. */
-.dr-floor__you {
-  position: absolute;
-  top: -6px;
-  right: -6px;
+/* No one has the Floor: the nucleus is an open, dashed seat. */
+.dr-floor__empty {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.dr-floor__initials {
+  font: 700 13px var(--font-body);
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+/* The 12px Floor Rule: the atom is never scaled, so 12px is what renders. */
+.dr-floor__queued {
+  font: 700 12px var(--font-body);
+  fill: var(--ink);
+  text-anchor: middle;
 }
 
 .dr-floor__who {
   display: grid;
-  min-width: 0;
-}
-
-.dr-floor__who small {
-  overflow: hidden;
-  font: 600 13px/1.3 var(--font-body);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.dr-floor__speaker {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  font: 400 21px/1.15 var(--font-display);
-}
-
-.dr-floor__name {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-button.dr-floor__raise {
-  width: auto;
-  min-height: 44px;
-  margin: 0;
-  padding: 0 12px;
-  font-size: 1rem;
-  white-space: nowrap;
-}
-
-/* When the Stage waits on your move, Raise steps down (button.css): on the kidney, in on-teal. */
-.stage:has(button.primary, .is-your-move) ~ .floor .dr-zone button.primary {
-  --btn-fg: var(--on-teal);
-  --btn-bd: var(--on-teal);
-  --btn-hover-bg: transparent;
-}
-
-.floor h3 {
-  margin: 16px 0 8px;
-}
-
-.floor .grow {
   flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.dr-floor__who p {
   margin: 0;
+}
+
+.dr-floor__label,
+.dr-floor__next {
+  overflow: hidden;
+  font: 600 13px/16px var(--font-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Who's next may take two lines, at its spaces. */
+.dr-floor__next {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.dr-floor__label {
+  color: var(--muted);
+}
+
+/* Everyone else with the Floor, as small row electrons under the speaker's name. */
+.dr-floor__also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The name wraps at its spaces onto a second line at most, its Mood running on after it. */
+.dr-floor__speaker {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font: 400 20px/24px var(--font-display);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.dr-floor__mood {
+  white-space: nowrap;
+}
+
+/* The Count: Righteous 40/40, tabular, in a fixed-width box so the digits don't jitter. */
+.dr-floor__count {
+  min-width: 4ch;
+  margin-block: 2px;
+  font: 400 40px/40px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.dr-floor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.dr-floor__actions > p {
+  margin: 0;
+}
+
+.dr-floor__state {
+  color: var(--ink);
+}
+
+/* The Host's Give and Take it back share one row: a long name wraps the button at its
+   spaces, never letter by letter, and the link keeps its words together. */
+.dr-floor__host > .dr-floor__actions {
+  flex-wrap: nowrap;
+}
+
+.dr-floor__give {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.dr-floor__take {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* The speaking timer, labelled, on one line of its own under them. */
+.dr-floor__timer-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.dr-floor__timer-field .field__label {
+  flex: none;
+}
+
+.dr-floor__timer-field .dr-select {
+  width: 168px;
+}
+
+/* Wider than a phone, the strip and its actions centre under the Prompt, as the diagrams do. */
+@media (min-width: 481px) {
+  .dr-floor--stage .dr-floor__strip,
+  .dr-floor--stage .dr-floor__actions,
+  .dr-floor--stage .dr-floor__timer-field {
+    justify-content: center;
+  }
+
+  .dr-floor--stage .dr-floor__who {
+    flex: 0 1 220px;
+  }
+}
+
+/* On a laptop the strip is drawn half as large again, so it holds its own beside the Prompt
+   and the diagram; zoom keeps its layout box in step, so nothing overlaps. */
+@media (min-width: 1024px) {
+  .dr-floor--stage .dr-floor__strip {
+    zoom: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-floor__keyline,
+  .dr-floor__arc,
+  .dr-floor__tip {
+    transition: none;
+  }
+}
+
+/* Between Rounds, with the Floor hidden: the Participant's Raise your hand under "You're in", and
+   the speaking timer in the Host's and a Co-Host's Up next card. */
+.dr-youre-in > button {
+  display: flex;
+  margin-top: var(--space-2);
+}
+
+.dr-up-next__timer {
+  max-width: 240px;
+  margin-top: var(--space-4);
 }

@@ -1,32 +1,8 @@
 /*
- * Breathing containers (ShapeZone.vue). Spec: docs/design/components/AtomicStage.md.
- *
- *   .dr-zone            three layers: drifting shapes, the container shape, the content
- *   .dr-zone--floor     the kidney (teal), holding the Floor
- *
- * The Prompt's amoeba is its own component (PromptAmoeba.vue, prompt-amoeba.css); it shares
- * the dr-drift keyframes and the small shapes' ink classes below.
- *
- * The shape stretches to the zone; the content sits in a fixed inner area, well inside
- * the breathing edge, so text never sits on a moving edge (hard rule 6).
+ * What the drifting back-layer shapes share (AtomShape.vue): the slow dr-drift swing and the
+ * small shapes' ink classes. The Prompt's amoeba (prompt-amoeba.css) uses them for its accents.
+ * The Floor's kidney is its own drawing (floor-panel.css) and holds still.
  */
-.dr-zone {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  width: 100%;
-  max-width: 420px;
-  margin-inline: auto;
-}
-
-.dr-zone__drift {
-  position: absolute;
-  z-index: 0;
-  overflow: visible;
-  transform: translate(-50%, -50%) rotate(var(--turn));
-  animation: dr-drift var(--d) ease-in-out var(--delay) infinite alternate;
-  pointer-events: none;
-}
 
 @keyframes dr-drift {
   0% {
@@ -40,35 +16,6 @@
     transform: translate(calc(-50% - var(--dx) * 0.6), calc(-50% - var(--dy) * 0.8))
       rotate(calc(var(--turn) - var(--dr) * 0.5));
   }
-}
-
-.dr-zone__shape {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.dr-zone__content {
-  position: relative;
-  z-index: 2;
-  min-width: 0;
-}
-
-.dr-zone--floor {
-  min-height: 132px;
-  align-items: center;
-  padding: 18px 26px 18px 22px;
-}
-
-.dr-zone--floor .dr-zone__shape {
-  fill: var(--teal);
-}
-
-.dr-zone--floor .dr-zone__content {
-  color: var(--on-teal);
 }
 
 .fill-mustard {
@@ -91,16 +38,4 @@
 .atom-shape__spine {
   stroke: var(--ink);
   stroke-width: 1.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dr-zone__drift {
-    animation: none;
-  }
-}
-
-.dr-zone__content > :is(h1, h2, p) {
-  margin: 0;
-  font: inherit;
-  color: inherit;
 }

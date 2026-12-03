@@ -8,8 +8,8 @@ import {
   type SliderValueChangeDetails,
 } from "@ui-sdk/vue/slider";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { floorMarks, poleOf } from "../lib/electron";
-import { useRowMarks } from "../lib/floorRings";
+import { poleOf } from "../lib/electron";
+import { useDiagramMarks, useRowMarks } from "../lib/floorRings";
 import { useSpectrumDraft } from "../lib/spectrumDraft";
 import { describePosition, nextNotch, stackLabels } from "../lib/spectrumTrack";
 import type { FloorView, Intent, StageView } from "../room/room";
@@ -111,7 +111,7 @@ onBeforeUnmount(() => {
 /** Someone's current Mood, shown on their electron. */
 const moodOf = (personId: string) => props.stage.moods[personId] ?? null;
 
-const marks = computed(() => floorMarks(props.floor ?? null));
+const marks = useDiagramMarks(() => props.floor);
 const rowMarks = useRowMarks(() => marks.value);
 
 /**
@@ -237,6 +237,8 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
       :round-id="stage.roundId"
       :prompt-number="stage.promptNumber"
     />
+    <!-- The Floor, right under the Prompt, so who has it is on the first screen -->
+    <slot name="floor" />
     <template v-if="spectrum.step === 'revealed'">
       <p class="dr-stage-status">
         <span class="dr-tag dr-tag--revealed"

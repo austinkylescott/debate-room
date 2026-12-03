@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { floorMarks } from "../lib/electron";
-import { useRowMarks } from "../lib/floorRings";
+import { useDiagramMarks, useRowMarks } from "../lib/floorRings";
 import type { SideIndex } from "../room/middle-ground";
 import type { FloorView, Intent, StageView } from "../room/room";
 import Electron from "./Electron.vue";
@@ -62,7 +61,7 @@ function moveToOtherSide(personId: string, side: SideIndex) {
 /** Someone's current Mood, shown on their electron. */
 const moodOf = (personId: string) => props.stage.moods[personId] ?? null;
 
-const marks = computed(() => floorMarks(props.floor ?? null));
+const marks = useDiagramMarks(() => props.floor);
 const rowMarks = useRowMarks(() => marks.value);
 
 /**
@@ -92,6 +91,8 @@ const advanceLabel = computed(() => {
       :prompt-number="stage.promptNumber"
       :avoid="['avocado']"
     />
+    <!-- The Floor, right under the Prompt, so who has it is on the first screen -->
+    <slot name="floor" />
     <Notice v-if="middle.step === 'choosing' && middle.choicesVisible" tone="host" glyph="👁">
       <b>Only you can see this.</b> You're running the Room and not Playing, so choices show before
       the reveal.
