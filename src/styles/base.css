@@ -114,6 +114,24 @@ textarea:focus-visible {
   }
 }
 
+/*
+ * A laptop (#102): from 1024px the app is two zones wide (DESIGN.md Layout), not the phone
+ * column centred. A page laid out in zones (.dr-zones, a Room) or as the front door
+ * (.dr-front: Home, Join, the Preview, the edge states) takes the full width; anything else
+ * keeps a phone column, centred.
+ */
+@media (min-width: 1024px) {
+  .shell > * {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .shell > :is(.dr-zones, .dr-front, .dr-reconnecting) {
+    max-width: none;
+  }
+}
+
 .stack {
   display: flex;
   flex-direction: column;

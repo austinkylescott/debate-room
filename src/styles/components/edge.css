@@ -32,18 +32,18 @@
  * card and two below.
  */
 @media (min-width: 1280px) {
-  .shell:has(> .dr-edge) {
+  .shell:has(.dr-edge) {
     min-height: calc(100dvh - 44px - var(--space-4));
     box-sizing: border-box;
   }
-  .shell:has(> .dr-edge)::before,
-  .shell:has(> .dr-edge)::after {
+  .shell:has(.dr-edge)::before,
+  .shell:has(.dr-edge)::after {
     content: "";
   }
-  .shell:has(> .dr-edge)::before {
+  .shell:has(.dr-edge)::before {
     flex: 1;
   }
-  .shell:has(> .dr-edge)::after {
+  .shell:has(.dr-edge)::after {
     flex: 2;
   }
 }

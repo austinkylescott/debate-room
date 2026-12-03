@@ -39,6 +39,13 @@
   }
 }
 
+/* A laptop: the bar and the page span the two zones (base.css), 1120px of content at most. */
+@media (min-width: 1024px) {
+  .dr-app {
+    max-width: calc(1120px + 2 * var(--space-4));
+  }
+}
+
 /* ---------- The wordmark ---------- */
 .dr-wordmark {
   display: inline-flex;

@@ -1,0 +1,42 @@
+/*
+ * A Room's two zones (#102; pages/RoomPage.vue). Under 1024px they are one column, the
+ * Stage first, as on a phone. From 1024px the Stage zone (the Stage with the Floor's
+ * strip, or between Rounds the Up next card; on an Ended Room the Recap's end card) takes
+ * the wide left, and the side zone (invite, Waiting Room, Lineup, settings; the Recap
+ * Prompt by Prompt) sits beside it at a phone column's width, so what's in it keeps the
+ * measure it was drawn for. Planning flips the widths: the Lineup being built is the work,
+ * so it takes the wide side and the Open the Room card the narrow one. A zone with nothing
+ * in it (a Participant between Rounds has no Stage) folds away, and the other keeps a
+ * phone column.
+ */
+.dr-zones,
+.dr-zones__stage,
+.dr-zones__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.dr-zones__stage:empty,
+.dr-zones__side:empty {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .dr-zones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    align-items: start;
+    gap: var(--space-8);
+  }
+
+  .dr-zones--planning {
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  }
+
+  .dr-zones:has(> :empty) {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
+}
