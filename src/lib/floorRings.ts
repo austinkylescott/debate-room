@@ -3,11 +3,11 @@
 // every other place a person appears drops the ring for exactly those people. The Floor
 // itself leads: its nucleus rings the speaker, so the Stage's diagrams and seats draw the
 // speaker without one (`useDiagramMarks`) and ring only the holders the nucleus doesn't
-// show; a holder no diagram or seat draws (a Host who isn't Playing, or anyone between
-// Rounds) is ringed on the Floor's strip, beside the speaker. Rows and lists (and anything else below a diagram) drop the ring for everyone a
-// nucleus, diagram or seat already rings (`useRowMarks`). A holder no drawing shows (bundled
-// into a "+N" electron, say) keeps the ring where they're listed. The name still says "has
-// the Floor" wherever the ring is dropped.
+// show; a holder no diagram or seat draws (a Host who isn't Playing, anyone between Rounds,
+// or someone bundled into a "+N" electron) is ringed on the Floor's strip, beside the
+// speaker. Rows and lists (and anything else below a diagram) drop the ring for everyone a
+// nucleus, diagram, seat or the strip already rings (`useRowMarks`). The name still says
+// "has the Floor" wherever the ring is dropped.
 import {
   computed,
   inject,

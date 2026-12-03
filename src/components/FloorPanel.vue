@@ -7,7 +7,13 @@
 // lower your hand, or for the Host, give it to the next hand in one tap. Giving the Floor to
 // anyone else happens on their row in the Waiting Room.
 import { computed, useId } from "vue";
-import { FLOOR_ATOM as A, FLOOR_KIDNEY, floorFill, queueSeats } from "../design/floorAtom";
+import {
+  FLOOR_ATOM as A,
+  FLOOR_KIDNEY,
+  floorFill,
+  NUCLEUS_YOU,
+  queueSeats,
+} from "../design/floorAtom";
 import { ON_FILL, type ShapeFill } from "../design/shapes";
 import { firstName, initials } from "../lib/electron";
 import { useDrawsRings, useRingsDrawnElsewhere } from "../lib/floorRings";
@@ -169,8 +175,8 @@ function takeBack() {
           <ShapeGlyph
             v-if="speaker.personId === youId"
             name="you"
-            :x="A.cx + 13.6"
-            :y="A.cy - 13.6"
+            :x="A.cx + NUCLEUS_YOU.x"
+            :y="A.cy + NUCLEUS_YOU.y"
             :size="16"
           />
         </g>

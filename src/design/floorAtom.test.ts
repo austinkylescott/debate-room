@@ -7,6 +7,7 @@ import {
   FLOOR_KIDNEY,
   floorFill,
   KIDNEY_RIM,
+  NUCLEUS_YOU,
   QUEUE_HAND,
   QUEUE_SEATS,
   QUEUE_YOU,
@@ -40,6 +41,32 @@ const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 const centre = { x: FLOOR_ATOM.cx, y: FLOOR_ATOM.cy };
 
+/** The timer's ink keyline: its outer edge. */
+const TIMER_EDGE = FLOOR_ATOM.timer + 4;
+
+/** The gap between a circle and a queue's hand diamond, by sampling the diamond's outline. */
+function gapToDiamond(
+  circle: { x: number; y: number },
+  r: number,
+  hand: { x: number; y: number },
+): number {
+  const corners = [
+    [0, -QUEUE_HAND.ry],
+    [QUEUE_HAND.rx, 0],
+    [0, QUEUE_HAND.ry],
+    [-QUEUE_HAND.rx, 0],
+  ] as const;
+  let gap = Infinity;
+  corners.forEach(([ax, ay], i) => {
+    const [bx, by] = corners[(i + 1) % 4]!;
+    for (let t = 0; t <= 1; t += 0.05) {
+      const p = { x: hand.x + ax + (bx - ax) * t, y: hand.y + ay + (by - ay) * t };
+      gap = Math.min(gap, distance(p, circle) - r);
+    }
+  });
+  return gap;
+}
+
 const hands = Array.from({ length: 6 }, (_, i) => ({
   personId: `p${i + 1}`,
   nickname: `Person ${i + 1}`,
@@ -62,24 +89,61 @@ describe("the Floor's atom", () => {
     expect(FLOOR_ATOM.nucleus).toBeLessThan(FLOOR_ATOM.ring - 1.5);
   });
 
-  it("seats the queue on the face, clear of the timer, each number clear of the others", () => {
+  it("seats the queue on the face, clear of the timer, each diamond in a slot of its own", () => {
     const seats = queueSeats(hands.slice(0, QUEUE_SEATS), "p2");
     expect(seats.map((s) => s.number)).toEqual([1, 2, 3, 4]);
     for (const seat of seats) {
       expect(distance(seat, centre) + FLOOR_ATOM.electron).toBeLessThanOrEqual(FLOOR_ATOM.face);
-      expect(distance(seat, centre) - FLOOR_ATOM.electron).toBeGreaterThan(FLOOR_ATOM.timer + 4);
+      expect(distance(seat, centre) - FLOOR_ATOM.electron).toBeGreaterThan(TIMER_EDGE);
+      expect(distance(seat.hand, centre)).toBeCloseTo(FLOOR_ATOM.queue);
       expect(distance(seat.hand, centre) + QUEUE_HAND.ry).toBeLessThanOrEqual(FLOOR_ATOM.face);
       for (const other of seats) {
-        if (other === seat) continue;
-        expect(distance(seat.hand, other)).toBeGreaterThan(FLOOR_ATOM.electron + QUEUE_HAND.ry);
-        expect(distance(seat, other)).toBeGreaterThan(2 * FLOOR_ATOM.electron);
+        // Every diamond at least 4px clear of every disc, its own included.
+        expect(gapToDiamond(other, FLOOR_ATOM.electron, seat.hand)).toBeGreaterThanOrEqual(4);
+        if (other !== seat) expect(distance(seat, other)).toBeGreaterThan(2 * FLOOR_ATOM.electron);
       }
     }
-    const you = seats.find((s) => s.you)!;
-    expect(you.personId).toBe("p2");
-    expect(distance(you.you!, centre) + QUEUE_YOU.size / 2).toBeLessThanOrEqual(
-      FLOOR_ATOM.face + 1,
-    );
+  });
+
+  it("spreads the queue's eight slots over the whole orbit", () => {
+    const seats = queueSeats(hands.slice(0, QUEUE_SEATS), "p2");
+    const angles = seats
+      .flatMap((s) => [s, s.hand])
+      .map((p) => (Math.atan2(p.y - centre.y, p.x - centre.x) * 180) / Math.PI);
+    const span = Math.max(...angles) - Math.min(...angles);
+    expect(span).toBeGreaterThanOrEqual(270);
+  });
+
+  it("puts every you star on its own disc's upper-right rim, clear of the marks around it", () => {
+    for (let mine = 1; mine <= QUEUE_SEATS; mine++) {
+      const seats = queueSeats(hands.slice(0, QUEUE_SEATS), `p${mine}`);
+      const you = seats.find((s) => s.you)!;
+      expect(you.personId).toBe(`p${mine}`);
+      const star = you.you!;
+      const reach = QUEUE_YOU.size / 2;
+      // Upper right of its own disc, biting its rim.
+      expect(star.x).toBeGreaterThan(you.x);
+      expect(star.y).toBeLessThan(you.y);
+      expect(distance(star, you) - reach).toBeLessThan(FLOOR_ATOM.electron);
+      // Clear of the timer's arc, the other discs and every diamond, and on the kidney.
+      expect(distance(star, centre) - reach).toBeGreaterThan(TIMER_EDGE);
+      expect(distance(star, centre) + reach).toBeLessThanOrEqual(FLOOR_ATOM.face + KIDNEY_RIM);
+      for (const seat of seats) {
+        expect(gapToDiamond(star, reach, seat.hand)).toBeGreaterThanOrEqual(2);
+        if (seat !== you) {
+          expect(distance(star, seat) - reach - FLOOR_ATOM.electron).toBeGreaterThanOrEqual(2);
+        }
+      }
+    }
+  });
+
+  it("puts the nucleus's you star on its upper-right rim, clear of its initials", () => {
+    expect(NUCLEUS_YOU.x).toBeGreaterThan(0);
+    expect(NUCLEUS_YOU.y).toBeLessThan(0);
+    const along = Math.hypot(NUCLEUS_YOU.x, NUCLEUS_YOU.y);
+    expect(along - NUCLEUS_YOU.size / 2).toBeLessThan(FLOOR_ATOM.nucleus);
+    // Its inward points stay off 13px initials (half a cap height is about 5px).
+    expect(-NUCLEUS_YOU.y - NUCLEUS_YOU.size / 2).toBeGreaterThanOrEqual(5);
   });
 
   it("puts everyone past the last seat in a +N", () => {
