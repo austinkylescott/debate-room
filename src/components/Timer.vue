@@ -47,7 +47,7 @@ watch(secondsLeft, async (current, previous) => {
 const ARC_R = 30;
 const ARC_LENGTH = 2 * Math.PI * ARC_R;
 const ORBITS = [0, 60, 120];
-// The surfboard: the orange stripe runs from x 22 to 336 of the 358-wide board.
+// The surfboard: the stripe runs from x 22 to 336 of the 358-wide board.
 const clipId = `dr-timer-bar-${useId()}`;
 const stripeEnd = computed(() => 22 + 314 * fraction.value);
 </script>
@@ -73,6 +73,13 @@ const stripeEnd = computed(() => 22 + 314 * fraction.value);
           :transform="`rotate(${angle} 43 43)`"
         />
         <circle class="dr-timer__face" cx="43" cy="43" r="26" />
+        <circle
+          class="dr-timer__keyline"
+          cx="43"
+          cy="43"
+          :r="ARC_R"
+          :style="{ strokeDasharray: `${ARC_LENGTH * fraction} ${ARC_LENGTH}` }"
+        />
         <circle
           class="dr-timer__arc"
           cx="43"

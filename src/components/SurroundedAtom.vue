@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Surrounded in the orbit language (AtomicOrbitLanguage.md, directional): the Center is
-// the nucleus, the Chair is the inner orbit joined to it by an orange bond (an open,
+// the nucleus, the Chair is the inner orbit joined to it by an ink bond (an open,
 // dashed seat when it's empty), and the Challengers wait on the dashed outer shell. A
 // ball-starburst badge beside the Chair counts the votes to remove its Challenger (the
 // sky diamond is a raised hand's alone). Names, the exchange timer and the votes in words stay

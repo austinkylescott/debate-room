@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // An inline notice that explains state (Toast.md): a dashed box on the ground it sits on.
 //   plain    ink outline, with an optional glyph ("✦ 7 of 11 locked in")
-//   host     what only you see because you run the Room and aren't Playing ("Only you can see this")
+//   host     what only you see because you run the Room and aren't Playing ("Only you can see this"): ink, led by the eye
 //   warning  a heads-up, led by a diamond
 //   error    something went wrong: spicy outline and an outlined triangle, never orange
 import StatusIcon from "./StatusIcon.vue";

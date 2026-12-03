@@ -174,7 +174,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Primary
 
-- **Burnt Orange Spark** (primary): the "your move" colour. The screen's one primary action (Raise hand, Lock in, Start Round), whoever has the Floor, your own notch, and the Live and Revealed pills. It fills a shape only when that shape means your move. Text on it uses **Espresso** (on-primary). As text on a ground, use **Ember** (primary-text) instead.
+- **Burnt Orange Spark** (primary): the "your move" colour, in exactly the places the Spark Rule lists. It fills a shape only when that shape means your move. Text on it uses **Espresso** (on-primary). As text on a ground, use **Ember** (primary-text) instead.
 
 ### Secondary
 
@@ -196,7 +196,16 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 ### Named Rules
 
-**The Spark Rule.** Burnt orange means "your move" and nothing else. Selection, success and locked-in states use mustard or ink. If two things on a screen are orange, one of them is wrong.
+**The Spark Rule.** Burnt orange means "your move" and nothing else. These are its only uses:
+
+1. **The screen's one primary action** (`button.primary`: Raise hand, Lock in, Start the Round, End this Prompt).
+2. **Your own move on a diagram:** your notch's compass star, the notch your own move just crossed (for a moment), and a shape that means your move (`shapeFill(seed, { yourMove: true })`).
+3. **Your position on the Spectrum while placing it is your move.** Locked in, the thumb is muted; after the reveal, when moving is optional, it is mustard.
+4. **The Mood Check-in's stripe while it waits on you.** Once you've answered, or if you aren't Playing, the stripe is ink.
+5. **Whoever has the Floor:** a 3px ring, drawn once. Where a Stage diagram rings their electron, their seats and rows elsewhere on the page carry no second ring (their names still say "has the Floor").
+6. **The Live and Revealed pills.**
+
+Everything else is ink, mustard or teal: host notices are ink-dashed like every notice, the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.
 
 **The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange.
 
@@ -306,7 +315,7 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 
 ### Electron (signature)
 
-A person: a 14px-radius disc in their pole's fill with a 2px ink outline, their initials, their Mood emoji at bottom-right, a numbered sky diamond when their hand is up, and a 3px primary ring when they have the Floor. In the open orbit they get name pills; closed orbits show initials and bob 3px.
+A person: a 14px-radius disc in their pole's fill with a 2px ink outline, their initials, their Mood emoji at bottom-right, a numbered sky diamond when their hand is up, and a 3px primary ring when they have the Floor, drawn once per screen (the Spark Rule). In the open orbit they get name pills; closed orbits show initials and bob 3px.
 
 ### The Orbit (signature)
 
@@ -315,7 +324,7 @@ Each Spectrum notch is a nucleus with its people evenly spaced on a dashed orbit
 ### Mood, Timer, Menu, Toast
 
 - **Mood:** seven 44px emoji toggles (😀 ❤️ 😂 😮 🤔 😢 😠) in one single-select row.
-- **Timer:** an atom whose orbit drains; `role="timer"`, announcing only at 30s, 10s and 0.
+- **Timer:** an atom whose orbit drains, the arc mustard on a 1.5px ink keyline (ink alone in the last 10 seconds); never the spark, since a countdown is nobody's move. The surfboard bar's stripe is ink on its teal board, the spark only on a Check-in still waiting on you. `role="timer"`, announcing only at 30s, 10s and 0.
 - **Menu and Select:** a popover listbox with a sparkle on the selected item; a bottom sheet under 420px.
 - **Toast:** short, warm status in a polite live region.
 

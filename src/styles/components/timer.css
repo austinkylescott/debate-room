@@ -48,14 +48,25 @@
   fill: var(--surface);
 }
 
-.dr-timer__arc {
+/* The time left: mustard on a 1.5px ink keyline (8 under 5), so it holds on the teal kidney and on cream.
+   Never the spark: a countdown is nobody's move (the Spark Rule). */
+.dr-timer__arc,
+.dr-timer__keyline {
   fill: none;
-  stroke: var(--primary);
-  stroke-width: 5;
   stroke-linecap: round;
   transform: rotate(-90deg);
   transform-origin: 43px 43px;
   transition: stroke-dasharray 1s linear;
+}
+
+.dr-timer__keyline {
+  stroke: var(--ink);
+  stroke-width: 8;
+}
+
+.dr-timer__arc {
+  stroke: var(--mustard);
+  stroke-width: 5;
 }
 
 /* The ink electron at the arc's tip, turned with it. */
@@ -69,6 +80,10 @@
 .dr-timer.is-low .dr-timer__arc {
   stroke: var(--ink);
   stroke-width: 6;
+}
+
+.dr-timer.is-low .dr-timer__keyline {
+  stroke: none;
 }
 
 .dr-timer.is-low .dr-timer__num {
@@ -110,13 +125,14 @@
   aspect-ratio: 358 / 24;
 }
 
-/* Teal holds the countdown board; the orange stripe drains toward the tail. */
+/* Teal holds the countdown board; the ink stripe drains toward the tail. It takes the
+   spark only while the countdown is waiting on you (the Check-in you haven't answered, mood.css). */
 .dr-timer-bar__board {
   fill: var(--teal);
 }
 
 .dr-timer-bar__stripe {
-  fill: var(--primary);
+  fill: var(--ink);
 }
 
 .dr-timer-bar__clip {
@@ -143,6 +159,7 @@
   }
 
   .dr-timer__arc,
+  .dr-timer__keyline,
   .dr-timer__tip,
   .dr-timer-bar__clip,
   .dr-timer-bar__tip {

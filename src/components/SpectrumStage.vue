@@ -266,6 +266,7 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
       :is="yours ? Field : 'div'"
       v-if="spectrum.step === 'positioning' || (spectrum.step === 'revealed' && yours)"
       class="spectrum"
+      :class="{ 'is-revealed': spectrum.step === 'revealed' }"
     >
       <FieldLabel v-if="yours" class="spectrum-label">Your position</FieldLabel>
       <!-- Where everyone stands, once this viewer may see it: names stacked in rows, each with a stem down to its spot -->

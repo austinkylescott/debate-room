@@ -152,6 +152,11 @@
   cursor: default;
 }
 
+/* After the reveal moving is optional, not your move: your locked-in position steps down to mustard. */
+.spectrum.is-revealed [data-slot="slider-thumb"] {
+  background: var(--mustard);
+}
+
 /* A 44px target around the 24px thumb on touch screens: 18px inside its border, plus 13px each side. */
 @media (pointer: coarse) {
   .spectrum [data-slot="slider-thumb"]::after {
