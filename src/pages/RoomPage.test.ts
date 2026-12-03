@@ -30,6 +30,7 @@ const liveVisitorView: View = {
   waitingRoom: null,
   lineup: null,
   preview: null,
+  previewHost: null,
   stage: null,
   nextRoundId: null,
   floor: null,
@@ -127,5 +128,39 @@ describe("the Host's way back in", () => {
     expect(wrapper.text()).toContain("This Room has ended");
     expect(button(wrapper, "I'm the Host")).toBeUndefined();
     expect(wrapper.find('input[type="password"]').exists()).toBe(false);
+  });
+});
+
+describe("the Preview opening into Join", () => {
+  const planningVisitorView: View = {
+    ...liveVisitorView,
+    phase: "planning",
+    preview: [{ id: "r1", setup: { format: "spectrum" }, prompts: [] }],
+    previewHost: "Robin",
+  };
+
+  /** What the polite live region says, once its short delay has passed. */
+  async function politelySaid() {
+    await new Promise((r) => setTimeout(r, 150));
+    return document.querySelector('[aria-live="polite"][data-ui-sdk-announcer]')?.textContent ?? "";
+  }
+
+  it("tells screen readers, politely, that the Room is open and they can join", async () => {
+    room.view.value = planningVisitorView;
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    expect(wrapper.text()).toContain("This Room isn't open yet");
+    expect(await politelySaid()).toBe("");
+
+    room.view.value = liveVisitorView;
+    await settle();
+    expect(wrapper.text()).toContain("Join the Room");
+    expect(await politelySaid()).toBe("The Room is open. Pick a nickname to join.");
+  });
+
+  it("says nothing to someone who arrives once the Room is already open", async () => {
+    visit();
+    await settle();
+    expect(await politelySaid()).toBe("");
   });
 });

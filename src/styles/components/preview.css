@@ -1,0 +1,259 @@
+/*
+ * The Preview (LineupPreview.vue): the poster for the night, for visitors while the Room is
+ * in Planning. One big shape, the dashed outer shell (people waiting), with the heading in
+ * its calm centre and one electron on it turning once in 20s as the sign the page is live
+ * (still under reduced motion). Under it the Lineup as the bill.
+ */
+
+/* ---------- The shell ---------- */
+.preview-shell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.preview-shell__drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.preview-shell__ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-dasharray: 3 9;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The live pulse: one mustard electron (not orange: nothing here is your move). */
+.preview-shell__electron,
+.preview-pulse__dot circle {
+  fill: var(--mustard);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Turns about the shell's centre, the drawing's origin, like the hero emblem (app-bar.css). */
+.preview-shell__orbit {
+  animation: dr-orbit-spin 20s linear infinite;
+}
+
+.preview-shell__accents circle {
+  fill: var(--ink);
+}
+.preview-shell__accents .is-sparkle {
+  fill: var(--teal);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/*
+ * The calm centre: a square inside the shell's ring (radius 50 of the 120 box), so the
+ * heading never reaches the dashes.
+ */
+.preview-shell__calm {
+  position: relative;
+  width: 62%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.preview-shell__calm h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 30px;
+}
+
+.preview-shell__tag {
+  margin: 0;
+}
+
+.preview-pulse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.preview-pulse__dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  overflow: visible;
+}
+
+.preview-lead {
+  margin: 0;
+}
+
+/* The Host's name, whole (the Whole-Name Rule): it moves to the next line, never splits. */
+.preview-host {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- The bill ---------- */
+.bill-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+.bill-header h2 {
+  margin: 0;
+}
+
+.bill-count {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bill-rounds,
+.bill-prompts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bill-rounds {
+  gap: var(--space-4);
+}
+
+.bill-round {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bill-round__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bill-round__badge {
+  display: flex;
+}
+
+.bill-round__title.dr-card__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.bill-blurb {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Middle Ground's Sides as a pair, in the Stage's Side fills, each with its ink outline. */
+.bill-sides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.bill-side {
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bill-side.is-first {
+  background: var(--disagree);
+  color: var(--on-disagree);
+}
+.bill-side.is-second {
+  background: var(--agree);
+  color: var(--on-agree);
+}
+
+.bill-vs {
+  font-family: var(--font-display);
+  color: var(--muted);
+}
+
+.bill-prompts {
+  gap: var(--space-2);
+}
+
+/* A Prompt at the title size, in a read-only well one layer up from the Round card. */
+.bill-prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--edge-quiet);
+}
+
+.bill-prompt__text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* A Surprise Prompt: sealed. A dashed edge and a sparkle, and not a word of what it is. */
+.bill-prompt.is-surprise {
+  background: none;
+  box-shadow: none;
+  outline: 1.5px dashed var(--muted);
+  outline-offset: -1.5px;
+}
+
+.bill-prompt__seal {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  overflow: visible;
+}
+.bill-prompt__seal path {
+  fill: var(--mustard);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (min-width: 640px) {
+  .preview-shell__calm h1 {
+    font-size: 30px;
+    line-height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-shell__orbit {
+    animation: none;
+  }
+}

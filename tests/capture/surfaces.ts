@@ -158,6 +158,40 @@ const extra: Surface[] = [
     },
   },
   {
+    // The Preview as the night's poster (#106): every Format, Middle Ground's Sides and
+    // Surprise Prompts, which show only as sealed rows and a count.
+    id: "05b-visitor-planning-preview-surprises",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      const rounds: { setup: RoundSetup; prompts: { text: string; surprise: boolean }[] }[] = [
+        {
+          setup: { format: "spectrum" },
+          prompts: [
+            { text: "Pineapple belongs on pizza", surprise: false },
+            { text: "A Surprise the visitor never sees", surprise: true },
+          ],
+        },
+        {
+          setup: { format: "middle-ground", sides: ["Cat people", "Dog people"] },
+          prompts: [{ text: "Who makes the better pet", surprise: false }],
+        },
+        {
+          setup: { format: "surrounded", centerId: null, exchangeSeconds: 120 },
+          prompts: [{ text: "Another Surprise kept back", surprise: true }],
+        },
+      ];
+      for (const [i, { setup, prompts }] of rounds.entries()) {
+        await room.host.act(
+          { type: "add-round", setup, prompts },
+          (view) => (view.lineup?.length ?? 0) > i,
+        );
+      }
+      await openRoom(page, room, "visitor");
+      await expect(page.getByText("2 Surprises tonight")).toBeVisible();
+      return room;
+    },
+  },
+  {
     id: "01b-home-empty-submit",
     async open(page) {
       await page.goto("/");
