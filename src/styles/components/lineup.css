@@ -1,5 +1,137 @@
-/* The Lineup: LineupEditor, RoundCard's Prompt list, PromptPicker, LineupPreview. */
+/*
+ * The Lineup: LineupEditor, RoundCard, PromptPicker, LineupPreview.
+ *
+ *   .dr-rundown          the running order: each Round hangs off a dashed spine on its
+ *                        ball-starburst number, like a show's rundown sheet
+ *   .dr-round            a Round's card; .dr-sides its two Middle Ground Sides with "vs"
+ *   .prompts             a Round's Prompts, read-only wells with a quiet ⋯ menu each
+ *   .dr-surprise         the veiled glyph and "Surprise" on a Surprise Prompt
+ *   .dr-picker           picking Prompts, its own titled step
+ *   .dr-add-bar          the picker's add button, stuck to the bottom of the screen
+ *   .dr-count-pill       the mustard count on "Add 2 Prompts"
+ */
 
+/* ---------- The rundown ---------- */
+.dr-rundown {
+  --badge: 40px;
+  --gutter: 48px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dr-rundown__round {
+  position: relative;
+  padding-left: var(--gutter);
+}
+
+.dr-rundown__badge {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  z-index: 1;
+  display: grid;
+}
+
+/* The spine: a dashed orbit line from this Round's number down to the next one's. */
+.dr-rundown__round:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(10px + var(--badge));
+  bottom: calc(-1 * (var(--space-4) + 10px));
+  left: calc(var(--badge) / 2 - 1px);
+  border-left: 2px dashed var(--muted);
+}
+
+.dr-round__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.dr-round__name {
+  display: flex;
+  flex-direction: column;
+}
+
+.dr-round__count {
+  color: var(--muted);
+  font: 500 13px/16px var(--font-body);
+}
+
+.dr-round__head .dr-card__title {
+  margin: 0;
+}
+
+/* The Round's own controls, the arrows and its ⋯, as one group in a quiet pill, centred on
+   the header, so its ⋯ reads as the Round's and not as one more Prompt's. Each is 44px. */
+.dr-round__actions {
+  display: flex;
+  align-self: center;
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--edge-quiet);
+}
+
+/* Picking Prompts takes the whole column: the spine and its gutter go, and the Round's
+   number moves inside the card, before "Round N", with clear space all round. */
+.dr-rundown__round:has(.dr-picker) {
+  padding-left: 0;
+}
+
+.dr-rundown__round:has(.dr-picker)::before,
+.dr-rundown__round:has(+ .dr-rundown__round .dr-picker)::before {
+  display: none;
+}
+
+.dr-rundown__round:has(.dr-picker) .dr-rundown__badge {
+  top: calc(var(--space-4) + 2px);
+  left: var(--space-4);
+}
+
+.dr-rundown__round:has(.dr-picker) .dr-round__head {
+  min-height: 44px;
+  padding-left: calc(var(--badge) + var(--space-3));
+}
+
+/* "Pick Prompts" leads with the disclosure's round-tipped plus. */
+.dr-plus {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+/* ---------- Middle Ground's Sides: a pair, face to face ---------- */
+.dr-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-2);
+}
+
+.dr-sides__vs {
+  display: grid;
+  place-items: center;
+  /* Level with the inputs, under their labels. */
+  height: 48px;
+  margin-top: calc(0.875rem * 1.2 + 6px);
+  color: var(--muted);
+  font: 400 18px/1 var(--font-display);
+}
+
+.dr-sides input {
+  padding-inline: 12px;
+}
+
+/* ---------- A Round's Prompts ---------- */
 .prompts {
   list-style: none;
   margin: 0;
@@ -12,10 +144,9 @@
 
 .prompts li {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px 8px;
-  padding: 10px 12px;
+  padding: 4px 4px 4px 12px;
   border-radius: 10px;
   /* A read-only well inside the raised Round card: one layer back up, never the field's look. */
   background: var(--surface);
@@ -23,24 +154,133 @@
 }
 
 .prompts .name {
-  flex: 1 1 12rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-block: 10px;
   color: var(--ink);
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .prompts .name::before {
   counter-increment: prompt;
   content: counter(prompt) ". ";
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.prompts .actions {
+.prompts button.dr-menu-trigger {
+  flex: none;
+}
+
+.prompts .rename-row {
+  padding: 6px 8px 6px 0;
+}
+
+.dr-surprise {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--ink);
+  font: 600 13px/16px var(--font-body);
 }
 
-.picker {
-  padding-top: 8px;
-  border-top: 1px dashed var(--line);
+/* A menu item's leading glyph or arrow. */
+.dr-menu__item > :is(.dr-shape-icon, .dr-arrow) {
+  flex: none;
+}
+
+/* ---------- Picking Prompts: its own step ---------- */
+.dr-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.dr-picker__title {
+  margin: 0;
+  font: 400 18px/1.2 var(--font-display);
+  text-wrap: balance;
+}
+
+/* Focus lands on the title so the step announces itself; it isn't a control. */
+.dr-picker__title:focus {
+  outline: none;
+}
+
+.dr-picker__pack .t-title {
+  margin: var(--space-2) 0 2px;
+}
+
+.dr-picker__pack p {
+  margin: 0;
+}
+
+/* Already in this Round: ticked, settled and quiet, not dashed like a choice you can't make. */
+.choice:has(.dr-picker__added) {
+  border-style: solid;
+  border-color: var(--line);
+  background: var(--surface);
+  cursor: default;
+}
+
+.choice:has(.dr-picker__added) [data-slot="checkbox"] {
+  border-style: solid;
+  border-color: var(--muted);
+  background: var(--muted);
+  color: var(--surface);
+}
+
+.choice:has(.dr-picker__added) .choice__hint {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The add button rides along the bottom of the screen while the list scrolls under it. */
+.dr-add-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1.5px solid var(--muted);
+  background: var(--raised);
+}
+
+.dr-add-bar--done {
+  position: static;
+  border-top: 0;
+  padding-block: 0;
+}
+
+.dr-count-pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--mustard);
+  color: var(--on-mustard);
+  /* Mustard alone is under 3:1 on cream paper: the ink ring holds it. */
+  box-shadow: 0 0 0 1.5px var(--ink);
+  font: 700 14px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-tag--added svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

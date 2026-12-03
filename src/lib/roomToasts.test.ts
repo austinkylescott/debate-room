@@ -120,6 +120,36 @@ describe("saving", () => {
     );
   });
 
+  it("says which Prompts were added, and to which Round", () => {
+    const withPrompts = (id: string, texts: string[]): Round =>
+      ({
+        id,
+        setup: { format: "spectrum" },
+        prompts: texts.map((text, i) => ({ id: `${id}-${i}`, text, surprise: false })),
+      }) as Round;
+    const before = saved([withPrompts("r1", ["Cereal is a soup"]), withPrompts("r2", [])]);
+    expect(
+      savedToast(
+        "lineup",
+        before,
+        saved([
+          withPrompts("r1", ["Cereal is a soup"]),
+          withPrompts("r2", ["Brunch is overrated", "A hot dog is a sandwich"]),
+        ]),
+      )?.title,
+    ).toBe("Added 2 Prompts to Round 2.");
+    expect(
+      savedToast(
+        "lineup",
+        before,
+        saved([
+          withPrompts("r1", ["Cereal is a soup", "Brunch is overrated"]),
+          withPrompts("r2", []),
+        ]),
+      )?.title,
+    ).toBe("Added “Brunch is overrated” to Round 1.");
+  });
+
   it("waits while the Lineup hasn't changed yet", () => {
     expect(savedToast("lineup", saved([round("r1")]), saved([round("r1")]))).toBeNull();
   });

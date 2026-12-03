@@ -234,6 +234,21 @@ const MIDDLE_BOWL = { rim: -12, scale: 0.75, side: 12 };
 /** SHAPES.bowl's rim: from (-48,-12) to (48,-12). */
 const BOWL_RIM = { halfWidth: 48, y: -12 };
 
+/** The Surprise veil: three parallel hairlines across the amoeba, rising to the right. */
+const VEIL = [
+  { shift: -17, reach: 22 },
+  { shift: 0, reach: 34 },
+  { shift: 17, reach: 22 },
+];
+const VEIL_WIDTH = 7;
+
+function veilLine(shift: number, reach: number): string {
+  // Shifted along the down-right diagonal, so the lines stay parallel.
+  const [x, y] = [shift * Math.SQRT1_2, shift * Math.SQRT1_2 - 2];
+  const d = reach * Math.SQRT1_2;
+  return bar(x - d, y + d, x + d, y - d, VEIL_WIDTH);
+}
+
 function leafPole(side: -1 | 1, paint: "disagree" | "agree"): GlyphPart {
   return {
     d: placePath(SHAPES.leaf, {
@@ -312,6 +327,14 @@ export const GLYPHS = {
       const a = (deg * Math.PI) / 180;
       return { d: circlePath(7, Math.cos(a) * 40, Math.sin(a) * 40), paint: "hollow" };
     }),
+  ],
+  /**
+   * A Surprise Prompt: its amoeba behind a veil of three crossing ink hairlines, there but
+   * screened from view. Never the sparkle, which means "selected".
+   */
+  veiled: [
+    { d: placePath(SHAPES.amoeba, { scale: 0.9 }), paint: "fill" },
+    { d: VEIL.map(({ shift, reach }) => veilLine(shift, reach)).join(" "), paint: "ink" },
   ],
   /** The ball-starburst badge: a Round number or a count sits in its calm centre. */
   badge: badge(),

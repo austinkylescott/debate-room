@@ -252,6 +252,7 @@ The Atomic shape vocabulary lives in `src/design/shapes.ts` as SVG path data, dr
 - **Surfboard**: a countdown. **Bowl** (varies; avocado on the Stage): Middle Ground's middle.
 - **Ring and dot**: Surrounded. The Center is the nucleus, the ring its orbit, the dot on the ring the Chair; an empty Chair is a dashed dot filled with the surface, an open seat the ring stops at.
 - **Dashed outer shell**: people waiting, on the edge of an atom, as surface-filled discs.
+- **Veiled amoeba** (varies, behind an ink veil): a **Surprise Prompt**, the Prompt's amoeba screened by three parallel ink hairlines rising to the right, so it reads as there but veiled, down to 20px. It is never the sparkle, which means "selected".
 - **Format glyphs** (`GLYPHS` and `FORMAT_GLYPH`): **Spectrum** is two leaf poles at the ends of a notched line, **Middle Ground** the Stage's bowl (avocado, as on the Stage) with the two Sides' balls at its rim, **Surrounded** ring and dot. They name a Format in the Lineup, the Preview, select items and the Recap.
 - **Atom emblem** (`GLYPHS.atom`, `AtomEmblem`): the app's mark. An ink nucleus, three dashed orbits a third of a half-turn apart and one small electron on each (half the nucleus), in mustard, teal and avocado: never orange (nothing in it is your move) and never pink (the screen keeps its one pink). The ink strokes hold 3:1 on every ground layer in both themes, and each electron keeps its ink outline. Two sizes: **bar** (44px, beside the wordmark, still, with longer dashes so the orbits stay distinct where they cross) and **hero** (160px, on the front door and the edge states, turning once in 40s like the hairline atom, and still under reduced motion). Decorative unless given a label.
 - **Boomerangs, sparkles, dots, small starbursts**: back-layer accents in the margins.
@@ -312,11 +313,22 @@ A person: a 14px-radius disc in their pole's fill with a 2px ink outline, their 
 
 Each Spectrum notch is a nucleus with its people evenly spaced on a dashed orbit that widens as it fills (22px for one person, 26px for two or three, 34px for four or more, a second ring past six). Your orbit is open, on a raised fill, with names; the others open on tap. Each orbit is a focusable button whose label names the notch, the count and the people.
 
+### The Lineup (rundown)
+
+- **Running order:** the Lineup reads like a show's rundown sheet. Each Round's card hangs off a 2px dashed muted spine (an orbit line) on its ball-starburst badge, numbered, with the Round fills varying down the list (`shapeFill(i, { pinkOnScreen: true })`, so no pink). Each Round's Format select leads with the Format's glyph, in the list and on the trigger.
+- **Round header:** "Round N" with its Prompt count under it, then the Round's own controls on the same line, on every Round: the reorder arrows and its ⋯ (Remove Round N…) as one group in a quiet pill (`--edge-quiet`), centred on the header, so its ⋯ reads as the Round's and not as one more Prompt's.
+- **Prompt rows:** read-only wells (surface, quiet edge) with the number, the Prompt and its ⋯. Its menu opens under the Prompt in quotes, its items are words only (no icons), Surprise Prompt is a checkbox item marked with the sparkle when on, and every item's accessible name names the Prompt ("Move up “…”", "Edit “…”", "Surprise Prompt “…”", "Remove “…”"). A Surprise Prompt shows the veiled amoeba and "Surprise" under its text.
+- **Middle Ground Sides:** a pair, face to face, with a muted Righteous "vs" between them, even at 390.
+- **Picking Prompts** is its own step: a titled panel ("Add Prompts to Round N") that takes focus when opened, takes it back after each add, and hands it to "Pick Prompts" on Done. While it's open its Round spans the whole column: the spine and its gutter go, and the Round's number moves inside the card, before "Round N", with clear space all round. Its add button rides in the **add bar**, stuck to the bottom of the screen while the list scrolls (raised, a 1.5px muted top line), with Done beside it. The button is secondary, never the spark (the Planning card's Open the Room is the screen's one primary), and its count is a **count pill**: mustard with on-mustard text and a 1.5px ink ring. Prompts already in the Round show ticked, settled (surface, solid line edge, muted box) and marked "Added to this Round", and can't be picked again; a saved Prompt already in the Round shows an Added tag (and can still be forgotten), and writing one in again is refused on the field. "Best for …" shows only on a Prompt that doesn't suit the Round's Format. The toast says what was added ("Added 2 Prompts to Round 1.", or the Prompt itself when it's one).
+- **Cancel the Room** sits in the Planning card's foot, space-6 below Open the Room, after a muted "Not running it after all?".
+
+- **The ⋯ trigger** (a person's, a Round's or a Prompt's actions) is three ink balls, quiet: no ring until it's hovered, open or focused. It always ends its row's line: a person's tags wrap among themselves (Host above You) before the ⋯ would.
+
 ### Mood, Timer, Menu, Toast
 
 - **Mood:** seven 44px emoji toggles (😀 ❤️ 😂 😮 🤔 😢 😠) in one single-select row.
 - **Timer:** an atom whose orbit drains; `role="timer"`, announcing only at 30s, 10s and 0.
-- **Menu and Select:** a popover listbox with a sparkle on the selected item; a bottom sheet under 420px.
+- **Menu and Select:** a popover listbox with a sparkle on the selected item (a checked menu item too: the sparkle is the one "selected" mark); a bottom sheet under 420px. When a field's label alone is ambiguous (every Round has a "Format"), the list carries a Righteous title naming it ("Round 2 · Format"), which also names the listbox.
 - **Toast:** short, warm status in a polite live region.
 
 ## Do's and Don'ts
