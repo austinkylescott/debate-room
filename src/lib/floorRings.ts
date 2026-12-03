@@ -3,7 +3,8 @@
 // every other place a person appears drops the ring for exactly those people. The Floor
 // itself leads: its nucleus rings the speaker, so the Stage's diagrams and seats draw the
 // speaker without one (`useDiagramMarks`) and ring only the holders the nucleus doesn't
-// show. Rows and lists (and anything else below a diagram) drop the ring for everyone a
+// show; a holder no diagram or seat draws (a Host who isn't Playing, or anyone between
+// Rounds) is ringed on the Floor's strip, beside the speaker. Rows and lists (and anything else below a diagram) drop the ring for everyone a
 // nucleus, diagram or seat already rings (`useRowMarks`). A holder no drawing shows (bundled
 // into a "+N" electron, say) keeps the ring where they're listed. The name still says "has
 // the Floor" wherever the ring is dropped.
@@ -50,14 +51,34 @@ export function provideFloorRings(): void {
 
 /**
  * A diagram or seat reports the people it draws with their Floor ring; the Floor's nucleus
- * reports its speaker with `lead`.
+ * reports its speaker with `lead`. `key` names the drawer, so it can ask what the others ring
+ * (`useRingsDrawnElsewhere`) without counting itself.
  */
-export function useDrawsRings(ids: () => Iterable<string>, { lead = false } = {}): void {
+export function useDrawsRings(
+  ids: () => Iterable<string>,
+  { lead = false, key = Symbol("drawer") }: { lead?: boolean; key?: symbol } = {},
+): void {
   const rings = inject(KEY, null);
   if (!rings) return;
-  const key = Symbol("drawer");
   watchEffect(() => rings.drawers.set(key, { ids: new Set(ids()), lead }));
   onUnmounted(() => rings.drawers.delete(key));
+}
+
+/**
+ * Everyone a diagram or seat rings, leaving out the nucleus and the drawer named `self`: the
+ * Floor's strip rings its further holders only where nothing else on the page does.
+ */
+export function useRingsDrawnElsewhere(self: symbol): ComputedRef<ReadonlySet<string>> {
+  const rings = inject(KEY, null);
+  return computed(() =>
+    rings
+      ? union(
+          [...rings.drawers.entries()]
+            .filter(([key, drawer]) => key !== self && !drawer.lead)
+            .map(([, drawer]) => drawer),
+        )
+      : NONE,
+  );
 }
 
 /** Everyone some nucleus, diagram or seat already rings. */

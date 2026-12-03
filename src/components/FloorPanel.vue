@@ -9,12 +9,13 @@
 import { computed, useId } from "vue";
 import { FLOOR_ATOM as A, FLOOR_KIDNEY, floorFill, queueSeats } from "../design/floorAtom";
 import { ON_FILL, type ShapeFill } from "../design/shapes";
-import { initials } from "../lib/electron";
-import { useDrawsRings } from "../lib/floorRings";
+import { firstName, initials } from "../lib/electron";
+import { useDrawsRings, useRingsDrawnElsewhere } from "../lib/floorRings";
 import { useTimer } from "../lib/useTimer";
 import { MOODS, type Mood } from "../room/mood";
 import type { FloorView, Intent } from "../room/room";
 import SpeakingTimerField from "./SpeakingTimerField.vue";
+import Electron from "./Electron.vue";
 import ShapeGlyph from "./ShapeGlyph.vue";
 
 const props = defineProps<{
@@ -43,6 +44,16 @@ const style = computed(() => ({
 const speaker = computed(() => props.floor.holders[0] ?? null);
 // The nucleus rings the speaker, so the Stage's diagrams and seats leave them unringed.
 useDrawsRings(() => (speaker.value ? [speaker.value.personId] : []), { lead: true });
+/** Everyone else with the Floor: named beside the speaker. */
+const others = computed(() => props.floor.holders.slice(1));
+// Each of them is ringed here only if no diagram or seat rings them (between Rounds, or a Host
+// who isn't Playing): every holder ringed once, visibly.
+const self = Symbol("floor strip");
+const ringedElsewhere = useRingsDrawnElsewhere(self);
+useDrawsRings(
+  () => others.value.map((h) => h.personId).filter((id) => !ringedElsewhere.value.has(id)),
+  { key: self },
+);
 
 const youHaveFloor = computed(() => props.floor.holders.some((h) => h.personId === props.youId));
 const yourHand = computed(() => {
@@ -78,7 +89,8 @@ const seats = computed(() => queueSeats(props.floor.raisedHands, props.youId));
 const next = computed(() => {
   const [first, second] = props.floor.raisedHands;
   if (!first) return null;
-  return second ? `Next: ${first.nickname}, then ${second.nickname}` : `Next: ${first.nickname}`;
+  const [a, b] = [first, second].map((h) => h && firstName(h.nickname));
+  return b ? `Next: ${a}, then ${b}` : `Next: ${a}`;
 });
 const nextHand = computed(() => props.floor.raisedHands[0] ?? null);
 
@@ -197,9 +209,18 @@ function takeBack() {
           }}</span>
         </p>
         <p v-else class="dr-floor__speaker">No one yet</p>
-        <p v-if="floor.holders.length > 1" class="dr-floor__more">
-          and {{ floor.holders.length - 1 }} more
-        </p>
+        <!-- Everyone else with the Floor, ringed here unless a diagram or seat rings them -->
+        <ul v-if="others.length" class="dr-floor__also">
+          <li v-for="holder in others" :key="holder.personId">
+            <Electron
+              :name="holder.nickname"
+              size="sm"
+              layout="row"
+              speaking
+              :ringless="ringedElsewhere.has(holder.personId)"
+            />
+          </li>
+        </ul>
         <span
           v-if="timed"
           class="dr-floor__count"
@@ -216,26 +237,33 @@ function takeBack() {
       </div>
     </div>
 
-    <!-- The Host gives it to the next hand in one tap; anyone else, from their row -->
-    <div v-if="isHost" class="dr-floor__actions">
-      <button
-        v-if="nextHand"
-        type="button"
-        class="dr-floor__give"
-        @click="emit('send', { type: 'give-floor', personId: nextHand.personId })"
-      >
-        Give it to {{ nextHand.nickname }}
-      </button>
-      <button v-if="floor.holders.length" type="button" class="link" @click="takeBack">
-        {{ floor.holders.length > 1 ? "Take it back from everyone" : "Take it back" }}
-      </button>
+    <!-- The Host gives it to the next hand in one tap (anyone else, from their row) and takes
+         it back, on one row; the speaking timer on its own line below -->
+    <div v-if="isHost" class="dr-floor__host">
+      <div v-if="nextHand || floor.holders.length" class="dr-floor__actions">
+        <button
+          v-if="nextHand"
+          type="button"
+          class="dr-floor__give"
+          @click="emit('send', { type: 'give-floor', personId: nextHand.personId })"
+        >
+          Give it to {{ firstName(nextHand.nickname) }}
+        </button>
+        <button
+          v-if="floor.holders.length"
+          type="button"
+          class="link dr-floor__take"
+          @click="takeBack"
+        >
+          {{ floor.holders.length > 1 ? "Take it back from all" : "Take it back" }}
+        </button>
+      </div>
+      <SpeakingTimerField
+        class="dr-floor__timer-field"
+        :seconds="floor.timerSeconds"
+        @send="emit('send', $event)"
+      />
     </div>
-    <SpeakingTimerField
-      v-if="isHost"
-      class="dr-floor__timer-field"
-      :seconds="floor.timerSeconds"
-      @send="emit('send', $event)"
-    />
 
     <!-- Participants ask for the Floor; Spectators only watch -->
     <div v-else class="dr-floor__actions">

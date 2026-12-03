@@ -85,7 +85,10 @@ describe("the Floor's strip", () => {
     await settle();
     expect(sparkRings()).toHaveLength(2);
     expect(document.querySelectorAll(".dr-orbit .dr-atom-electron__speaking")).toHaveLength(1);
-    expect(document.querySelector(".dr-floor__more")?.textContent).toContain("and 1 more");
+    // Named on the strip too, without a second ring.
+    const also = document.querySelector(".dr-floor__also .dr-electron")!;
+    expect(also.getAttribute("title")).toBe("Linus");
+    expect(also.classList).not.toContain("is-speaking");
   });
 
   it("shows the queue once, on its outer orbit, and no hand on the diagram", async () => {
@@ -152,5 +155,32 @@ describe("the Host giving the Floor", () => {
     await choose("Ada", "Take the Floor back");
     expect(wrapper.emitted("giveFloor")).toEqual([["p2"]]);
     expect(wrapper.emitted("takeFloor")).toEqual([["p1"]]);
+  });
+
+  it("gives a Co-Host the same Give and Take back on each row", async () => {
+    const person = (id: string, nickname: string) =>
+      ({ id, nickname, isHost: false, isCoHost: false }) as WaitingRoomPerson;
+    mount(WaitingRoomList, {
+      props: {
+        people: [person("p1", "Ada"), person("p2", "Linus")],
+        youId: "cohost",
+        canManage: true,
+        isHost: false,
+        floorHolders: ["p1"],
+      },
+      attachTo: document.body,
+    });
+    const items = async (name: string) => {
+      document.querySelector<HTMLElement>(`[aria-label="Actions for ${name}"]`)!.click();
+      await settle();
+      const found = [...document.querySelectorAll('[role="menuitem"]')].map((i) =>
+        i.textContent?.trim(),
+      );
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await settle();
+      return found;
+    };
+    expect(await items("Linus")).toContain("Give the Floor");
+    expect(await items("Ada")).toContain("Take the Floor back");
   });
 });

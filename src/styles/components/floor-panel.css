@@ -151,7 +151,6 @@
 }
 
 .dr-floor__label,
-.dr-floor__more,
 .dr-floor__next {
   overflow: hidden;
   font: 600 13px/16px var(--font-body);
@@ -159,23 +158,37 @@
   text-overflow: ellipsis;
 }
 
-.dr-floor__label,
-.dr-floor__more {
+.dr-floor__label {
   color: var(--muted);
+}
+
+/* Everyone else with the Floor, as small row electrons under the speaker's name. */
+.dr-floor__also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .dr-floor__speaker {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 6px;
   min-width: 0;
   font: 400 20px/24px var(--font-display);
 }
 
+/* A long name wraps at its spaces onto a second line, never letter by letter. */
 .dr-floor__name {
+  display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  text-wrap: balance;
 }
 
 /* The Count: Righteous 40/40, tabular, in a fixed-width box so the digits don't jitter. */
@@ -203,25 +216,57 @@
   color: var(--ink);
 }
 
-/* A long name wraps at its spaces, never letter by letter. */
+/* The Host's Give and Take it back share one row: a long name wraps the button at its
+   spaces, never letter by letter, and the link keeps its words together. */
+.dr-floor__host > .dr-floor__actions {
+  flex-wrap: nowrap;
+}
+
 .dr-floor__give {
-  max-width: 100%;
+  flex: 0 1 auto;
+  min-width: 0;
   text-wrap: balance;
 }
 
+.dr-floor__take {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* The speaking timer, labelled, on one line of its own under them. */
 .dr-floor__timer-field {
-  flex: 0 1 200px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.dr-floor__timer-field .field__label {
+  flex: none;
+}
+
+.dr-floor__timer-field .dr-select {
+  width: 168px;
 }
 
 /* Wider than a phone, the strip and its actions centre under the Prompt, as the diagrams do. */
 @media (min-width: 481px) {
   .dr-floor--stage .dr-floor__strip,
-  .dr-floor--stage .dr-floor__actions {
+  .dr-floor--stage .dr-floor__actions,
+  .dr-floor--stage .dr-floor__timer-field {
     justify-content: center;
   }
 
   .dr-floor--stage .dr-floor__who {
     flex: 0 1 220px;
+  }
+}
+
+/* On a laptop the strip is drawn half as large again, so it holds its own beside the Prompt
+   and the diagram; zoom keeps its layout box in step, so nothing overlaps. */
+@media (min-width: 1024px) {
+  .dr-floor--stage .dr-floor__strip {
+    zoom: 1.5;
   }
 }
 

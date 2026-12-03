@@ -31,6 +31,11 @@ export function initials(name: string): string {
     .join("");
 }
 
+/** The first word of a nickname, for short lines like "Next: Dev, then Kiki". */
+export function firstName(name: string): string {
+  return name.trim().split(/\s+/)[0] || name;
+}
+
 export interface FloorMarks {
   /** Has the Floor: the 3px spark ring. */
   speaking: boolean;
