@@ -1,0 +1,28 @@
+/*
+ * A page that's watching for something and will change by itself (the Preview waiting for
+ * the Room to open, a full Room's door waiting for a place): a muted line led by one still
+ * mustard electron. Mustard, not orange: nothing here is your move.
+ */
+.dr-pulse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.dr-pulse__dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  overflow: visible;
+}
+
+.dr-pulse__dot circle {
+  fill: var(--mustard);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}

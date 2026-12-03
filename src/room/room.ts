@@ -32,6 +32,7 @@ import {
   emptyLineup,
   forgetPerson,
   isLineupIntent,
+  type Format,
   type Lineup,
   type LineupIntent,
   type LineupRejectionCode,
@@ -291,10 +292,17 @@ export interface View {
   /** The Preview of the Lineup, for visitors while the Room is in Planning. Null for everyone else. */
   preview: PreviewRound[] | null;
   /**
-   * The Host's nickname, beside the Preview, so the poster can say whose night it is.
+   * The Host's nickname, for visitors in every phase (the Preview's poster, Join, and an
+   * Ended Room, whose Recap names the Host anyway), so the page can say whose night it is.
    * Null for everyone else (people in the Room see the Host in the Waiting Room).
    */
-  previewHost: string | null;
+  visitorHost: string | null;
+  /**
+   * For visitors at the door of a Live Room, the Round being played: its number in the order
+   * Rounds are played, and its Format. Nothing of the Round itself (the Prompt, positions,
+   * who's Playing) reaches the door. Null when no Round is under way, and for everyone else.
+   */
+  roundUnderWay: { number: number; format: Format } | null;
   /** The current Round, for people in the Room while one is being played. Null otherwise. */
   stage: StageView | null;
   /** The Round that "Start Round" would start, for the Host and Co-Hosts. Null for everyone else. */
@@ -529,7 +537,11 @@ export function viewFor(state: RoomState, viewer: Actor): View {
       : null,
     lineup: runsRoom ? state.lineup.rounds : null,
     preview: seesPreview ? previewLineup(state.lineup) : null,
-    previewHost: seesPreview ? state.hostNickname : null,
+    visitorHost: you.role === "visitor" ? state.hostNickname : null,
+    roundUnderWay:
+      you.role === "visitor" && state.phase === "live" && state.round
+        ? { number: state.playedRoundIds.length, format: state.round.format }
+        : null,
     stage:
       inRoom && state.round
         ? stageView(state.round, { personId: you.personId, runsRoom }, roundPeople(state))
