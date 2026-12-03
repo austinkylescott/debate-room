@@ -226,18 +226,25 @@ button.dr-mg__target[data-pressed] {
   padding-block: 0;
 }
 
-.dr-mg-roster li > .dr-electron {
+/* The name on its own line, whole or ellipsised; where they are under it, beside the disc. */
+.dr-mg-roster__who {
+  display: grid;
   flex: 1 1 auto;
   min-width: 0;
+  padding-bottom: 6px;
+}
+
+.dr-mg-roster__who > .dr-electron {
+  min-width: 0;
+  padding-bottom: 0;
 }
 
 .dr-mg-roster__place {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 45%;
+  /* Under the name: the row electron's inset, its disc and its gap (electron.css). */
+  margin: -8px 0 0 calc(6px + var(--space-2) + 28px);
   overflow: hidden;
   color: var(--muted);
-  font: 500 13px var(--font-body);
+  font: 500 13px/16px var(--font-body);
   white-space: nowrap;
   text-overflow: ellipsis;
 }

@@ -197,15 +197,17 @@ const advanceLabel = computed(() => {
       <!-- The Host's list: everyone, one compact row each, to move between Sides -->
       <ul v-if="isHost && middle.people.length" class="people dr-mg-roster">
         <li v-for="person in middle.people" :key="person.personId">
-          <Electron
-            :name="person.nickname"
-            size="sm"
-            layout="row"
-            :mood="moodOf(person.personId)"
-            :peek="peeking && person.chosen"
-            v-bind="rowMarks(person.personId)"
-          />
-          <span class="dr-mg-roster__place">{{ placeOf(person) }}</span>
+          <span class="dr-mg-roster__who">
+            <Electron
+              :name="person.nickname"
+              size="sm"
+              layout="row"
+              :mood="moodOf(person.personId)"
+              :peek="peeking && person.chosen"
+              v-bind="rowMarks(person.personId)"
+            />
+            <span class="dr-mg-roster__place">{{ placeOf(person) }}</span>
+          </span>
           <button
             v-if="person.side !== null"
             type="button"
