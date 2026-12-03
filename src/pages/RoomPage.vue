@@ -203,10 +203,10 @@ function claimHostWithPin(pin: string) {
     <p class="dr-edge__actions"><HomeLink>Start your own Room</HomeLink></p>
   </EdgeState>
 
-  <RoomConnecting v-else-if="!view" :reconnecting="status === 'reconnecting'" @retry="reconnect" />
+  <RoomConnecting v-else-if="!view" :status="status" @retry="reconnect" />
 
   <template v-else>
-    <RoomConnecting v-if="status === 'reconnecting'" reconnecting compact @retry="reconnect" />
+    <RoomConnecting :status="status" compact @retry="reconnect" />
     <!-- Ended: everyone, whatever their role, sees the Recap. There's no Host PIN form:
          an Ended Room is read-only and the Room refuses a PIN there, even the right one
          (only the Host link still gets the Host back in). -->

@@ -380,7 +380,9 @@ const extra: Surface[] = [
         /* never connects */
       });
       await page.goto(`/r/${room.id}`);
-      await expect(page.getByText("Still trying… check your connection.")).toBeVisible({
+      await expect(
+        page.getByText("Still trying. Check your connection, then try again."),
+      ).toBeVisible({
         timeout: 15_000,
       });
       return room;

@@ -3,29 +3,47 @@
 // announces it; after a while without a connection it says it's still trying and offers
 // Try again, which asks for a new attempt now and starts the wait over.
 //   full     the whole page before the Room has shown: the atom assembling, and a heading
-//   compact  a line above a Room already on show, while it reconnects
-// Styled by styles/components/edge.css.
+//   compact  sits above a Room already on show and appears only while it reconnects
+// A drop is announced only once it has lasted a moment, so a flaky network isn't chatty,
+// and once it was, getting the Room back is announced too. Styled by
+// styles/components/edge.css.
 import { announce } from "@ui-sdk/core";
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import type { ConnectionStatus } from "../lib/useRoom";
 import AtomSpinner from "./AtomSpinner.vue";
 import EdgeState from "./EdgeState.vue";
 import ShapeIcon from "./ShapeIcon.vue";
 
 /** How long to wait before saying it's still trying. */
 const STILL_TRYING_AFTER = 9000;
-const STILL_TRYING = "Still trying… check your connection.";
+/** How long a drop lasts before it's announced. */
+const ANNOUNCE_DROP_AFTER = 1500;
+const STILL_TRYING = "Still trying. Check your connection, then try again.";
+const BACK = "Back in the Room";
 
-const props = defineProps<{ reconnecting?: boolean; compact?: boolean }>();
+const props = defineProps<{ status: ConnectionStatus; compact?: boolean }>();
 const emit = defineEmits<{ retry: [] }>();
 
-const heading = props.reconnecting ? "Reconnecting to the Room…" : "Connecting to the Room…";
+const reconnecting = computed(() => props.status === "reconnecting");
+const heading = computed(() =>
+  reconnecting.value ? "Reconnecting to the Room…" : "Connecting to the Room…",
+);
 const stillTrying = ref(false);
-let timer: ReturnType<typeof setTimeout> | undefined;
+let stillTryingTimer: ReturnType<typeof setTimeout> | undefined;
+let dropTimer: ReturnType<typeof setTimeout> | undefined;
+/** Whether a reconnect has been announced, so its end is announced too. */
+let dropAnnounced = false;
 
 function wait() {
-  clearTimeout(timer);
+  clearTimeout(stillTryingTimer);
   stillTrying.value = false;
-  timer = setTimeout(() => (stillTrying.value = true), STILL_TRYING_AFTER);
+  stillTryingTimer = setTimeout(() => (stillTrying.value = true), STILL_TRYING_AFTER);
+}
+
+function stop() {
+  clearTimeout(stillTryingTimer);
+  clearTimeout(dropTimer);
+  stillTrying.value = false;
 }
 
 function tryAgain() {
@@ -33,23 +51,43 @@ function tryAgain() {
   wait();
 }
 
+watch(
+  () => props.status,
+  (status) => {
+    if (status === "connecting") {
+      announce(heading.value);
+      wait();
+    } else if (status === "reconnecting") {
+      clearTimeout(dropTimer);
+      dropTimer = setTimeout(() => {
+        announce(heading.value);
+        dropAnnounced = true;
+      }, ANNOUNCE_DROP_AFTER);
+      wait();
+    } else {
+      stop();
+      if (status === "open" && dropAnnounced) announce(BACK);
+      dropAnnounced = false;
+    }
+  },
+  { immediate: true },
+);
+
 watch(stillTrying, (still) => {
   if (still) announce(STILL_TRYING);
 });
 
-onMounted(() => {
-  announce(heading);
-  wait();
-});
-onBeforeUnmount(() => clearTimeout(timer));
+onBeforeUnmount(stop);
 </script>
 
 <template>
-  <div v-if="compact" class="dr-reconnecting">
-    <AtomSpinner />
-    <p>{{ stillTrying ? STILL_TRYING : heading }}</p>
-    <button v-if="stillTrying" type="button" @click="tryAgain">Try again</button>
-  </div>
+  <template v-if="compact">
+    <div v-if="reconnecting" class="dr-reconnecting">
+      <AtomSpinner />
+      <p>{{ stillTrying ? STILL_TRYING : heading }}</p>
+      <button v-if="stillTrying" type="button" @click="tryAgain">Try again</button>
+    </div>
+  </template>
 
   <EdgeState v-else :heading="heading">
     <template #motif>
