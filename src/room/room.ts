@@ -292,9 +292,9 @@ export interface View {
   /** The Preview of the Lineup, for visitors while the Room is in Planning. Null for everyone else. */
   preview: PreviewRound[] | null;
   /**
-   * The Host's nickname, for visitors at the door (the Preview's poster, then Join), so the
-   * page can say whose night it is. Null for everyone else (people in the Room see the Host
-   * in the Waiting Room).
+   * The Host's nickname, for visitors in every phase (the Preview's poster, Join, and an
+   * Ended Room, whose Recap names the Host anyway), so the page can say whose night it is.
+   * Null for everyone else (people in the Room see the Host in the Waiting Room).
    */
   visitorHost: string | null;
   /**

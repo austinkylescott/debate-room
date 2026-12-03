@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { announce } from "@ui-sdk/core";
 import { RadioGroup } from "@ui-sdk/vue/radio";
-import { computed, nextTick, ref, useId, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import BusyButton from "../components/BusyButton.vue";
 import ChoiceCheckbox from "../components/ChoiceCheckbox.vue";
 import ChoiceRadio from "../components/ChoiceRadio.vue";
@@ -139,10 +139,17 @@ watch(
 
 /** The full Room's wait, which takes focus if the form vanishes from under it. */
 const waitHeading = ref<HTMLHeadingElement | null>(null);
+/** Join's form, whose nickname field takes focus back from the wait when a place opens. */
+const joinForm = ref<HTMLFormElement | null>(null);
+/** How long a place has to stay open before the door says so. */
+const PLACE_OPENED_DELAY_MS = 3_000;
+let placeOpened: ReturnType<typeof setTimeout> | undefined;
+onBeforeUnmount(() => clearTimeout(placeOpened));
 
 // A full Room's door waits, and says so either way: when the last place goes, the form and
 // its spark go (focus moves to the wait, if it was in the form), and when a place opens
-// they come back.
+// they come back (focus moves to the nickname, if it was on the wait). A place that opens
+// and fills again within a few seconds goes unsaid both ways, so a busy door doesn't chatter.
 // Null while this isn't a visitor at a Live Room's door, so arriving at a full Room is quiet.
 const doorFull = computed(() =>
   you.value?.role === "visitor" && view.value?.phase === "live" ? roomFull.value : null,
@@ -151,11 +158,24 @@ watch(doorFull, async (full, was) => {
   if (full === null || was === null || full === was) return;
   if (full) {
     const focusInForm = Boolean(document.activeElement?.closest(".dr-join__act"));
-    announce("The Room just filled up. Keep this page open to join when a place opens.");
+    const flicker = placeOpened !== undefined;
+    clearTimeout(placeOpened);
+    placeOpened = undefined;
+    if (!flicker) {
+      announce("The Room just filled up. Keep this page open to join when a place opens.");
+    }
     await nextTick();
     if (focusInForm) waitHeading.value?.focus();
   } else {
-    announce("A place has opened. Pick a nickname to join.");
+    const focusOnWait = document.activeElement === waitHeading.value;
+    placeOpened = setTimeout(() => {
+      placeOpened = undefined;
+      announce("A place has opened. Pick a nickname to join.");
+    }, PLACE_OPENED_DELAY_MS);
+    await nextTick();
+    if (focusOnWait) {
+      joinForm.value?.querySelector<HTMLInputElement>('input[autocomplete="nickname"]')?.focus();
+    }
   }
 });
 
@@ -513,7 +533,7 @@ function claimHostWithPin(pin: string) {
           </p>
           <PulseLine>Watching for a place to open…</PulseLine>
         </div>
-        <form v-else class="dr-join__act stack" @submit.prevent="join">
+        <form v-else ref="joinForm" class="dr-join__act stack" @submit.prevent="join">
           <Notice v-if="participantsFull" tone="warning">
             The Participant places are all taken, but you can watch as a Spectator.
           </Notice>
@@ -529,15 +549,20 @@ function claimHostWithPin(pin: string) {
               <ChoiceRadio value="participant" :disabled="participantsFull">
                 Participant
                 <template #hint>
-                  Take a position on each Prompt · {{ view.capacity.joined }} of
-                  {{ view.capacity.limit }} joined
+                  Take a position on each Prompt ·
+                  <span class="dr-join__count">
+                    {{ view.capacity.joined }} of {{ view.capacity.limit }} joined
+                  </span>
                 </template>
               </ChoiceRadio>
               <ChoiceRadio value="spectator" :disabled="spectatorsFull">
                 Spectator
                 <template #hint>
-                  Watch the Stage and share your Mood · {{ view.spectatorCapacity.joined }} of
-                  {{ view.spectatorCapacity.limit }} watching
+                  Watch the Stage and share your Mood ·
+                  <span class="dr-join__count">
+                    {{ view.spectatorCapacity.joined }} of
+                    {{ view.spectatorCapacity.limit }} watching
+                  </span>
                 </template>
               </ChoiceRadio>
             </RadioGroup>

@@ -160,7 +160,9 @@ describe("a full Room's door", () => {
     capacity: { joined: 2, limit: 2 },
     spectatorCapacity: { joined: 25, limit: 25 },
   };
+  const openedView: View = { ...fullView, spectatorCapacity: { joined: 24, limit: 25 } };
   const OPENED = "A place has opened. Pick a nickname to join.";
+  const openedCalls = () => announced.mock.calls.filter(([text]) => text === OPENED);
 
   beforeEach(() => announced.mockClear());
 
@@ -174,17 +176,62 @@ describe("a full Room's door", () => {
     expect(wrapper.text()).toContain("when someone leaves, you can join from here");
   });
 
-  it("brings the form back when a place opens, and says so politely", async () => {
+  it("brings the form back when a place opens, and says so politely once it stays open", async () => {
+    vi.useFakeTimers();
+    try {
+      room.view.value = fullView;
+      const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+      await nextTick();
+      room.view.value = openedView;
+      await nextTick();
+      await nextTick();
+      expect(wrapper.find("form").exists()).toBe(true);
+      expect(button(wrapper, /^Join$/)).toBeDefined();
+      expect(openedCalls()).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(openedCalls()).toHaveLength(1);
+      expect(openedCalls()[0]?.[1]?.priority).not.toBe("assertive");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("says nothing when a place opens and fills again within a few seconds", async () => {
+    vi.useFakeTimers();
+    try {
+      room.view.value = fullView;
+      mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+      await nextTick();
+      room.view.value = openedView;
+      await nextTick();
+      await vi.advanceTimersByTimeAsync(1_000);
+      room.view.value = fullView;
+      await nextTick();
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(announced).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("hands focus to the nickname when a place opens, if it was on the wait", async () => {
     room.view.value = fullView;
     const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
     await settle();
-    room.view.value = { ...fullView, spectatorCapacity: { joined: 24, limit: 25 } };
+    (wrapper.get("h2[tabindex]").element as HTMLElement).focus();
+    room.view.value = openedView;
     await settle();
-    expect(wrapper.find("form").exists()).toBe(true);
-    expect(button(wrapper, /^Join$/)).toBeDefined();
-    const calls = announced.mock.calls.filter(([text]) => text === OPENED);
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.[1]?.priority).not.toBe("assertive");
+    expect(document.activeElement).toBe(nicknameInput(wrapper).element);
+  });
+
+  it("leaves focus alone when a place opens and it wasn't on the wait", async () => {
+    room.view.value = fullView;
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    (button(wrapper, "I'm the Host").element as HTMLElement).focus();
+    room.view.value = openedView;
+    await settle();
+    expect(document.activeElement).toBe(button(wrapper, "I'm the Host").element);
   });
 
   it("says so, and moves focus to the wait, when the last place goes while you're typing", async () => {

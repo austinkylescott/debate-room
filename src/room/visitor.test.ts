@@ -106,14 +106,40 @@ describe("a visitor at the door of a Live Room", () => {
     const view = viewFor(playing, stranger);
     const seen = JSON.stringify(view);
     expect(seen).not.toContain("Cats beat dogs");
+    expect(seen).not.toContain("A twist kept back");
     expect(seen).not.toContain("Alex");
     expect(view.stage).toBeNull();
     expect(view.floor).toBeNull();
   });
 
-  it("only counts the people inside", () => {
+  it("is sent exactly these fields, so nothing new reaches the door unnoticed", () => {
+    const playing = run(liveRoom(), [startRound, host]);
+    expect(Object.keys(viewFor(playing, stranger)).sort()).toEqual(
+      [
+        "phase",
+        "you",
+        "runsRoom",
+        "coHost",
+        "capacity",
+        "spectatorCapacity",
+        "waitingRoom",
+        "lineup",
+        "preview",
+        "visitorHost",
+        "roundUnderWay",
+        "stage",
+        "nextRoundId",
+        "floor",
+        "seesRecap",
+        "expiresAt",
+      ].sort(),
+    );
+  });
+
+  it("only counts the people inside, never naming a Spectator", () => {
     const watched = run(liveRoom(), [{ type: "join", nickname: "Sam", as: "spectator" }, sam]);
     const view = viewFor(watched, stranger);
+    expect(JSON.stringify(view)).not.toContain("Sam");
     expect(view.capacity.joined).toBe(1);
     expect(view.spectatorCapacity.joined).toBe(1);
     expect(view.waitingRoom).toBeNull();

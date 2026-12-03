@@ -126,7 +126,7 @@
 
 .dr-join__round {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
   color: var(--muted);
 }
@@ -134,8 +134,15 @@
   color: var(--ink);
   font-weight: 600;
 }
+/* The Format glyph sits on the first line (32px on a 24px line), not the paragraph's middle. */
 .dr-join__round .dr-shape-icon {
   flex: none;
+  margin-top: -4px;
+}
+
+/* A role's count never breaks across lines ("0 of / 25 watching"). */
+.dr-join__count {
+  white-space: nowrap;
 }
 
 /* ---------- The wait, when every place is taken ---------- */
@@ -159,6 +166,31 @@
 .dr-join__wait .dr-pulse {
   justify-content: flex-start;
   text-align: start;
+}
+
+/*
+ * A phone: the atom steps down to 220px so the form starts in the first view, and the lines
+ * under it close up. Its text keeps its size (useDiagram), so the welcome steps down to fit
+ * the smaller calm centre.
+ */
+@media (max-width: 480px) {
+  .dr-join {
+    gap: var(--space-4);
+  }
+  .dr-join__welcome {
+    gap: var(--space-2);
+  }
+  .dr-join-atom {
+    width: min(100%, 220px);
+    margin: calc(-1 * var(--space-2)) auto calc(-1 * var(--space-2));
+  }
+  .dr-join-atom__calm {
+    width: 60%;
+  }
+  .dr-join__title {
+    font-size: 18px;
+    line-height: 21px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
