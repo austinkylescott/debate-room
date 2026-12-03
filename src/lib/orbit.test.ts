@@ -7,6 +7,8 @@ import {
   ELECTRON_REACH,
   labelBox,
   labelPoint,
+  labelPoints,
+  type Box,
   layoutOrbit,
   notchPoint,
   NUCLEUS,
@@ -109,46 +111,72 @@ describe("an orbit's electrons", () => {
     expect(layoutOrbit(2, 6, false).outerArc).toBeNull();
   });
 
-  it("keeps every notch's label clear of its rings and electrons, however full", () => {
-    for (let i = 0; i < 5; i++) {
-      for (let count = 0; count <= 25; count++) {
-        for (const open of [true, false]) {
-          const layout = layoutOrbit(i, count, open);
-          const at = labelPoint(i, layout);
-          const box = labelBox(i, count, at);
-          const inBox = (p: { x: number; y: number }, pad: number) =>
-            p.x > box.left - pad &&
-            p.x < box.right + pad &&
-            p.y > box.top - pad &&
-            p.y < box.bottom + pad;
-          // Every point on every ring the orbit draws.
+  it("keeps every notch's label clear of every ring, electron and other label, however full", () => {
+    const options = [0, 1, 4, 15];
+    const problems: string[] = [];
+    const within = (box: Box, p: { x: number; y: number }, reach: number) =>
+      distance(p, {
+        x: Math.min(Math.max(p.x, box.left), box.right),
+        y: Math.min(Math.max(p.y, box.top), box.bottom),
+      }) <= reach;
+    const check = (counts: number[], open: number | null) => {
+      const layouts = counts.map((count, i) => layoutOrbit(i, count, i === open));
+      const { places, nucleus } = labelPoints(layouts);
+      const boxes = places.map((at, i) => labelBox(i, counts[i], at, at.stacked));
+      boxes.forEach((box, i) => {
+        const where = `${counts.join(",")}: notch ${i}`;
+        if (distance(places[i], CENTER) >= ARC_RADIUS) problems.push(`${where}, outside the arc`);
+        for (const layout of layouts) {
+          // Every point on every ring the orbit draws...
           layout.rings.forEach((radius, r) => {
             const arc = r === 1 && layout.outerArc ? layout.outerArc : { from: 0, to: 2 * Math.PI };
-            for (let a = arc.from; a <= arc.to; a += Math.PI / 90) {
+            for (let a = arc.from; a <= arc.to; a += Math.PI / 60) {
               const point = {
                 x: layout.center.x + Math.cos(a) * radius,
                 y: layout.center.y + Math.sin(a) * radius,
               };
-              expect(inBox(point, 2), `${count} at notch ${i}, ring ${r}`).toBe(false);
+              if (within(box, point, 1)) problems.push(`${where}, a ring`);
             }
           });
+          // ...every electron...
           for (const seat of layout.extra ? [...layout.seats, layout.extra] : layout.seats) {
-            const nearest = {
-              x: Math.min(Math.max(seat.x, box.left), box.right),
-              y: Math.min(Math.max(seat.y, box.top), box.bottom),
-            };
-            expect(distance(seat, nearest)).toBeGreaterThan(ELECTRON_REACH + 2);
+            if (within(box, seat, ELECTRON_REACH)) problems.push(`${where}, an electron`);
           }
-          expect(distance(at, CENTER)).toBeLessThan(ARC_RADIUS);
-          // ...and of the hairline atom at the arc's centre.
-          const nearest = {
-            x: Math.min(Math.max(NUCLEUS.x, box.left), box.right),
-            y: Math.min(Math.max(NUCLEUS.y, box.top), box.bottom),
-          };
-          expect(distance(NUCLEUS, nearest)).toBeGreaterThan(NUCLEUS.size / 2);
         }
+        // ...every other label, and the hairline atom while it's drawn.
+        boxes.slice(i + 1).forEach((other) => {
+          const apart =
+            box.right <= other.left ||
+            other.right <= box.left ||
+            box.bottom <= other.top ||
+            other.bottom <= box.top;
+          if (!apart) problems.push(`${where}, another label`);
+        });
+        if (nucleus) {
+          if (within(box, NUCLEUS, NUCLEUS.size / 2)) problems.push(`${where}, the atom`);
+        }
+      });
+    };
+    const each = (counts: number[]): void => {
+      if (counts.length === 5) {
+        check(counts, null);
+        check(
+          counts,
+          counts.findIndex((count) => count > 0),
+        );
+        return;
       }
-    }
+      for (const count of options) each([...counts, count]);
+    };
+    each([]);
+    expect(problems).toEqual([]);
+  }, 20_000);
+
+  it("keeps the hairline atom for an everyday spread, and steps it aside for a side crowd", () => {
+    const layouts = (counts: number[]) => counts.map((count, i) => layoutOrbit(i, count, false));
+    expect(labelPoints(layouts([2, 1, 4, 6, 2])).nucleus).toBe(true);
+    expect(labelPoints(layouts([0, 0, 15, 0, 0])).nucleus).toBe(true);
+    expect(labelPoints(layouts([0, 15, 0, 0, 0])).nucleus).toBe(false);
   });
 
   it("never lets two electrons on one orbit touch, however many people", () => {

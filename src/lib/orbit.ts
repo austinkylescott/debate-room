@@ -225,23 +225,27 @@ export interface Box {
   bottom: number;
 }
 
+/** Where a notch's label goes, and whether its count drops to a line of its own under it. */
+export interface LabelPlace extends Point {
+  stacked: boolean;
+}
+
 /**
- * Whether a notch's count goes on a line of its own under its label: at the two Strongly
- * notches, where a crowd's orbit on one side and the hairline atom on the other leave no
- * room for "Disagree 12" on one line.
+ * Whether a notch's count starts on a line of its own under its label: at the two Strongly
+ * notches, where an orbit on one side and the hairline atom on the other leave no room for
+ * "Disagree 12" on one line. Elsewhere a count drops only when a crowd leaves no room.
  */
-export function countStacked(index: number): boolean {
+function stacksFirst(index: number): boolean {
   return index === 0 || index === SPECTRUM_NOTCHES.length - 1;
 }
 
 /**
  * A generous guess at the box a notch's label covers, anchored (centred, first baseline) at
- * `at`: one line per word, the count after the last (or under it, see countStacked).
+ * `at`: one line per word, and the count after the last, or on a line of its own when stacked.
  */
-export function labelBox(index: number, count: number, at: Point): Box {
+export function labelBox(index: number, count: number, at: Point, stacked: boolean): Box {
   const words = SPECTRUM_NOTCHES[index].label.split(" ");
   const countWidth = String(count).length * COUNT_CHAR;
-  const stacked = countStacked(index);
   const widths = words.map((word, w) => {
     const text = word.length * LABEL_CHAR;
     return w === words.length - 1 && !stacked ? text + 4 + countWidth : text;
@@ -263,9 +267,20 @@ function crowds(layout: OrbitLayout, box: Box): boolean {
     const y = Math.min(Math.max(p.y, box.top), box.bottom);
     return Math.hypot(p.x - x, p.y - y) <= reach;
   };
+  // Nothing of this orbit reaches a box further off than its outer ring and an electron.
+  const outer = layout.rings.at(-1)! + ELECTRON_REACH + 2;
+  if (!near(layout.center, outer)) return false;
   const seats = layout.extra ? [...layout.seats, layout.extra] : layout.seats;
   if (seats.some((seat) => near(seat, ELECTRON_REACH + 2))) return true;
+  // The box's corners: a ring misses it if it passes wholly inside or wholly outside them all.
+  const { x, y } = layout.center;
+  const far = Math.max(
+    ...[box.left - 2, box.right + 2].flatMap((cx) =>
+      [box.top - 2, box.bottom + 2].map((cy) => Math.hypot(cx - x, cy - y)),
+    ),
+  );
   return layout.rings.some((radius, r) => {
+    if (!near(layout.center, radius + 2) || radius > far) return false;
     const arc = r === 1 && layout.outerArc ? layout.outerArc : { from: 0, to: 2 * Math.PI };
     for (let a = arc.from; a <= arc.to; a += Math.PI / 180) {
       const p = {
@@ -281,36 +296,108 @@ function crowds(layout: OrbitLayout, box: Box): boolean {
 }
 
 /** The furthest a crowded label steps in from where the design places it. */
-const LABEL_STEP_MAX = 60;
+const LABEL_STEP_MAX = 80;
 
 /**
  * Where a notch's label sits, inside the arc, as the design places it; given the notch's
  * orbit, stepped further in (toward the arc's centre) until it's clear of every ring and
  * electron, so a crowd never runs its rings through "Neutral 15".
  */
-export function labelPoint(index: number, layout?: OrbitLayout): Point {
+export function labelPoint(index: number, layout?: OrbitLayout): LabelPlace {
+  const home = labelHome(index);
+  return (layout && placeLabel(index, layout, { layouts: [], taken: [], nucleus: true })) ?? home;
+}
+
+/** Where the design places a notch's label, inside the arc. */
+function labelHome(index: number): LabelPlace {
   const ends = index === 0 || index === 4;
   const inset = index === 2 ? 64 : ends ? 78 : 58;
   const p = notchPoint(index, ARC_RADIUS - inset);
-  const home = { x: p.x, y: p.y + (ends ? -8 : 0) };
-  if (!layout) return home;
+  return { x: p.x, y: p.y + (ends ? -8 : 0), stacked: stacksFirst(index) };
+}
+
+/**
+ * A notch's label, stepped from home until it's clear of its own orbit, the other orbits, the
+ * labels already placed and (while it's drawn) the hairline atom; null when nowhere is.
+ */
+function placeLabel(
+  index: number,
+  layout: OrbitLayout,
+  others: { layouts: OrbitLayout[]; taken: Box[]; nucleus: boolean },
+): LabelPlace | null {
+  const home = labelHome(index);
   const count = layout.seats.length + layout.overflow;
   const notch = notchPoint(index);
   const inward = Math.atan2(CENTER.y - notch.y, CENTER.x - notch.x);
-  for (let step = 0; step <= LABEL_STEP_MAX; step += 2) {
-    for (const turn of LABEL_TURNS) {
-      const angle = inward + turn;
-      const at = { x: home.x + Math.cos(angle) * step, y: home.y + Math.sin(angle) * step };
-      const box = labelBox(index, count, at);
-      if (!crowds(layout, box) && !onNucleus(box) && inArc(box)) return at;
-      if (step === 0) break;
+  const clear = (box: Box) =>
+    !crowds(layout, box) &&
+    others.layouts.every((other) => !crowds(other, box)) &&
+    others.taken.every((taken) => !overlaps(taken, box)) &&
+    !(others.nucleus && onNucleus(box)) &&
+    inArc(box);
+  // On one line first (except at the Strongly notches), then with the count dropped under it.
+  for (const stacked of home.stacked ? [true] : [false, true]) {
+    for (let step = 0; step <= LABEL_STEP_MAX; step += 2) {
+      for (const turn of LABEL_TURNS) {
+        const angle = inward + turn;
+        const at = { x: home.x + Math.cos(angle) * step, y: home.y + Math.sin(angle) * step };
+        if (clear(labelBox(index, count, at, stacked))) return { ...at, stacked };
+        if (step === 0) break;
+      }
     }
   }
-  return home;
+  return null;
+}
+
+/** Labels are placed in this order: the middle and the ends hold still; the sides step round them. */
+const LABEL_ORDER = [2, 0, 4, 1, 3];
+
+export interface OrbitLabels {
+  /** Each notch's label, in notch order. */
+  places: LabelPlace[];
+  /**
+   * Whether the hairline atom at the arc's centre is drawn: it's decoration, so it gives way
+   * when a crowd's labels need its room.
+   */
+  nucleus: boolean;
+}
+
+/**
+ * Every notch's label, given the five orbits: each clear of every orbit's rings and
+ * electrons, of the labels placed before it and of the hairline atom, which steps aside
+ * (`nucleus: false`) only when a crowd leaves the labels no other room.
+ */
+export function labelPoints(layouts: OrbitLayout[]): OrbitLabels {
+  const place = (nucleus: boolean) => {
+    const places: (LabelPlace | null)[] = [];
+    const taken: Box[] = [];
+    for (const index of LABEL_ORDER) {
+      const layout = layouts[index];
+      const others = layouts.filter((_, i) => i !== index);
+      const at = placeLabel(index, layout, { layouts: others, taken, nucleus });
+      places[index] = at;
+      if (at) taken.push(labelBox(index, layout.seats.length + layout.overflow, at, at.stacked));
+    }
+    return places;
+  };
+  const withNucleus = place(true);
+  if (withNucleus.every((p) => p !== null)) return { places: withNucleus, nucleus: true };
+  const without = place(false);
+  return { places: without.map((p, i) => p ?? labelHome(i)), nucleus: false };
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  const gap = 2;
+  return (
+    a.left < b.right + gap &&
+    b.left < a.right + gap &&
+    a.top < b.bottom + gap &&
+    b.top < a.bottom + gap
+  );
 }
 
 /** Ways a crowded label may step: straight in first, then turned a little either side. */
-const LABEL_TURNS = [0, 0.3, -0.3, 0.6, -0.6].map((t) => t * (Math.PI / 2));
+const LABEL_TURNS = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2].map((t) => t * (Math.PI / 2));
 
 /** Whether a label box runs into the hairline atom at the arc's centre. */
 function onNucleus(box: Box): boolean {

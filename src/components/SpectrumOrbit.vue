@@ -14,9 +14,8 @@ import { computed, ref, watch } from "vue";
 import { compassPoints } from "../design/shapes";
 import type { FloorMarks } from "../lib/electron";
 import {
-  countStacked,
   ELECTRON_RADIUS,
-  labelPoint,
+  labelPoints,
   ringPath,
   layoutOrbit,
   NUCLEUS,
@@ -100,10 +99,17 @@ function onToggle(value: string[]) {
   open.value = value.length ? Number(value[0]) : null;
 }
 
+const layouts = computed(() =>
+  groups.value.map((people, i) => layoutOrbit(i, people.length, open.value === i)),
+);
+/** Each notch's label, clear of every orbit; the hairline atom gives way to a crowd's. */
+const labels = computed(() => labelPoints(layouts.value));
+
 const orbits = computed(() =>
   groups.value.map((people, i) => {
     const isOpen = open.value === i;
-    const layout = layoutOrbit(i, people.length, isOpen);
+    const layout = layouts.value[i];
+    const label = labels.value.places[i];
     const names = people.map((p) => pillName(p.nickname, p.you));
     const pills = isOpen && people.length ? placePills(layout, names) : null;
     const reach = Math.min((layout.rings.at(-1)! + ELECTRON_RADIUS) * 2, BUTTON_MAX);
@@ -133,9 +139,9 @@ const orbits = computed(() =>
       pills: pills?.map((pill, j) => ({ ...pill, text: names[j], person: people[j] })) ?? null,
       fallback: isOpen && people.length > 0 && pills === null,
       point: notchPoint(i),
-      labelAt: labelPoint(i, layout),
+      labelAt: label,
       // Before the reveal the labels carry no counts: a "1" by your own notch reads like a tally.
-      countLine: props.hidden ? null : countStacked(i) ? "own" : "after",
+      countLine: props.hidden ? null : label.stacked ? "own" : "after",
       ringPaths: layout.rings.map((radius, r) =>
         ringPath(layout.center, radius, r === 1 ? layout.outerArc : null),
       ),
@@ -173,7 +179,11 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
         aria-hidden="true"
       >
         <path class="dr-orbit__arc" :d="ARC" />
-        <g class="dr-orbit__nucleus" :style="{ transformOrigin: `${NUCLEUS.x}px ${NUCLEUS.y}px` }">
+        <g
+          v-if="labels.nucleus"
+          class="dr-orbit__nucleus"
+          :style="{ transformOrigin: `${NUCLEUS.x}px ${NUCLEUS.y}px` }"
+        >
           <ellipse
             v-for="angle in ATOM_ORBITS"
             :key="angle"
