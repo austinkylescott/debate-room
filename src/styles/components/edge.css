@@ -27,23 +27,40 @@
 }
 
 /*
- * On a desktop window the card sits on the optical third, not hugging the top: the page
- * column fills the window below the app bar, with one part of the spare height above the
- * card and two below.
+ * On a desktop window the card sits on the optical third, not hugging the top: one part of
+ * the spare height below the app bar above the card and two below. On the front door
+ * (FrontDoor.vue) the card's own column does this, and How a night goes beside it stays at
+ * the top.
  */
 @media (min-width: 1280px) {
-  .shell:has(.dr-edge) {
+  .shell:has(> .dr-edge) {
     min-height: calc(100dvh - 44px - var(--space-4));
     box-sizing: border-box;
   }
-  .shell:has(.dr-edge)::before,
-  .shell:has(.dr-edge)::after {
+  .shell:has(> .dr-edge)::before,
+  .shell:has(> .dr-edge)::after {
     content: "";
   }
-  .shell:has(.dr-edge)::before {
+  .shell:has(> .dr-edge)::before {
     flex: 1;
   }
-  .shell:has(.dr-edge)::after {
+  .shell:has(> .dr-edge)::after {
+    flex: 2;
+  }
+
+  /* The window below the app bar, less the shell's own padding. */
+  .dr-front:has(> .dr-front__main > .dr-edge) {
+    align-items: stretch;
+    min-height: calc(100dvh - 44px - var(--space-4) - var(--space-6) - var(--space-4));
+  }
+  .dr-front__main:has(> .dr-edge)::before,
+  .dr-front__main:has(> .dr-edge)::after {
+    content: "";
+  }
+  .dr-front__main:has(> .dr-edge)::before {
+    flex: 1;
+  }
+  .dr-front__main:has(> .dr-edge)::after {
     flex: 2;
   }
 }
