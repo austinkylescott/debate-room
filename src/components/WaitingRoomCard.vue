@@ -59,7 +59,7 @@ const participantsFull = computed(() => props.view.capacity.joined >= props.view
 </script>
 
 <template>
-  <section class="card dr-waiting-room">
+  <section class="dr-card dr-waiting-room">
     <component :is="headingLevel" class="dr-waiting-room__heading">
       Waiting Room
       <span class="count">{{ counts }}</span>

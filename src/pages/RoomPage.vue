@@ -383,7 +383,7 @@ function claimHostWithPin(pin: string) {
              invite, then who's here, then Up next. After it, Up next leads and the invite
              folds away. -->
         <template v-else-if="view.phase === 'live'">
-          <section v-if="firstRoundAhead" class="card">
+          <section v-if="firstRoundAhead" class="dr-card">
             <p><span class="dr-tag dr-tag--live">Live</span></p>
             <h1>Invite your friends</h1>
             <InviteCard :room-id="roomId" :url="inviteUrl(roomId)" />
@@ -511,7 +511,7 @@ function claimHostWithPin(pin: string) {
         </template>
       </SurroundedStage>
       <!-- A Co-Host's own card leads between Rounds, then the people. -->
-      <section v-else-if="view.coHost && view.phase === 'live'" class="card dr-up-next">
+      <section v-else-if="view.coHost && view.phase === 'live'" class="dr-card dr-up-next">
         <p class="eyebrow">Co-Host</p>
         <h1 v-if="nextRound">Up next: Round {{ nextRound.number }}</h1>
         <h1 v-else>No Rounds left to play</h1>

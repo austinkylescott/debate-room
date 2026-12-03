@@ -40,7 +40,7 @@ const whoIsIn = computed(() => {
 </script>
 
 <template>
-  <section class="card dr-up-next">
+  <section class="dr-card dr-up-next">
     <template v-if="next">
       <component :is="headingLevel">Up next: Round {{ next.number }}</component>
       <p>

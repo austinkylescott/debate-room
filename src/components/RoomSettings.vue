@@ -24,7 +24,7 @@ watch(
 </script>
 
 <template>
-  <section class="card">
+  <section class="dr-card">
     <h2 v-if="titled">Room settings</h2>
     <form class="inline-form" @submit.prevent="emit('setLimit', draft)">
       <ParticipantLimitField v-model="draft" :error="error" />
