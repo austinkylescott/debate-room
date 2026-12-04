@@ -307,6 +307,14 @@ export interface View {
   stage: StageView | null;
   /** The Round that "Start Round" would start, for the Host and Co-Hosts. Null for everyone else. */
   nextRoundId: string | null;
+  /**
+   * For everyone in a Live Room between Rounds, the Round "Start the Round" would start: its
+   * number in the order Rounds are played (as on the Stage) and its Format, and nothing of the Round itself (its Prompts, Sides
+   * or Center). Null while a Round is being played, when none is left, and for visitors.
+   */
+  upNext: { number: number; format: Format } | null;
+  /** How many Rounds have been played, for people in the Room. 0 for visitors. */
+  roundsPlayed: number;
   /** Who has the Floor, for people in the Room while it's Live. Null otherwise. */
   floor: FloorView | null;
   /**
@@ -547,6 +555,8 @@ export function viewFor(state: RoomState, viewer: Actor): View {
         ? stageView(state.round, { personId: you.personId, runsRoom }, roundPeople(state))
         : null,
     nextRoundId: runsRoom ? (nextRound(state.lineup, state.playedRoundIds)?.id ?? null) : null,
+    upNext: inRoom && state.phase === "live" && !state.round ? upNext(state) : null,
+    roundsPlayed: inRoom ? state.playedRoundIds.length : 0,
     floor:
       inRoom && state.phase === "live"
         ? viewFloor(state.floor, roundPeople(state).nicknames)
@@ -554,6 +564,14 @@ export function viewFor(state: RoomState, viewer: Actor): View {
     seesRecap: state.phase === "ended" || (state.phase === "live" && inRoom),
     expiresAt: expiresAt(state),
   };
+}
+
+function upNext(state: RoomState): View["upNext"] {
+  const round = nextRound(state.lineup, state.playedRoundIds);
+  if (!round) return null;
+  // Numbered in the order Rounds are played, as the Stage and the door number them, so a
+  // Round moved or removed after play never changes what "Round 2" means.
+  return { number: state.playedRoundIds.length + 1, format: round.setup.format };
 }
 
 /** Checks the shape of an intent received over the wire. Returns null if it isn't one. */

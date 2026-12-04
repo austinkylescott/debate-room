@@ -118,6 +118,33 @@ async function endedRoom(baseURL: string) {
   return { room, ada };
 }
 
+/**
+ * The Waiting Room after Round 1 (one Spectrum Prompt, played through its Mood Check-in),
+ * with a Middle Ground Round up next and the same people as the harness's Waiting Room.
+ */
+async function afterFirstRound(baseURL: string) {
+  const room = await createRoom(baseURL, { hostNickname: "Robin" });
+  const participants = await join(room, ["Ada", "Grace Hopper", "Linus"]);
+  await join(room, ["Margaret"], "spectator");
+  await startRound(room, { format: "spectrum" }, { prompts: ["Pineapple belongs on pizza"] });
+  participants.forEach((bot, i) => bot.send({ type: "lock-in", position: [20, 60, 80][i] }));
+  await room.host.until(
+    (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+    "reveal",
+  );
+  await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+  for (const bot of participants) bot.send({ type: "set-mood", mood: "thinking" });
+  await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
+  await room.host.act({ type: "advance" }, (v) => v.stage === null);
+  await planRound(room, { format: "middle-ground", sides: ["Cats", "Dogs"] }, [
+    "Who makes the better pet",
+  ]);
+  await Promise.all(
+    participants.map((bot) => bot.until((v) => v.upNext?.number === 2, "Round 2 up next")),
+  );
+  return { room, ada: participants[0] };
+}
+
 /** A Waiting Room where Ada is a Co-Host. */
 async function coHostRoom(baseURL: string) {
   const room = await createRoom(baseURL, { hostNickname: "Robin" });
@@ -599,6 +626,24 @@ const extra: Surface[] = [
     async open(page, baseURL) {
       const { room, ada } = await coHostRoom(baseURL);
       await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    // Between Rounds after the first: Up next leads the Host's page and the invite folds away.
+    id: "17c-host-waiting-room-after-round",
+    async open(page, baseURL) {
+      const { room } = await afterFirstRound(baseURL);
+      await openRoom(page, room, "host");
+      return room;
+    },
+  },
+  {
+    // A Participant between Rounds after the first: the green room says Round 2 is up next.
+    id: "22b-waiting-room-participant-after-round",
+    async open(page, baseURL) {
+      const { room, ada } = await afterFirstRound(baseURL);
       await openRoom(page, room, ada);
       return room;
     },
