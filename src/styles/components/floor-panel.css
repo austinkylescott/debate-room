@@ -181,6 +181,17 @@
   list-style: none;
 }
 
+/* A long name is cut with an ellipsis (Whole-Name Rule) rather than widening the page. */
+.dr-floor__also > li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dr-floor__also .dr-electron__name {
+  min-width: 0;
+}
+
 /* The name wraps at its spaces onto a second line at most, its Mood running on after it. */
 .dr-floor__speaker {
   display: -webkit-box;

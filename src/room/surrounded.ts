@@ -1,24 +1,24 @@
 // Surrounded: the rules of a Surrounded Round. One Center defends the Prompts
 // for the whole Round; the other people Playing are Challengers, who race to
-// take the chair for a timed exchange with the Center. An exchange ends when
+// take the Chair for a timed Exchange with the Center. An Exchange ends when
 // its timer runs out, when a majority of the Challengers not in the Chair vote
 // to remove the Challenger, when the Center or the Challenger yields, or when
 // the Host ends it. Nothing is hidden. Pure and dependency-free like the rest of
 // the Room module.
 
 export type SurroundedStep =
-  /** Challengers take the chair, one exchange after another. */
+  /** Challengers take the Chair, one Exchange after another. */
   | "exchanges"
   /** The Prompt is over: its summary card is on the Stage. */
   | "summary";
 
-/** How an exchange ended. "left": the Center or the Challenger left the Room. */
+/** How an Exchange ended. "left": the Center or the Challenger left the Room. */
 export type ExchangeEnd = "timer" | "vote" | "yield" | "host" | "left";
 
-/** Who yielded, for an exchange that ended by a yield. */
+/** Who yielded, for an Exchange that ended by a yield. */
 export type Yielder = "center" | "challenger";
 
-/** A Surrounded Round in play: the Center, the exchange timer and the current Prompt. */
+/** A Surrounded Round in play: the Center, the Exchange timer and the current Prompt. */
 export interface Surrounded {
   /** The Center for the whole Round. Null until the Host picks one or someone volunteers. */
   centerId: string | null;
@@ -30,11 +30,11 @@ export interface SurroundedPrompt {
   step: SurroundedStep;
   /** Person ids Playing this Prompt, in Waiting Room order. */
   playing: string[];
-  /** The exchange running now, if a Challenger is in the chair. */
+  /** The Exchange running now, if a Challenger is in the Chair. */
   chair: Exchange | null;
-  /** The Challenger who last left the chair: they can't retake it until someone else has held it. */
+  /** The Challenger who last left the Chair: they can't retake it until someone else has held it. */
   cooldownId: string | null;
-  /** The exchanges that have ended on this Prompt, in order. */
+  /** The Exchanges that have ended on this Prompt, in order. */
   exchanges: EndedExchange[];
 }
 
@@ -42,14 +42,14 @@ interface Exchange {
   challengerId: string;
   startedAt: number;
   endsAt: number;
-  /** Challengers not in the chair who voted to remove this Challenger, in the order they voted. */
+  /** Challengers not in the Chair who voted to remove this Challenger, in the order they voted. */
   votes: string[];
 }
 
 export interface EndedExchange {
   challengerId: string;
   endedBy: ExchangeEnd;
-  /** Who yielded, for an exchange that ended by a yield. */
+  /** Who yielded, for an Exchange that ended by a yield. */
   yieldedBy?: Yielder;
 }
 
@@ -70,7 +70,7 @@ export interface SurroundedRejection {
   message: string;
 }
 
-/** What changed, with any exchange that ended and any that started. */
+/** What changed, with any Exchange that ended and any that started. */
 export interface SurroundedChange {
   surrounded: Surrounded;
   ended: EndedExchange | null;
@@ -105,18 +105,18 @@ export interface SurroundedView {
     endsAt: number;
     /** Who voted to remove the Challenger. Votes are public. */
     votes: SurroundedPersonRef[];
-    /** How many votes remove the Challenger: a majority of the Challengers not in the chair. */
+    /** How many votes remove the Challenger: a majority of the Challengers not in the Chair. */
     votesNeeded: number;
   } | null;
-  /** The Challenger who just left the chair, who can't retake it until someone else has. */
+  /** The Challenger who just left the Chair, who can't retake it until someone else has. */
   cooldown: SurroundedPersonRef | null;
-  /** The exchanges that have ended on this Prompt, in order. */
+  /** The Exchanges that have ended on this Prompt, in order. */
   exchanges: (EndedExchange & { nickname: string })[];
   /** The summary card. Only once the Prompt ends. */
   summary: SurroundedSummary | null;
 }
 
-/** A Prompt's summary card: how many exchanges there were, and how many ended each way. */
+/** A Prompt's summary card: how many Exchanges there were, and how many ended each way. */
 export interface SurroundedSummary {
   exchanges: number;
   endedBy: Record<ExchangeEnd, number>;
@@ -146,7 +146,7 @@ export function becomeCenter(surrounded: Surrounded, personId: string): Outcome 
     return refuse("has-center", "This Round already has its Center.");
   }
   if (surrounded.prompt.step === "summary") return EXCHANGES_OVER;
-  // A Challenger in the chair who becomes the Center can't argue with themselves.
+  // A Challenger in the Chair who becomes the Center can't argue with themselves.
   const { chair } = surrounded.prompt;
   if (chair?.challengerId === personId) {
     return refuse("center-cant-challenge", "Leave the Chair before stepping up as the Center.");
@@ -157,7 +157,7 @@ export function becomeCenter(surrounded: Surrounded, personId: string): Outcome 
 /**
  * The Host (or a Co-Host) makes someone Playing the Center: while the Round
  * has none, or in place of the Center it has. Replacing the Center ends any
- * exchange running, by the Host; the old Center plays on as a Challenger.
+ * Exchange running, by the Host; the old Center plays on as a Challenger.
  */
 export function appointCenter(surrounded: Surrounded, personId: string): Outcome {
   if (surrounded.centerId === null) return becomeCenter(surrounded, personId);
@@ -174,14 +174,14 @@ export function appointCenter(surrounded: Surrounded, personId: string): Outcome
     surrounded: {
       ...ended.surrounded,
       centerId: personId,
-      // The new Center has no turn in the chair to wait for.
+      // The new Center no longer waits to retake the Chair.
       prompt: { ...after, cooldownId: after.cooldownId === personId ? null : after.cooldownId },
     },
   };
 }
 
 /**
- * A Challenger takes the empty chair, starting an exchange. The first press
+ * A Challenger takes the empty Chair, starting an Exchange. The first press
  * wins; the Challenger who just left waits until someone else has held it.
  */
 export function takeChair(surrounded: Surrounded, personId: string, now: number): Outcome {
@@ -201,8 +201,8 @@ export function takeChair(surrounded: Surrounded, personId: string, now: number)
 }
 
 /**
- * The Host puts a Challenger in the chair, whoever holds it and whatever the
- * cooldown. An exchange already running ends, by the Host.
+ * The Host puts a Challenger in the Chair, whoever holds it and whatever the
+ * cooldown. An Exchange already running ends, by the Host.
  */
 export function seatChallenger(surrounded: Surrounded, personId: string, now: number): Outcome {
   const check = checkChallenger(surrounded, personId);
@@ -215,8 +215,8 @@ export function seatChallenger(surrounded: Surrounded, personId: string, now: nu
 }
 
 /**
- * A Challenger not in the chair votes to remove the current Challenger, or
- * takes their vote back. A majority of them ends the exchange.
+ * A Challenger not in the Chair votes to remove the current Challenger, or
+ * takes their vote back. A majority of them ends the Exchange.
  */
 export function voteToRemove(surrounded: Surrounded, personId: string, remove: boolean): Outcome {
   const { prompt } = surrounded;
@@ -233,7 +233,7 @@ export function voteToRemove(surrounded: Surrounded, personId: string, remove: b
   return { ...outcome, vote: { personId, challengerId: chair.challengerId, remove } };
 }
 
-/** The Center or the Challenger in the chair yields, ending the exchange. */
+/** The Center or the Challenger in the Chair yields, ending the Exchange. */
 export function yieldExchange(surrounded: Surrounded, personId: string): Outcome {
   const chair = surrounded.prompt.chair;
   if (!chair) return NO_EXCHANGE;
@@ -249,26 +249,26 @@ export function yieldExchange(surrounded: Surrounded, personId: string): Outcome
   return endExchange(surrounded, { challengerId: chair.challengerId, endedBy: "yield", yieldedBy });
 }
 
-/** The Host ends the exchange running now. */
+/** The Host ends the Exchange running now. */
 export function hostEndsExchange(surrounded: Surrounded): Outcome {
   const chair = surrounded.prompt.chair;
   if (!chair) return NO_EXCHANGE;
   return endExchange(surrounded, { challengerId: chair.challengerId, endedBy: "host" });
 }
 
-/** Ends the exchange if its timer has run out by `now`. */
+/** Ends the Exchange if its timer has run out by `now`. */
 export function tickSurrounded(surrounded: Surrounded, now: number): SurroundedChange {
   const chair = surrounded.prompt.chair;
   if (!chair || now < chair.endsAt) return unchangedExchanges(surrounded);
   return endExchange(surrounded, { challengerId: chair.challengerId, endedBy: "timer" });
 }
 
-/** When the running exchange's timer runs out. Null with no exchange. */
+/** When the running Exchange's timer runs out. Null with no Exchange. */
 export function exchangeEndsAt(surrounded: Surrounded): number | null {
   return surrounded.prompt.chair?.endsAt ?? null;
 }
 
-/** Ends the Prompt: an exchange still running ends by the Host, and the summary card shows. */
+/** Ends the Prompt: an Exchange still running ends by the Host, and the summary card shows. */
 export function endSurroundedPrompt(surrounded: Surrounded): SurroundedChange {
   const chair = surrounded.prompt.chair;
   const ended = chair
@@ -284,7 +284,7 @@ export function endSurroundedPrompt(surrounded: Surrounded): SurroundedChange {
 }
 
 /**
- * Drops someone who left the Room. An exchange they were in ends; a Center who
+ * Drops someone who left the Room. An Exchange they were in ends; a Center who
  * leaves leaves the Round open to a new one. A vote they cast goes, which can
  * leave a majority to remove the Challenger. Once the Prompt is over, it stays as it was.
  */
@@ -312,7 +312,7 @@ export function dropFromSurrounded(surrounded: Surrounded, personId: string): Su
   return "rejection" in outcome ? unchangedExchanges(left) : outcome;
 }
 
-/** Who has the Floor by the Format's rules: the Center, and the Challenger in the chair. */
+/** Who has the Floor by the Format's rules: the Center, and the Challenger in the Chair. */
 export function surroundedSpeakers(surrounded: Surrounded): string[] {
   const { centerId, prompt } = surrounded;
   if (prompt.step === "summary") return [];
@@ -383,7 +383,7 @@ function seated(
       ...surrounded,
       prompt: {
         ...prompt,
-        // Someone else holding the chair lets the last Challenger back in.
+        // Someone else holding the Chair lets the last Challenger back in.
         cooldownId: null,
         chair: {
           challengerId,
@@ -416,13 +416,13 @@ function endExchange(surrounded: Surrounded, ended: EndedExchange): SurroundedCh
   };
 }
 
-/** The Challengers not in the chair: everyone Playing but the Center and the Challenger. */
+/** The Challengers not in the Chair: everyone Playing but the Center and the Challenger. */
 function voters(surrounded: Surrounded): string[] {
   const { prompt, centerId } = surrounded;
   return prompt.playing.filter((id) => id !== centerId && id !== prompt.chair?.challengerId);
 }
 
-/** A majority of the Challengers not in the chair. */
+/** A majority of the Challengers not in the Chair. */
 function votesNeeded(surrounded: Surrounded): number {
   return Math.floor(voters(surrounded).length / 2) + 1;
 }

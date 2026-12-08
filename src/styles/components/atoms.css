@@ -135,6 +135,13 @@
   font: 600 12px/1.2 var(--font-body);
 }
 
+/* Surrounded's role captions ("The Chair", "Center"): HTML over the drawing, so never scaled
+   down with it, and a step over the 12px floor so they read as labels at arm's length. */
+.dr-atoms__label--role {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
 .dr-atom-electron__disc {
   stroke: var(--ink);
   stroke-width: 2;

@@ -84,6 +84,14 @@ useDrawsRings(() =>
   ].filter((id): id is string => Boolean(id)),
 );
 
+/**
+ * Your electron's free side, turned to the nearest diagonal: the you star then sits on the
+ * disc's rim at a corner, as on the other diagrams, clear of wide initials ("AM") that a
+ * star straight beside them would cover.
+ */
+const onDiagonal = (away: number) =>
+  Math.round((away - Math.PI / 4) / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4;
+
 const nameOf = (person: { personId: string; nickname: string }) =>
   pillName(person.nickname, isYou(person.personId));
 
@@ -159,6 +167,7 @@ const summary = computed(() => {
           fill="surface"
           :mood="moods[surrounded.center.personId] ?? null"
           :you="isYou(surrounded.center.personId)"
+          :data-person-id="surrounded.center.personId"
           v-bind="marks(surrounded.center.personId)"
         />
         <!-- No Center yet: an open nucleus -->
@@ -172,7 +181,8 @@ const summary = computed(() => {
             fill="raised"
             :mood="moods[chair.challenger.personId] ?? null"
             :you="isYou(chair.challenger.personId)"
-            :away="0"
+            :away="Math.PI / 4"
+            :data-person-id="chair.challenger.personId"
             v-bind="marks(chair.challenger.personId)"
           />
           <g
@@ -197,7 +207,8 @@ const summary = computed(() => {
           fill="raised"
           :mood="moods[e.person.personId] ?? null"
           :you="isYou(e.person.personId)"
-          :away="awayFrom(CENTER, e)"
+          :away="isYou(e.person.personId) ? onDiagonal(awayFrom(CENTER, e)) : awayFrom(CENTER, e)"
+          :data-person-id="e.person.personId"
           v-bind="marks(e.person.personId)"
         />
         <AtomElectron
@@ -211,7 +222,7 @@ const summary = computed(() => {
 
       <!-- Names and roles: the Chair's above its dot, the Center's under the nucleus -->
       <span
-        class="dr-atoms__label dr-atoms__label--caption"
+        class="dr-atoms__label dr-atoms__label--caption dr-atoms__label--role"
         :style="{ left: pct(CHAIR.x, VIEW.width), top: pct(LABELS.chairRole, VIEW.height) }"
         >The Chair</span
       >
@@ -230,7 +241,7 @@ const summary = computed(() => {
         >{{ surrounded.center ? nameOf(surrounded.center) : "Open" }}</span
       >
       <span
-        class="dr-atoms__label dr-atoms__label--caption"
+        class="dr-atoms__label dr-atoms__label--caption dr-atoms__label--role"
         :style="{ left: pct(CENTER.x, VIEW.width), top: pct(LABELS.centerRole, VIEW.height) }"
         >Center</span
       >

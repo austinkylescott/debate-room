@@ -35,3 +35,27 @@
   padding-top: 0;
   border-top: 0;
 }
+
+/* How the last Exchange ended, while the Chair stands open: a plain line, never an alarm. */
+.dr-surrounded__ended {
+  margin: 0 auto 4px;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* The vote names the Challenger whole, cut with an ellipsis if it must (Whole-Name Rule);
+   the full name is in the button's title and its accessible name. */
+button.dr-surrounded__vote {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+
+.dr-surrounded__vote-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

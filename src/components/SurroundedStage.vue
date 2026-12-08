@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { announce } from "@ui-sdk/core";
+import { computed, watch } from "vue";
 import { ask } from "../lib/ask";
 import { useDiagramMarks } from "../lib/floorRings";
-import { surroundedLine } from "../lib/surroundedCopy";
+import { endedLine, surroundedLine } from "../lib/surroundedCopy";
 import type { FloorView, Intent, StageView } from "../room/room";
 import type { ExchangeEnd, Yielder } from "../room/surrounded";
 import MoodPanel from "./MoodPanel.vue";
@@ -37,8 +38,17 @@ const checkInOpen = computed(() => props.stage.checkIn?.status === "open");
 
 /** The line under the atom: who's who, what an Exchange is and how it ends. */
 const line = computed(() => surroundedLine(surrounded.value, props.personId));
-/** The Challenger in the Chair, by first name, for the vote button. */
-const challengerName = computed(() => chair.value?.challenger.nickname.split(/\s+/)[0] ?? "");
+/** How the last Exchange ended, while the Chair stands open after it. */
+const ended = computed(() => endedLine(surrounded.value, props.personId));
+// Said once, politely, when an Exchange ends on this Prompt (not on arriving mid-Prompt).
+watch(
+  () => surrounded.value.exchanges.length,
+  (count, before) => {
+    if (count > before && ended.value) announce(ended.value);
+  },
+);
+/** The Challenger in the Chair, by their whole name (Whole-Name Rule), for the vote button. */
+const challengerName = computed(() => chair.value?.challenger.nickname ?? "");
 
 const ENDED_BY: Record<ExchangeEnd, string> = {
   timer: "Time ran out",
@@ -118,6 +128,7 @@ const nextLabel = computed(() =>
         :marks="marks"
         :you-id="personId"
       />
+      <p v-if="ended" class="dr-surrounded__ended">{{ ended }}</p>
       <p class="dr-surrounded__line">{{ line }}</p>
 
       <!-- Your part -->
@@ -150,10 +161,15 @@ const nextLabel = computed(() =>
           </p>
           <button
             v-if="canVote"
+            class="dr-surrounded__vote"
             type="button"
+            :title="youVoted ? undefined : `Vote ${challengerName} out`"
             @click="send({ type: 'vote-remove', remove: !youVoted })"
           >
-            {{ youVoted ? "Take back your vote" : `Vote ${challengerName} out` }}
+            <template v-if="youVoted">Take back your vote</template>
+            <template v-else
+              >Vote <span class="dr-surrounded__vote-name">{{ challengerName }}</span> out</template
+            >
           </button>
         </template>
       </div>
@@ -164,7 +180,7 @@ const nextLabel = computed(() =>
         You joined mid-Prompt: you'll be in from the next one.
       </p>
 
-      <p v-if="surrounded.cooldown && !onCooldown && !chair" class="muted small">
+      <p v-if="surrounded.cooldown && !onCooldown && !chair && !ended" class="muted small">
         {{ surrounded.cooldown.nickname }} just had the Chair, and can take it again once someone
         else has had it.
       </p>
