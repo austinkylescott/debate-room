@@ -86,9 +86,37 @@
     padding: var(--space-2);
   }
 
-  /* The invite beside the Stage zone: a smaller QR, so the people under it start sooner. */
+  /*
+   * The side zone is a phone column of cards, but on a laptop the first screen has to hold the
+   * invite, Start and the first of the people together. So the invite sets its QR beside the
+   * code, and the green room's atom is drawn smaller, so the roster starts higher.
+   */
+  .dr-zones__side .dr-invite {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: var(--space-4);
+  }
+  .dr-zones__side .dr-invite__plate {
+    padding: var(--space-2);
+  }
   .dr-zones__side .dr-invite__qr {
-    width: 168px;
+    width: 120px;
+  }
+  .dr-zones__side .dr-invite__words {
+    flex: 1 1 0;
+  }
+  .dr-zones__side .dr-invite__code {
+    margin-bottom: var(--space-2);
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .dr-zones__side .dr-invite__link {
+    margin-bottom: var(--space-2);
+    font-size: 0.875rem;
+  }
+  .dr-zones__side .dr-green-room {
+    width: min(100%, 220px);
+    margin-bottom: var(--space-3);
   }
 
   /*
