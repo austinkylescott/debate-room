@@ -55,6 +55,54 @@
   stroke-linecap: round;
 }
 
+/* The Exchange timer on the bond (SurroundedAtom): a mustard stripe on an ink keyline,
+   draining back to the Chair; ink alone in the last 10 seconds. A countdown is nobody's
+   move, so never the spark. It steps once a second, so it has no motion to reduce. */
+.dr-atoms__bond-keyline {
+  stroke: var(--ink);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.dr-atoms__bond-time {
+  stroke: var(--mustard);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.is-low > .dr-atoms__bond-time {
+  stroke: var(--ink);
+}
+
+/* The Center's and the Chair's names on the drawing: a surface pill with an ink edge, like
+   the orbit's name pills, over the hairlines; an open seat's pill is dashed. Whole-Name Rule. */
+.dr-atoms__name {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  max-width: 40%;
+  padding: 1px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 14px/20px var(--font-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dr-atoms__name.is-open {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+/* The Exchange timer's digits, beside the bond, at its right. */
+.dr-atoms__clock {
+  position: absolute;
+  transform: translateY(-50%);
+  color: var(--ink);
+  font: 400 20px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
 /* An empty Chair: an open seat, drawn as a dashed dot on the inner orbit. */
 .dr-atoms__seat {
   fill: var(--surface);
@@ -85,6 +133,13 @@
   max-width: 90%;
   color: var(--muted);
   font: 600 12px/1.2 var(--font-body);
+}
+
+/* Surrounded's role captions ("The Chair", "Center"): HTML over the drawing, so never scaled
+   down with it, and a step over the 12px floor so they read as labels at arm's length. */
+.dr-atoms__label--role {
+  font-size: 13px;
+  letter-spacing: 0.02em;
 }
 
 .dr-atom-electron__disc {

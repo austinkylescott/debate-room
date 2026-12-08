@@ -34,6 +34,7 @@
 @import "./styles/components/shapes.css";
 @import "./styles/components/people-cluster.css";
 @import "./styles/components/middle-ground-stage.css";
+@import "./styles/components/surrounded-stage.css";
 @import "./styles/components/summary.css";
 @import "./styles/components/floor-panel.css";
 @import "./styles/components/timer.css";

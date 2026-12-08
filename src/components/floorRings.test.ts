@@ -225,8 +225,8 @@ describe("the Floor's rings on Surrounded", () => {
     },
   } as unknown as Extract<StageView, { format: "surrounded" }>;
 
-  it("rings the Center at the nucleus and the Chair on its seat, once each", async () => {
-    const floor = floorOf("p1", "p2");
+  /** Mounts the Stage with the Floor's strip in its slot, as the Room page does. */
+  async function stageWith(floor: FloorView) {
     page(() =>
       h(
         SurroundedStage as Component,
@@ -235,12 +235,47 @@ describe("the Floor's rings on Surrounded", () => {
       ),
     );
     await settle();
+  }
+  /** Who the atom rings, by person. */
+  const ringedOnAtom = () =>
+    [...document.querySelectorAll(".dr-atoms [data-person-id]")]
+      .filter((g) => g.querySelector(":scope > .dr-atom-electron__speaking"))
+      .map((g) => g.getAttribute("data-person-id"));
+  const nucleusRings = () =>
+    document.querySelectorAll(".dr-floor__atom .dr-atom-electron__speaking").length;
+
+  it("rings the Center at the Floor's nucleus and the Chair on the atom, once each", async () => {
+    await stageWith(floorOf("p1", "p2"));
 
     expect(rings()).toHaveLength(2);
-    expect(document.querySelectorAll(".dr-floor__atom .dr-atom-electron__speaking")).toHaveLength(
-      1,
-    );
-    expect(ringedRows(".seat")).toEqual(["p2"]);
+    expect(nucleusRings()).toBe(1);
+    expect(ringedOnAtom()).toEqual(["p2"]);
     expect(ringedRows(".dr-floor__also")).toEqual([]);
+  });
+
+  it("rings the Center on the atom when the Challenger in the Chair is the speaker", async () => {
+    await stageWith(floorOf("p2", "p1"));
+
+    expect(rings()).toHaveLength(2);
+    expect(nucleusRings()).toBe(1);
+    expect(ringedOnAtom()).toEqual(["p1"]);
+    expect(ringedRows(".dr-floor__also")).toEqual([]);
+  });
+
+  it("rings a waiting Challenger who has the Floor on the shell, not on the strip", async () => {
+    await stageWith(floorOf("p1", "p3"));
+
+    expect(rings()).toHaveLength(2);
+    expect(ringedOnAtom()).toEqual(["p3"]);
+    expect(ringedRows(".dr-floor__also")).toEqual([]);
+  });
+
+  it("rings a holder the atom doesn't draw on the Floor's strip", async () => {
+    // A Host who isn't Playing: neither the Center, the Chair nor a Challenger.
+    await stageWith(floorOf("p1", "host"));
+
+    expect(rings()).toHaveLength(2);
+    expect(ringedOnAtom()).toEqual([]);
+    expect(ringedRows(".dr-floor__also")).toEqual(["host"]);
   });
 });
