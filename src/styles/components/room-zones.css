@@ -1,0 +1,155 @@
+/*
+ * A Room's two zones (#102; pages/RoomPage.vue). Under 1024px they are one column, the
+ * Stage zone first, as on a phone. From 1024px the Stage zone (the Stage with the Floor's
+ * strip; between Rounds the Host's Up next, or for everyone else the Waiting Room's green
+ * room; on an Ended Room the Recap's end card) takes the wide left, and the side zone
+ * (invite, Waiting Room) sits beside it at a phone column's width, so what's in it keeps
+ * the measure it was drawn for. The Host's work (the Lineup, Room settings, the live Recap)
+ * follows Up next or the Stage in the wide zone. The Recap reads Prompt by Prompt beside its
+ * end card, so its side is wider.
+ */
+.dr-zones,
+.dr-zones__stage,
+.dr-zones__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* A zone with nothing in it (a green room with no Recap yet beside it; between Rounds a
+   Participant with no Co-Host card, or the Host's page on a phone) takes no room, and no gap. */
+.dr-zones__side:empty {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  .dr-zones__stage:empty {
+    display: none;
+  }
+
+  /*
+   * One column, as on a phone: the cards keep their boomerang lean (card.css) from the top of
+   * the page to the bottom, as if the zones weren't there. nth-child counts within a parent, so
+   * when the Stage zone holds an odd number of cards the side zone's lean starts the other way.
+   */
+  .dr-zones__stage:has(
+      > :is(.dr-card, .card):nth-child(odd of :is(.dr-card, .card)):nth-last-child(
+          1 of :is(.dr-card, .card)
+        )
+    )
+    + .dr-zones__side {
+    > :is(.dr-card, .card):nth-child(odd of :is(.dr-card, .card)) {
+      border-radius: 8px var(--radius-lg) 8px var(--radius-lg);
+    }
+    > :is(.dr-card, .card):nth-child(even of :is(.dr-card, .card)):not(.dr-card--flip) {
+      border-radius: var(--radius-lg) 8px var(--radius-lg) 8px;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .dr-zones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    align-items: start;
+    gap: var(--space-8);
+  }
+
+  /* A refusal that belongs to no field spans both zones. */
+  .dr-zones__notice {
+    grid-column: 1 / -1;
+  }
+
+  .dr-zones--recap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  }
+
+  /* One zone only (an Ended Room before its Recap comes): it takes the wide zone's measure,
+     centred, rather than shrinking to a phone column. */
+  .dr-zones--one {
+    grid-template-columns: minmax(0, 688px);
+    justify-content: center;
+  }
+
+  /*
+   * A card to act on (the Host's Start the Round, the Recap's end card) stays in view while
+   * the side zone scrolls. A zone taller than the window scrolls on its own, so nothing in
+   * it is ever out of reach; the padding keeps focus rings and the lift clear of its edge.
+   */
+  .dr-zones__stage--sticky {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100dvh - 2 * var(--space-4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+  }
+
+  /*
+   * The side zone is a phone column of cards, but on a laptop the first screen has to hold the
+   * invite, Start and the first of the people together. So the invite sets its QR beside the
+   * code, and the green room's atom is drawn smaller, so the roster starts higher.
+   */
+  .dr-zones__side .dr-invite {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: var(--space-4);
+  }
+  .dr-zones__side .dr-invite__plate {
+    padding: var(--space-2);
+  }
+  .dr-zones__side .dr-invite__qr {
+    width: 120px;
+  }
+  .dr-zones__side .dr-invite__words {
+    flex: 1 1 0;
+  }
+  .dr-zones__side .dr-invite__code {
+    margin-bottom: var(--space-2);
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .dr-zones__side .dr-invite__link {
+    margin-bottom: var(--space-2);
+    font-size: 0.875rem;
+  }
+  .dr-zones__side .dr-green-room {
+    width: min(100%, 220px);
+    margin-bottom: var(--space-3);
+  }
+
+  /*
+   * During a Round the Stage is the tall zone, so the quiet roster beside it stays in view
+   * while it scrolls, the same way (and with its own scroll when the people outgrow the
+   * window). The Stage's own parts are the Stage's: this only holds the side zone.
+   */
+  .dr-zones--on-stage .dr-zones__side {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100dvh - 2 * var(--space-4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+  }
+
+  /*
+   * During a Round the Stage leads: the Waiting Room beside it is a quiet roster, rows
+   * without their wells, 44px each (the ⋯ is still a whole target). You keep your edge, so
+   * you can find yourself.
+   */
+  .dr-zones--on-stage .dr-zones__side .people.waiting-room {
+    gap: 0;
+  }
+  .dr-zones--on-stage .dr-zones__side .people.waiting-room li {
+    min-height: 44px;
+    padding-block: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .dr-zones--on-stage .dr-zones__side .people.waiting-room li.you {
+    box-shadow: var(--edge);
+  }
+}

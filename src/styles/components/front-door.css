@@ -1,0 +1,95 @@
+/*
+ * The front door (#102; components/FrontDoor.vue): Home, Join, the Preview and the edge
+ * states. Under 1024px, the card alone, one column as on a phone. From 1024px the card
+ * keeps its phone column on the left and how a night goes (Lineup → Round → Recap) sits
+ * beside it on the bare ground, its heading level with the card's first line: no card of its own, so the screen's card
+ * stays the one thing to act on. The steps hang off a dashed spine on their ball-starburst
+ * numbers, the Lineup's running order in miniature.
+ */
+.dr-front__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dr-night {
+  --badge: 40px;
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .dr-front {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 26rem);
+    /* The card's left edge is the app bar's logo's, not the pair centred in the page. */
+    justify-content: start;
+    align-items: start;
+    gap: var(--space-8) calc(2 * var(--space-8));
+  }
+
+  .dr-night {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    /* The card's own padding, so the heading lines up with the card's first line. */
+    padding-top: var(--space-4);
+  }
+}
+
+.dr-night__title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+.dr-night__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dr-night__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--badge) minmax(0, 1fr);
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  align-items: center;
+}
+
+/* The spine: a dashed orbit line from this step's number down to the next one's. */
+.dr-night__step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--badge) + var(--space-1));
+  bottom: calc(-1 * var(--space-6) + var(--space-1));
+  left: calc(var(--badge) / 2 - 1px);
+  border-left: 2px dashed var(--muted);
+}
+
+.dr-night__badge {
+  grid-row: 1;
+  grid-column: 1;
+  display: grid;
+}
+
+.dr-night__name {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.dr-night__text {
+  grid-row: 2;
+  grid-column: 2;
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}

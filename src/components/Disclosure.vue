@@ -14,20 +14,36 @@ const props = defineProps<{
   openWhen?: boolean;
   /** Keeps what's inside (a half-typed draft) while it's folded away. */
   keepMounted?: boolean;
+  /**
+   * Shown open with no trigger: the section is the job right now (the Lineup while Planning).
+   * What's inside is the same instance before and after, so a draft survives; once this
+   * turns false the trigger comes back and the section is open only if openWhen is.
+   */
+  pinnedOpen?: boolean;
 }>();
 
-const open = ref(Boolean(props.openWhen));
+const open = ref(Boolean(props.openWhen || props.pinnedOpen));
 watch(
   () => props.openWhen,
   (now, was) => {
     if (now && !was) open.value = true;
   },
 );
+watch(
+  () => props.pinnedOpen,
+  (now) => {
+    open.value = Boolean(now || props.openWhen);
+  },
+);
 </script>
 
 <template>
-  <Collapsible v-model:open="open" class="dr-disclosure">
-    <CollapsibleTrigger class="dr-disclosure__trigger">
+  <Collapsible
+    v-model:open="open"
+    class="dr-disclosure"
+    :class="{ 'dr-disclosure--pinned': pinnedOpen }"
+  >
+    <CollapsibleTrigger v-if="!pinnedOpen" class="dr-disclosure__trigger">
       <svg class="dr-disclosure__marker" viewBox="0 0 16 16" aria-hidden="true">
         <path class="dr-disclosure__spoke" d="M2.5 8h11" />
         <path class="dr-disclosure__spoke dr-disclosure__spoke--upright" d="M8 2.5v11" />

@@ -1042,12 +1042,17 @@
       {
         "name": "content-cap",
         "value": "560px",
-        "purpose": "The shell's max content width, centred, until a laptop layout is designed."
+        "purpose": "A phone column's max width: the whole page under 1024px; on a laptop, the front door's card and any page not laid out in zones."
       },
       {
         "name": "laptop",
+        "value": "1024px",
+        "purpose": "From here (min-width) the app is two zones, 1120px of content at most: a Room's Stage zone and side zone (400px; 520px beside the Recap's end card), or the front door's card beside how a night goes."
+      },
+      {
+        "name": "edge-third",
         "value": "1280px",
-        "purpose": "Target for the still-undesigned laptop layout."
+        "purpose": "From here (min-width) an edge state's card sits on the window's optical third."
       }
     ]
   },

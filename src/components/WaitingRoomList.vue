@@ -5,6 +5,7 @@ import { afterMenuCloses } from "../lib/afterMenuCloses";
 import { ask } from "../lib/ask";
 import { useMenuPresentation } from "../lib/mediaQuery";
 import { useEditRow } from "../lib/useEditRow";
+import { useMoveState } from "../lib/surviveMove";
 import { NICKNAME_MAX_LENGTH, type WaitingRoomPerson } from "../room/room";
 import BusyButton from "./BusyButton.vue";
 import Electron from "./Electron.vue";
@@ -40,6 +41,9 @@ const emit = defineEmits<{
 }>();
 
 const list = ref<HTMLUListElement | null>(null);
+// The open row, its draft, the refusal and the open menu are the page's (surviveMove.ts), so
+// they outlive this list being mounted anew in the other zone.
+const move = useMoveState();
 const {
   editingId,
   draft,
@@ -49,6 +53,7 @@ const {
   list,
   (id) => `[data-person-id="${CSS.escape(id)}"] .dr-menu-trigger`,
   "renameField",
+  move,
 );
 const renameMessages = { invalid: "Give them a nickname so people know who they are." };
 const presentation = useMenuPresentation();
@@ -60,7 +65,7 @@ function startRename(person: WaitingRoomPerson) {
 }
 
 /** The nickname sent, as the Room will store it; the row stays open until it lands or is refused. */
-const saving = ref<string | null>(null);
+const saving = move.saving;
 const asStored = (nickname: string) => nickname.trim().replace(/\s+/g, " ");
 
 function saveRename(person: WaitingRoomPerson) {
@@ -89,7 +94,7 @@ watch(
 
 // A refusal keeps the row open with the Room's words on the field, which takes focus.
 // Only a refusal of this row's save shows: a row opened later starts clean.
-const refused = ref(false);
+const refused = move.refused;
 watch(
   () => props.renameError,
   (error) => {
@@ -178,6 +183,13 @@ const canRemove = (person: WaitingRoomPerson) =>
         <Menu
           v-if="canManage"
           :presentation="presentation"
+          :open="move.menuFor.value === person.id"
+          @open-change="
+            (open: boolean) => {
+              if (open) move.menuFor.value = person.id;
+              else if (move.menuFor.value === person.id) move.menuFor.value = null;
+            }
+          "
           @action="(value: unknown) => act(person, value)"
           @open-change-complete="menu.settled"
         >
