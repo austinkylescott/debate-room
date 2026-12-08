@@ -1,0 +1,134 @@
+/*
+ * Home, the front door's first screen (#104; pages/HomePage.vue, components/HomeHero.vue).
+ * The large atom emblem is the page's one big shape, with small accents in the margins
+ * either side of it (back layer, never crossing text); the promise, one line each on what a
+ * Host and a Room are and what comes next, then the form. When the Room is made, a starburst
+ * with a tick takes the emblem's place as the moment, and the one orange thing is the way on.
+ */
+.dr-home-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto var(--space-2);
+}
+
+.dr-home-hero__accents {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dr-home-hero__accents circle {
+  fill: var(--ink);
+}
+.dr-home-hero__accents .is-boomerang {
+  fill: var(--teal);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.dr-home-hero__accents .is-sparkle {
+  fill: var(--mustard);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.dr-home-hero__emblem {
+  position: relative;
+}
+
+/* ---------- The promise and what the words mean ---------- */
+.dr-home__title,
+.dr-home__lede {
+  text-align: center;
+}
+
+.dr-home__lede {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.dr-home__terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: var(--space-3) 0;
+  border-block: 1px dashed var(--line);
+}
+
+.dr-home__term {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  margin: 0;
+}
+
+.dr-home__term dt {
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+
+.dr-home__term dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---------- Your Room is ready ---------- */
+.dr-ready__moment {
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+}
+
+.dr-ready__moment > * {
+  grid-area: 1 / 1;
+}
+
+.dr-ready__tick {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: var(--on-mustard, var(--ink));
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dr-ready h1,
+.dr-ready__next {
+  text-align: center;
+}
+
+.dr-ready h1 {
+  margin-bottom: 0;
+}
+
+.dr-ready__next {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* The starburst lands once, over 300ms; still under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .dr-ready__moment {
+    animation: dr-ready-land 300ms ease-out both;
+  }
+}
+
+@keyframes dr-ready-land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
