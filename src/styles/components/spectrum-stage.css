@@ -187,6 +187,11 @@
   padding-block: 6px;
 }
 
+/* The whole name on its own line; why, and Give the Floor, on the line under it. */
+.dr-call-on li > .dr-electron {
+  flex-basis: 100%;
+}
+
 button.dr-call-on__give {
   margin-left: auto;
   padding-inline: 16px;

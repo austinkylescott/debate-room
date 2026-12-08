@@ -70,7 +70,7 @@ const BURST = Array.from({ length: 8 }, (_, i) => {
 const BUTTON_MAX = 96;
 
 // Text sized apart from the drawing, so it never renders below 12px (design/diagramText.ts).
-const { vars } = useDiagram(VIEW.width, () => props.youId);
+const { vars, unit } = useDiagram(VIEW.width, () => props.youId);
 
 const yourNotch = computed(() =>
   props.youId !== null && props.yourPosition !== null ? nearestNotch(props.yourPosition) : null,
@@ -103,7 +103,7 @@ const layouts = computed(() =>
   groups.value.map((people, i) => layoutOrbit(i, people.length, open.value === i)),
 );
 /** Each notch's label, clear of every orbit; the hairline atom gives way to a crowd's. */
-const labels = computed(() => labelPoints(layouts.value));
+const labels = computed(() => labelPoints(layouts.value, unit.value));
 
 const orbits = computed(() =>
   groups.value.map((people, i) => {

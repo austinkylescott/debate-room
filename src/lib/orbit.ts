@@ -212,11 +212,13 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-/** Label text: Jost 600 at 12px, its lines 1.15em apart, and the count in Righteous at 15px. */
-const LABEL_CHAR = 7.2;
-const LABEL_LINE = 15.5;
-const LABEL_ASCENT = 12;
-const COUNT_CHAR = 9;
+/** Label text at its design size, in CSS px: Jost 600 at 12px, its lines 1.15em apart, and the
+ * count in Righteous at 15px, a little generous. Drawn smaller than its box, it grows by the
+ * diagram's text unit (design/diagramText.ts). */
+const LABEL_CHAR = 6.4;
+const LABEL_LINE = 13.8;
+const LABEL_ASCENT = 11;
+const COUNT_CHAR = 10;
 
 export interface Box {
   left: number;
@@ -242,21 +244,22 @@ function stacksFirst(index: number): boolean {
 /**
  * A generous guess at the box a notch's label covers, anchored (centred, first baseline) at
  * `at`: one line per word, and the count after the last, or on a line of its own when stacked.
+ * `unit` is the diagram's text unit: drawing units per CSS px of text (1 at full width).
  */
-export function labelBox(index: number, count: number, at: Point, stacked: boolean): Box {
+export function labelBox(index: number, count: number, at: Point, stacked: boolean, unit = 1): Box {
   const words = SPECTRUM_NOTCHES[index].label.split(" ");
   const countWidth = String(count).length * COUNT_CHAR;
   const widths = words.map((word, w) => {
     const text = word.length * LABEL_CHAR;
     return w === words.length - 1 && !stacked ? text + 4 + countWidth : text;
   });
-  const width = Math.max(...widths, countWidth);
-  const top = at.y - LABEL_ASCENT;
+  const width = Math.max(...widths, countWidth) * unit;
+  const top = at.y - LABEL_ASCENT * unit;
   return {
     left: at.x - width / 2,
     right: at.x + width / 2,
     top,
-    bottom: top + (words.length + (stacked ? 1 : 0)) * LABEL_LINE,
+    bottom: top + (words.length + (stacked ? 1 : 0)) * LABEL_LINE * unit,
   };
 }
 
@@ -299,17 +302,10 @@ function crowds(layout: OrbitLayout, box: Box): boolean {
 const LABEL_STEP_MAX = 80;
 
 /**
- * Where a notch's label sits, inside the arc, as the design places it; given the notch's
- * orbit, stepped further in (toward the arc's centre) until it's clear of every ring and
- * electron, so a crowd never runs its rings through "Neutral 15".
+ * Where the design places a notch's label, inside the arc, before any crowd moves it
+ * (labelPoints steps it clear, so a crowd never runs its rings through "Neutral 15").
  */
-export function labelPoint(index: number, layout?: OrbitLayout): LabelPlace {
-  const home = labelHome(index);
-  return (layout && placeLabel(index, layout, { layouts: [], taken: [], nucleus: true })) ?? home;
-}
-
-/** Where the design places a notch's label, inside the arc. */
-function labelHome(index: number): LabelPlace {
+export function labelPoint(index: number): LabelPlace {
   const ends = index === 0 || index === 4;
   const inset = index === 2 ? 64 : ends ? 78 : 58;
   const p = notchPoint(index, ARC_RADIUS - inset);
@@ -323,9 +319,9 @@ function labelHome(index: number): LabelPlace {
 function placeLabel(
   index: number,
   layout: OrbitLayout,
-  others: { layouts: OrbitLayout[]; taken: Box[]; nucleus: boolean },
+  others: { layouts: OrbitLayout[]; taken: Box[]; nucleus: boolean; unit: number },
 ): LabelPlace | null {
-  const home = labelHome(index);
+  const home = labelPoint(index);
   const count = layout.seats.length + layout.overflow;
   const notch = notchPoint(index);
   const inward = Math.atan2(CENTER.y - notch.y, CENTER.x - notch.x);
@@ -341,7 +337,7 @@ function placeLabel(
       for (const turn of LABEL_TURNS) {
         const angle = inward + turn;
         const at = { x: home.x + Math.cos(angle) * step, y: home.y + Math.sin(angle) * step };
-        if (clear(labelBox(index, count, at, stacked))) return { ...at, stacked };
+        if (clear(labelBox(index, count, at, stacked, others.unit))) return { ...at, stacked };
         if (step === 0) break;
       }
     }
@@ -367,23 +363,25 @@ export interface OrbitLabels {
  * electrons, of the labels placed before it and of the hairline atom, which steps aside
  * (`nucleus: false`) only when a crowd leaves the labels no other room.
  */
-export function labelPoints(layouts: OrbitLayout[]): OrbitLabels {
+export function labelPoints(layouts: OrbitLayout[], unit = 1): OrbitLabels {
   const place = (nucleus: boolean) => {
     const places: (LabelPlace | null)[] = [];
     const taken: Box[] = [];
     for (const index of LABEL_ORDER) {
       const layout = layouts[index];
       const others = layouts.filter((_, i) => i !== index);
-      const at = placeLabel(index, layout, { layouts: others, taken, nucleus });
+      const at = placeLabel(index, layout, { layouts: others, taken, nucleus, unit });
       places[index] = at;
-      if (at) taken.push(labelBox(index, layout.seats.length + layout.overflow, at, at.stacked));
+      if (at) {
+        taken.push(labelBox(index, layout.seats.length + layout.overflow, at, at.stacked, unit));
+      }
     }
     return places;
   };
   const withNucleus = place(true);
   if (withNucleus.every((p) => p !== null)) return { places: withNucleus, nucleus: true };
   const without = place(false);
-  return { places: without.map((p, i) => p ?? labelHome(i)), nucleus: false };
+  return { places: without.map((p, i) => p ?? labelPoint(i)), nucleus: false };
 }
 
 function overlaps(a: Box, b: Box): boolean {

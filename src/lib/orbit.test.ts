@@ -119,10 +119,10 @@ describe("an orbit's electrons", () => {
         x: Math.min(Math.max(p.x, box.left), box.right),
         y: Math.min(Math.max(p.y, box.top), box.bottom),
       }) <= reach;
-    const check = (counts: number[], open: number | null) => {
+    const check = (counts: number[], open: number | null, unit: number) => {
       const layouts = counts.map((count, i) => layoutOrbit(i, count, i === open));
-      const { places, nucleus } = labelPoints(layouts);
-      const boxes = places.map((at, i) => labelBox(i, counts[i], at, at.stacked));
+      const { places, nucleus } = labelPoints(layouts, unit);
+      const boxes = places.map((at, i) => labelBox(i, counts[i], at, at.stacked, unit));
       boxes.forEach((box, i) => {
         const where = `${counts.join(",")}: notch ${i}`;
         if (distance(places[i], CENTER) >= ARC_RADIUS) problems.push(`${where}, outside the arc`);
@@ -159,10 +159,12 @@ describe("an orbit's electrons", () => {
     };
     const each = (counts: number[]): void => {
       if (counts.length === 5) {
-        check(counts, null);
+        // On a phone: text at 1.1 drawing units per CSS px.
+        check(counts, null, 1.1);
         check(
           counts,
           counts.findIndex((count) => count > 0),
+          1.1,
         );
         return;
       }
@@ -174,9 +176,9 @@ describe("an orbit's electrons", () => {
 
   it("keeps the hairline atom for an everyday spread, and steps it aside for a side crowd", () => {
     const layouts = (counts: number[]) => counts.map((count, i) => layoutOrbit(i, count, false));
-    expect(labelPoints(layouts([2, 1, 4, 6, 2])).nucleus).toBe(true);
-    expect(labelPoints(layouts([0, 0, 15, 0, 0])).nucleus).toBe(true);
-    expect(labelPoints(layouts([0, 15, 0, 0, 0])).nucleus).toBe(false);
+    expect(labelPoints(layouts([2, 1, 4, 6, 2]), 1.1).nucleus).toBe(true);
+    expect(labelPoints(layouts([0, 0, 15, 0, 0]), 1.1).nucleus).toBe(true);
+    expect(labelPoints(layouts([0, 15, 0, 0, 0]), 1.1).nucleus).toBe(false);
   });
 
   it("never lets two electrons on one orbit touch, however many people", () => {
