@@ -32,6 +32,7 @@
 @import "./styles/components/menu.css";
 @import "./styles/components/atoms.css";
 @import "./styles/components/shapes.css";
+@import "./styles/components/people-cluster.css";
 @import "./styles/components/middle-ground-stage.css";
 @import "./styles/components/summary.css";
 @import "./styles/components/floor-panel.css";

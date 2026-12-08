@@ -1,30 +1,261 @@
-/* The Stage: a Middle Ground Round (MiddleGroundStage). Direction in docs/design/components/AtomicOrbitLanguage.md. */
+/*
+ * The Stage: a Middle Ground Round (MiddleGroundStage, MiddleGroundAtoms). The drawing is the
+ * list: the Side atoms and the bowl (atoms.css) with names on tap, then the count or the
+ * reveal's headline and the Host's next step right under it, then a compact list for the Host.
+ */
 
-.middle-ground {
+.dr-mg {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 4px;
+  margin: 4px 0 8px;
 }
 
-.middle-ground .side h2 {
-  font-size: 0.9rem;
-  margin-bottom: 8px;
-  overflow-wrap: anywhere;
+.dr-mg .dr-atoms--middle {
+  margin-bottom: 0;
 }
 
-.middle-ground .side .people li {
+/* Before the reveal, for anyone who may not see choices: a dashed ink lid closes the bowl's
+   flat top and an ink veil lies over it (as on a Surprise Prompt's amoeba), the avocado at
+   full strength under them. Nothing is in it to see, and the drawing never reads as a face. */
+.dr-mg__lid {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+}
+
+.dr-mg__veil {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* In the closed bowl's calm centre, on avocado: its on- token, clear of the lid and the veil. */
+.dr-mg__sealed {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--on-avocado);
+  font: 600 12px/1.2 var(--font-body);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+/* Tap targets over each atom and the bowl: transparent, a 3px ring on focus (base.css). */
+.dr-mg__targets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+button.dr-mg__target {
+  --btn-bg: transparent;
+  --btn-bd: transparent;
+  --btn-hover-bg: transparent;
+
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+button.dr-mg__target--bowl {
+  border-radius: 0 0 999px 999px;
+}
+
+button.dr-mg__target:hover:not(:disabled),
+button.dr-mg__target:active:not(:disabled) {
+  transform: translate(-50%, -50%);
+  box-shadow: none;
+}
+
+/* The open atom or bowl: a quiet muted outline round it, so you see which names show. */
+button.dr-mg__target[data-pressed] {
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+
+/* The reveal: ball-tipped rays stand out evenly round the bowl's centre once, then go. */
+.dr-mg__burst {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: var(--mustard);
+  transform-box: view-box;
+  transform-origin: 50% 65%;
+  animation: dr-mg-burst 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dr-mg__burst circle {
+  stroke-width: 1.5;
+}
+
+@keyframes dr-mg-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* The open atom's or bowl's people (PeopleCluster, people-cluster.css). */
+.dr-mg__names {
+  margin-top: 4px;
+}
+
+.dr-mg__hint {
+  margin: 0;
+  color: var(--muted);
+  font: 500 12px var(--font-body);
+  text-align: center;
+}
+
+.dr-mg__key {
+  white-space: nowrap;
+}
+
+/* Under the drawing: the count (or the reveal's headline) beside the Host's next step. */
+.dr-mg-status {
+  display: flex;
   flex-wrap: wrap;
-  padding: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 8px 0 4px;
 }
 
-.middle-ground .middle {
-  grid-column: 2;
-  grid-row: 1;
-  border-inline: 2px dashed var(--line);
-  padding-inline: 8px;
+.dr-mg-status__count {
+  margin: 0;
+  color: var(--muted);
+  font: 600 15px var(--font-body);
 }
 
-.middle-ground .side-1 {
-  grid-column: 3;
+/* The reveal's headline: the count of who stepped in, at the title size, arriving once. */
+.dr-mg-headline {
+  margin: 0;
+  color: var(--ink);
+  font: 400 20px/24px var(--font-display);
+  text-wrap: balance;
+}
+
+/* Only as choices come out: never for someone who arrives after the reveal. */
+.dr-mg-headline.is-arriving {
+  animation: dr-mg-headline 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes dr-mg-headline {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+.dr-mg-move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.dr-mg-move p {
+  margin: 0;
+}
+
+/* The Host's list: one compact row per person, the name whole or ellipsised, never a stub. */
+.dr-mg-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 16px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.dr-mg-roster li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 8px;
+  border-radius: 10px;
+  /* A read-only row, one layer up from its card (as in people.css). */
+  background: var(--raised);
+  box-shadow: var(--edge-quiet);
+}
+
+/* The name on its own line, whole or ellipsised; where they are under it, beside the disc. */
+.dr-mg-roster__who {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-bottom: 6px;
+}
+
+.dr-mg-roster__who > .dr-electron {
+  min-width: 0;
+  padding-bottom: 0;
+}
+
+.dr-mg-roster__place {
+  /* Under the name: the row electron's inset, its disc and its gap (electron.css). */
+  margin: -8px 0 0 calc(6px + var(--space-2) + 28px);
+  overflow: hidden;
+  color: var(--muted);
+  font: 500 13px/16px var(--font-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dr-mg-roster button.link {
+  flex: none;
+}
+
+/* The Mood row keeps clear of the button above it. */
+.dr-mg-stage > .dr-moods {
+  margin-top: var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* A still starburst that fades in and out over 150ms, and a headline that fades in. */
+  .dr-mg__burst {
+    animation-name: dr-mg-burst-still;
+    animation-duration: 1.5s;
+    animation-timing-function: linear;
+  }
+
+  .dr-mg-headline.is-arriving {
+    animation: dr-mg-fade 150ms linear both;
+  }
+}
+
+@keyframes dr-mg-burst-still {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dr-mg-fade {
+  from {
+    opacity: 0;
+  }
 }
