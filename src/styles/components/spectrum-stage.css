@@ -169,7 +169,7 @@
   color: var(--ink);
 }
 
-/* "Only you can see where you are": the reassurance, under the line, for anyone Playing. */
+/* "Your place stays hidden until the reveal": the reassurance, under the line, for anyone Playing. */
 .spectrum-secret {
   margin: 8px 0 0;
   color: var(--muted);

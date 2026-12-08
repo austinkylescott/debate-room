@@ -270,7 +270,7 @@ function percent(position: number) {
             </span>
           </div>
           <FieldDescription v-if="spectrum.step === 'positioning'" class="spectrum-secret">
-            Only you can see where you are until the reveal.
+            Your place stays hidden until the reveal.
           </FieldDescription>
         </Field>
       </template>

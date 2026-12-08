@@ -24,35 +24,56 @@ const nicknames = new Map([
   ["kiki", "Kiki Smith"],
 ]);
 
-/** Ada at Strongly Disagree, Linus at Strongly Agree and Kiki (you) at Neutral locked in; Grace still deciding. */
-function prompt(step: SpectrumPrompt["step"]): SpectrumPrompt {
+/** Where everyone else stands: Ada at Strongly Disagree, Linus at Strongly Agree, Grace deciding. */
+const SPREAD = { ada: 0, linus: 100, grace: 75 };
+/** The same people, locked in or not as before, somewhere else entirely. */
+const OTHER_SPREAD = { ada: 100, linus: 25, grace: 0 };
+
+/** Kiki is locked in at Neutral; the others stand where `spread` puts them. */
+function prompt(step: SpectrumPrompt["step"], spread = SPREAD): SpectrumPrompt {
   return {
     step,
     playing: ["ada", "linus", "grace", "kiki"],
     positions: {
-      ada: { current: 0, locked: 0 },
-      linus: { current: 100, locked: 100 },
-      grace: { current: 75, locked: null },
+      ada: { current: spread.ada, locked: spread.ada },
+      linus: { current: spread.linus, locked: spread.linus },
+      grace: { current: spread.grace, locked: null },
       kiki: { current: step === "revealed" ? 25 : 50, locked: 50 },
     },
   };
 }
 
-type Viewer = "participant" | "spectator" | "host";
+/**
+ * Who's looking, as the Room page mounts the Stage for them (`round.ts` builds their view):
+ * their person id, whether they run the Room (Host or Co-Host, `isHost` on the page) and
+ * whether they're Playing this Prompt.
+ */
+const VIEWERS = {
+  participant: { personId: "kiki", runsRoom: false, playing: true, spectator: false },
+  spectator: { personId: "sam", runsRoom: false, playing: false, spectator: true },
+  /** Joined mid-Prompt: in the Room, not Playing this Prompt, so not in its positions. */
+  joiner: { personId: "jo", runsRoom: false, playing: false, spectator: false },
+  "host-playing": { personId: "kiki", runsRoom: true, playing: true, spectator: false },
+  /** The Host, not Playing. */
+  host: { personId: "robin", runsRoom: true, playing: false, spectator: false },
+  "co-host": { personId: "cora", runsRoom: true, playing: false, spectator: false },
+} as const;
+
+type Viewer = keyof typeof VIEWERS;
 
 /** The Stage as the Room page mounts it, from the Room's own view function. */
 async function stageFor(
   step: SpectrumPrompt["step"],
   viewer: Viewer,
   floor: FloorView | null = null,
+  spread = SPREAD,
 ) {
-  const personId = viewer === "participant" ? "kiki" : viewer === "host" ? "robin" : "sam";
-  const runsRoom = viewer === "host";
+  const { personId, runsRoom, playing, spectator } = VIEWERS[viewer];
   const spectrum = viewSpectrum(
-    prompt(step),
+    prompt(step, spread),
     {
-      personId: viewer === "participant" ? personId : null,
-      seesHidden: runsRoom,
+      personId: playing ? personId : null,
+      seesHidden: !playing && runsRoom,
       seesCallingAids: runsRoom,
     },
     nicknames,
@@ -64,8 +85,8 @@ async function stageFor(
     prompt: { id: "p1", text: "Pineapple belongs on pizza", spicy: false },
     promptNumber: 1,
     promptCount: 2,
-    hostPlaying: false,
-    playing: viewer === "participant",
+    hostPlaying: viewer === "host-playing",
+    playing,
     moods: {},
     checkIn: null,
   };
@@ -78,7 +99,7 @@ async function stageFor(
           stage: stage as Extract<StageView, { format: "spectrum" }>,
           isHost: runsRoom,
           personId,
-          isSpectator: viewer === "spectator",
+          isSpectator: spectator,
           floor,
           onSend: (intent: unknown) => sent.push(intent),
         });
@@ -89,55 +110,85 @@ async function stageFor(
   return { wrapper, sent };
 }
 
-/** Everything a screen reader or a curious DOM reader could find: text and every attribute. */
-function everything(): string {
-  const attributes = [...document.querySelectorAll("*")].flatMap((el) =>
-    [...el.attributes].map((a) => a.value),
+/** Attributes that carry generated ids, which differ from one mount to the next. */
+const GENERATED = /^(id|for|aria-describedby|aria-labelledby|aria-controls|aria-owns)$/;
+
+/** The orbit as a reader could see it: its markup, with generated ids set aside. */
+function orbitMarkup(): string {
+  const orbit = document.querySelector(".dr-orbit")!.cloneNode(true) as Element;
+  for (const el of [orbit, ...orbit.querySelectorAll("*")]) {
+    for (const attr of [...el.attributes]) {
+      if (GENERATED.test(attr.name)) el.setAttribute(attr.name, "generated");
+    }
+  }
+  return orbit.outerHTML;
+}
+
+/** Every attribute value on the page (accessible names included), generated ids set aside. */
+function attributes(): string[] {
+  return [...document.querySelectorAll("*")].flatMap((el) =>
+    [...el.attributes].filter((a) => !GENERATED.test(a.name)).map((a) => `${a.name}=${a.value}`),
   );
-  return [document.body.textContent ?? "", ...attributes].join("\n");
 }
 
 describe("before the reveal", () => {
-  for (const viewer of ["participant", "spectator"] as const) {
-    it(`shows a ${viewer} the orbit with no one else's position, count or order on it`, async () => {
+  const hidden: Viewer[] = ["participant", "spectator", "joiner", "host-playing"];
+
+  for (const viewer of hidden) {
+    it(`shows a ${viewer} the orbit with only their own electron, no counts and no orbits to open`, async () => {
       await stageFor("positioning", viewer);
       const orbit = document.querySelector(".dr-orbit")!;
-      expect(orbit).not.toBeNull();
-      // Only your own electron, and no counts beside the notch labels.
-      const drawn = orbit.querySelectorAll(".dr-atom-electron");
-      expect(drawn).toHaveLength(viewer === "participant" ? 1 : 0);
+      const own = VIEWERS[viewer].playing ? 1 : 0;
+      expect(orbit.querySelectorAll(".dr-atom-electron")).toHaveLength(own);
       expect(orbit.querySelectorAll(".dr-orbit__count")).toHaveLength(0);
-      // No orbit buttons naming who's where.
       expect(orbit.querySelectorAll("button")).toHaveLength(0);
-      const all = everything();
-      for (const notch of ["Strongly Disagree", "Strongly Agree"]) {
-        expect(all).not.toMatch(new RegExp(`\\d+ ${notch}`));
+      // No one else is named anywhere in the drawing, its text or its attributes.
+      const inOrbit = [
+        orbit.textContent ?? "",
+        ...[orbit, ...orbit.querySelectorAll("*")].flatMap((el) =>
+          [...el.attributes].map((a) => a.value),
+        ),
+      ].join("\n");
+      for (const name of ["Ada Lovelace", "Linus Torvalds", "Grace Hopper", "AL", "LT", "GH"]) {
+        expect(inOrbit).not.toContain(name);
       }
-      expect(all).not.toMatch(/Ada Lovelace[^\n]*(Disagree|Agree|Neutral)/);
-      expect(all).not.toMatch(/Linus Torvalds[^\n]*(Disagree|Agree|Neutral)/);
-      expect(document.body.textContent).toMatch(/(shows at|until) the reveal/);
-      // Who has locked in, in Waiting Room order.
+      // Who has locked in, never where.
       expect(document.body.textContent).toContain("3 of 4");
+    });
+
+    it(`gives a ${viewer} the same page wherever everyone else stands`, async () => {
+      const { wrapper } = await stageFor("positioning", viewer);
+      const markup = orbitMarkup();
+      const attrs = attributes();
+      const text = document.body.textContent;
+      wrapper.unmount();
+      document.body.innerHTML = "";
+
+      await stageFor("positioning", viewer, null, OTHER_SPREAD);
+      expect(orbitMarkup()).toBe(markup);
+      expect(attributes()).toEqual(attrs);
+      expect(document.body.textContent).toBe(text);
     });
   }
 
-  it("tells someone Playing that only they can see where they are, right under the control", async () => {
+  it("tells someone Playing their place stays hidden, as the control's description", async () => {
     await stageFor("positioning", "participant");
-    const control = document.querySelector(".dr-orbit .spectrum")!;
-    expect(control.textContent).toContain("Only you can see where you are");
-    const thumb = control.querySelector('input[type="range"]')!;
-    const described = thumb.getAttribute("aria-describedby") ?? "";
-    expect(described).not.toBe("");
+    const thumb = document.querySelector('.dr-orbit .spectrum input[type="range"]')!;
+    const ids = (thumb.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+    const described = ids.map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+    expect(described).toContain("Your place stays hidden until the reveal.");
   });
 
-  it("shows a Host who isn't Playing everyone dimmed on the orbit, not a staircase of names", async () => {
-    await stageFor("positioning", "host");
-    const orbit = document.querySelector(".dr-orbit")!;
-    expect(orbit.querySelectorAll(".dr-atom-electron")).toHaveLength(4);
-    expect(orbit.querySelectorAll(".dr-atom-electron__disc.is-peek")).toHaveLength(4);
-    expect(document.querySelector(".track-labels")).toBeNull();
-    expect(document.body.textContent).toContain("Only you can see this.");
-  });
+  for (const viewer of ["host", "co-host"] as const) {
+    it(`shows a ${viewer} who isn't Playing everyone dimmed on the orbit, not a staircase of names`, async () => {
+      await stageFor("positioning", viewer);
+      const orbit = document.querySelector(".dr-orbit")!;
+      expect(orbit.querySelectorAll(".dr-atom-electron")).toHaveLength(4);
+      expect(orbit.querySelectorAll(".dr-atom-electron__disc.is-peek")).toHaveLength(4);
+      expect(document.querySelector(".track-labels")).toBeNull();
+      expect(document.body.textContent).toContain("Only you can see this.");
+    });
+  }
 });
 
 describe("after the reveal", () => {
