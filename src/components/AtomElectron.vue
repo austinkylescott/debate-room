@@ -9,6 +9,7 @@
 import { computed } from "vue";
 import { electronMarks } from "../design/shapes";
 import { initials } from "../lib/electron";
+import { CALLED_GAP, CALLED_SPEAKING_GAP, SPEAKING_GAP } from "../lib/orbit";
 import { useDiagramUnit } from "../lib/useDiagram";
 import { MOODS, type Mood } from "../room/mood";
 import ShapeGlyph from "./ShapeGlyph.vue";
@@ -30,6 +31,8 @@ const props = defineProps<{
   you?: boolean;
   /** A Host or Co-Host who isn't Playing, seeing a choice before the reveal. */
   peek?: boolean;
+  /** Someone the Host might call on (the calling aids): an ink ring, outside any Floor ring. */
+  called?: boolean;
   /** A Spectator: a dashed outline, as on their Electron in a list. */
   spectator?: boolean;
   radius?: number;
@@ -48,13 +51,22 @@ const emoji = computed(() => MOODS.find((m) => m.id === props.mood)?.emoji ?? nu
 
 <template>
   <g class="dr-atom-electron" :transform="`translate(${x.toFixed(2)} ${y.toFixed(2)})`">
-    <circle v-if="speaking && !ringless" class="dr-atom-electron__speaking" :r="r + 5" />
+    <circle
+      v-if="called"
+      class="dr-atom-electron__called"
+      :r="r + (speaking && !ringless ? CALLED_SPEAKING_GAP : CALLED_GAP)"
+    />
+    <circle v-if="speaking && !ringless" class="dr-atom-electron__speaking" :r="r + SPEAKING_GAP" />
     <circle
       class="dr-atom-electron__disc"
       :class="[`is-${fill}`, { 'is-peek': peek, 'is-spectator': spectator }]"
       :r="r"
     />
-    <text class="dr-atom-electron__initials" :class="`is-${fill}`" dominant-baseline="central">
+    <text
+      class="dr-atom-electron__initials"
+      :class="[`is-${fill}`, { 'is-peek': peek }]"
+      dominant-baseline="central"
+    >
       {{ label }}
     </text>
     <text

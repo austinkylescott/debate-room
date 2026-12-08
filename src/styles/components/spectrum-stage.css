@@ -1,140 +1,121 @@
-/* The Stage: a Spectrum Round (SpectrumStage). Redesigned as the orbit in docs/design/components/AtomicStage.md. */
-
 /*
- * The Spectrum track. Names sit in rows above the line (see stackLabels in
- * src/lib/spectrumTrack.ts), each anchored --at of its own width left of its
- * spot so labels at the ends stay inside the card, with a stem down to the line.
+ * The Stage: a Spectrum Round (SpectrumStage). The orbit is SpectrumOrbit (orbit.css); this is
+ * your position control right under it, the orbit's skeleton laid flat: an ink line, flat
+ * pole-coloured halves (Disagree, then Agree: never red, and no gradient, per the Print Layer
+ * Rule), the five ball-starburst notches on discs of the card's fill, and a compass-star thumb.
  */
 .spectrum {
-  --row-height: 36px; /* a 28px electron, its badges and a gap */
-  --line-gap: 14px; /* from the bottom of the name rows to the top of the line's box */
-  --to-line: calc(var(--line-gap) + 14px); /* ...and on to the middle of the line */
-  /* Flex, so margins don't collapse, and no gap: either would make the stems miss the line. */
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin-bottom: 12px;
+  width: 100%;
+  margin: 12px 0 8px;
 }
 
 .spectrum-label {
-  margin-bottom: 4px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  margin-bottom: 8px;
+  font: 600 13px/16px var(--font-body);
   color: var(--ink);
 }
 
-.track-labels {
-  position: relative;
-  height: calc(var(--rows) * var(--row-height));
-  margin: 8px 12px var(--line-gap);
-}
-
-/*
- * Each marker is a small Electron (electron.css) with its name beside the disc,
- * until the orbit (#64) replaces the track.
- */
-.marker {
-  position: absolute;
-  left: var(--at);
-  bottom: calc(var(--row) * var(--row-height));
-  translate: calc(var(--at) * -1) 0;
-  display: flex;
-  max-width: 40%;
-  border-radius: var(--radius-pill);
-  transition:
-    left 0.15s ease-out,
-    translate 0.15s ease-out;
-}
-
-.marker .dr-electron {
-  /* No list padding: the row height already leaves room for the badges. */
-  padding: 0 6px 0 0;
-}
-
-.marker.you .dr-electron__name {
-  font-weight: 700;
-}
-
-/* The stem, from the label down to its spot on the line, ending in a dot. */
-.marker::before,
-.marker::after {
-  content: "";
-  position: absolute;
-  left: var(--at);
-  top: 100%;
-  pointer-events: none;
-}
-
-.marker::before {
-  width: 2px;
-  margin-left: -1px;
-  height: calc(var(--row) * var(--row-height) + var(--to-line));
-  background: color-mix(in srgb, var(--ink) 45%, transparent);
-}
-
-.marker::after {
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border-radius: 50%;
-  translate: 0 calc(var(--row) * var(--row-height) + var(--to-line));
-  background: var(--ink);
-}
-
-.marker.apart {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-.peek-note {
-  margin: 8px 0 0;
-}
-
-/* The line: your Slider's track, or a plain line for people without one. */
 .spectrum [data-slot="slider"] {
   min-width: 0;
 }
 
 .spectrum [data-slot="slider-control"] {
-  height: 28px;
+  height: 44px;
   margin: 0 12px;
   width: auto;
   /* Dragging the thumb mustn't scroll the page. */
   touch-action: none;
 }
 
-/* From Disagree to Agree: cool to warm, never red. */
-.spectrum [data-slot="slider-track"],
-.track-line {
+/* The line: two flat pole halves on an ink keyline, so it holds 3:1 on cream paper too. */
+.spectrum [data-slot="slider-track"] {
   position: relative;
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(to right, var(--disagree), var(--line), var(--agree));
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
 }
 
-.track-line {
-  margin: 12px 12px;
-}
-
-.notch-tick {
+.dr-spectrum-track__pole {
   position: absolute;
-  top: -4px;
-  width: 2px;
-  height: 12px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--muted);
+  top: 2px;
+  bottom: 2px;
+  width: calc(50% - 2px);
 }
 
-/* Your position: your move, so the spark, outlined in ink like every marker. */
+.dr-spectrum-track__pole.is-disagree {
+  left: 2px;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+  background: var(--disagree);
+}
+
+.dr-spectrum-track__pole.is-agree {
+  right: 2px;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: var(--agree);
+}
+
+/* A notch: the orbit's ink ball starburst on a disc of the card's fill, so the line stops at it. */
+.dr-spectrum-track__notch {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.dr-spectrum-track__notch svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dr-spectrum-track__ground {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+/* The notch your own move just crossed: a quick lift, in ink (the orbit's starburst takes the spark). */
+.dr-spectrum-track__notch.is-crossed {
+  animation: dr-notch-crossed 600ms ease-out;
+}
+
+@keyframes dr-notch-crossed {
+  30% {
+    scale: 1.3;
+  }
+}
+
+/* Your position: a compass star, your move while you place it, so the spark (painted through
+   `color`, which the star's fill takes). */
 .spectrum [data-slot="slider-thumb"] {
-  width: 24px;
-  height: 24px;
-  border: 3px solid var(--surface);
+  z-index: 1;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 0 2px var(--ink);
+  color: var(--primary);
   cursor: grab;
+}
+
+.dr-spectrum-track__star {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A ground edge round the star, so its points read over the pole halves and the notches. */
+.dr-spectrum-track__star polygon {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 8;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 .spectrum [data-slot="slider-thumb"][data-dragging] {
@@ -146,34 +127,35 @@
   outline-offset: 2px;
 }
 
+/* Locked in: muted, and still. */
 .spectrum [data-slot="slider-thumb"][data-disabled] {
   opacity: 1;
-  background: var(--muted);
+  color: var(--muted);
   cursor: default;
 }
 
-/* After the reveal moving is optional, not your move: your position steps down to ink, inside
-   its ground ring and ink outline (mustard is the Agree pole). A disabled thumb stays muted. */
+/* After the reveal moving is optional, not your move: the star steps down to ink inside its
+   ground edge (never mustard, the Agree pole). */
 .spectrum.is-revealed [data-slot="slider-thumb"]:not([data-disabled]) {
-  background: var(--ink);
+  color: var(--ink);
 }
 
-/* A 44px target around the 24px thumb on touch screens: 18px inside its border, plus 13px each side. */
+/* A 44px target around the 36px star on touch screens. */
 @media (pointer: coarse) {
   .spectrum [data-slot="slider-thumb"]::after {
     content: "";
     position: absolute;
-    inset: -13px;
+    inset: -4px;
   }
 }
 
 .notch-labels {
   display: flex;
+  margin-top: -4px;
   justify-content: space-between;
   gap: 4px;
-  margin-top: 4px;
-  font-size: 0.75rem;
   color: var(--muted);
+  font: 600 12px/14px var(--font-body);
   text-align: center;
 }
 
@@ -182,39 +164,48 @@
   transition: color 150ms;
 }
 
-/* A position crossing a notch after the reveal: a quick pulse. */
-.marker.crossed {
-  animation: notch-crossed 600ms ease-out;
-}
-
 .notch-labels span.crossed {
   color: var(--ink);
-  font-weight: 600;
 }
 
-@keyframes notch-crossed {
-  0% {
-    scale: 1;
-    box-shadow: 0 0 0 0 var(--raised);
-  }
-  30% {
-    scale: 1.2;
-    box-shadow: 0 0 0 6px var(--raised);
-  }
-  100% {
-    scale: 1;
-    box-shadow: 0 0 0 0 var(--raised);
-  }
+/* "Your place stays hidden until the reveal": the reassurance, under the line, for anyone Playing. */
+.spectrum-secret {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 500 13px/18px var(--font-body);
+  text-align: center;
+}
+
+/* Lock in, or where you stand, with room before the Mood row under it. */
+.dr-spectrum-move {
+  margin-bottom: var(--space-4);
+}
+
+/* Who to call on: each row ends in Give the Floor, one tap from the orbit that rings them. */
+.dr-call-on li {
+  padding-block: 6px;
+}
+
+/* The whole name on its own line; why, and Give the Floor, on the line under it. */
+.dr-call-on li > .dr-electron {
+  flex-basis: 100%;
+}
+
+button.dr-call-on__give {
+  margin-left: auto;
+  padding-inline: 16px;
+  font-size: 0.9375rem;
+}
+
+.dr-call-on__has {
+  margin-left: auto;
+  color: var(--muted);
+  font: 600 13px/16px var(--font-body);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marker {
-    transition: none;
-  }
-
-  .marker.crossed {
+  .dr-spectrum-track__notch.is-crossed {
     animation: none;
-    box-shadow: 0 0 0 3px var(--raised);
   }
 
   .notch-labels span {

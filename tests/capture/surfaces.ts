@@ -6,6 +6,8 @@ import { expect, type Page, type WebSocketRoute } from "@playwright/test";
 import { openRoom } from "../gauntlet/harness/browser.ts";
 import {
   createRoom,
+  crowd,
+  crowdOnOneNotch,
   DEFAULT_PROMPTS,
   join,
   planRound,
@@ -664,6 +666,38 @@ const extra: Surface[] = [
     async open(page, baseURL) {
       const { room, ada } = await afterFirstRound(baseURL);
       await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    // Six on Strongly Agree: the crowd leaves the labels no room beside the notch, so the
+    // hairline atom at the arc's centre gives way (and the arc and the notch still show).
+    id: "35b-spectrum-strongly-crowd",
+    async open(page, baseURL) {
+      const { room, people } = await crowdOnOneNotch(baseURL, 6, 100);
+      await openRoom(page, room, people[0]);
+      return room;
+    },
+  },
+  {
+    // The Host's view after the reveal, with five or six people on each pole and the people to call
+    // on ringed: the called rings widen only their own electrons, and the crowds stay in the drawing.
+    id: "35c-spectrum-poles-calling-aids",
+    async open(page, baseURL) {
+      const { room, people } = await crowd(baseURL, 15);
+      await startRound(room, { format: "spectrum" });
+      const places = [...Array(6).fill(0), ...Array(5).fill(100), ...Array(4).fill(50)];
+      people.forEach((bot, i) => bot.send({ type: "lock-in", position: places[i] }));
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "the reveal",
+      );
+      await room.host.until(
+        (v) =>
+          v.stage?.format === "spectrum" && Boolean(v.stage.spectrum.callingAids?.furthestApart),
+        "who is furthest apart",
+      );
+      await openRoom(page, room, "host");
       return room;
     },
   },

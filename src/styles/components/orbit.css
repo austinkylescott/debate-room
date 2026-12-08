@@ -12,9 +12,6 @@
 .dr-orbit__stage {
   position: relative;
   width: 100%;
-  max-width: 420px;
-  margin-inline: auto;
-  aspect-ratio: 358 / 284;
 }
 
 .dr-orbit__drawing {
@@ -71,9 +68,19 @@
   stroke: none;
 }
 
-/* Your notch: the compass star, in the spark (hard rule 2: your own notch). */
+/* Your notch: the compass star, in the spark while you place it (hard rule 2: your own notch). */
 .dr-orbit__star {
   fill: var(--primary);
+}
+
+/* After the reveal it's not your move: ink, with the slider thumb's ground edge so it parts from the arc. */
+.dr-orbit__star.is-revealed {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
 }
 
 /* The notch your own move just crossed flashes the spark for a moment. */
@@ -188,4 +195,18 @@ button.dr-orbit__button:active:not(:disabled) {
   .dr-orbit__electron.is-bobbing {
     animation: none;
   }
+}
+
+/*
+ * Before the reveal, for a Host or Co-Host who isn't Playing: everyone on the orbit, peeked at.
+ * The pole fill stays full (a pole colour dimmed over the card goes khaki or navy, in dark),
+ * so what marks a peek is the dashed outline from atoms.css and initials a step softer than
+ * the pole's own, still above 4.5:1 on it. Opacity never dims an electron.
+ */
+.dr-orbit .dr-atom-electron__initials.is-peek.is-disagree {
+  fill: color-mix(in srgb, var(--on-disagree) 90%, var(--disagree));
+}
+
+.dr-orbit .dr-atom-electron__initials.is-peek.is-agree {
+  fill: color-mix(in srgb, var(--on-agree) 85%, var(--agree));
 }

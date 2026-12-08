@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { Field, FieldLabel } from "@ui-sdk/vue/field";
+// The Spectrum Stage: the Prompt's amoeba, the Floor's strip, and the orbit, the same picture
+// before and after the reveal (SpectrumOrbit.vue). Your position control sits right under the
+// orbit, drawn as its skeleton laid flat: an ink line with the five starburst notches, flat
+// pole-coloured halves and a compass-star thumb. Before the reveal, someone Playing sees only
+// their own electron, and who has locked in, never where (DESIGN.md, hidden information).
+import { Field, FieldDescription, FieldLabel } from "@ui-sdk/vue/field";
 import {
   Slider,
   SliderControl,
@@ -7,13 +12,15 @@ import {
   SliderTrack,
   type SliderValueChangeDetails,
 } from "@ui-sdk/vue/slider";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { COMPASS_SMALL, compassPoints } from "../design/shapes";
 import { poleOf } from "../lib/electron";
 import { useDiagramMarks, useRowMarks } from "../lib/floorRings";
 import { useSpectrumDraft } from "../lib/spectrumDraft";
-import { describePosition, nextNotch, stackLabels } from "../lib/spectrumTrack";
+import { describePosition, nextNotch } from "../lib/spectrumTrack";
 import type { FloorView, Intent, StageView } from "../room/room";
 import { notchesCrossed, SPECTRUM_MAX, SPECTRUM_MIN, SPECTRUM_NOTCHES } from "../room/spectrum";
+import AtomShape from "./AtomShape.vue";
 import Electron from "./Electron.vue";
 import MoodPanel from "./MoodPanel.vue";
 import Notice from "./Notice.vue";
@@ -33,6 +40,8 @@ const emit = defineEmits<{ send: [intent: Intent] }>();
 
 /** How often slider moves go to the Room while dragging. */
 const MOVE_INTERVAL_MS = 120;
+/** The thumb: a compass star, like your notch on the orbit, with fattened diagonals so it reads small. */
+const STAR = compassPoints(COMPASS_SMALL);
 
 const spectrum = computed(() => props.stage.spectrum);
 const yours = computed(() => spectrum.value.yours);
@@ -122,12 +131,20 @@ const peeking = computed(
   () => spectrum.value.positionsVisible && spectrum.value.step === "positioning",
 );
 
-/** Everyone placed, for the orbit. Your own electron follows your slider there. */
-const orbitPeople = computed(() =>
-  spectrum.value.people.flatMap((person) =>
+/**
+ * Everyone placed, for the orbit. Your own electron follows your slider there. Before the
+ * reveal, for anyone who may not see positions, the Room sends none but yours: the orbit
+ * draws you alone.
+ */
+const orbitPeople = computed(() => {
+  if (!spectrum.value.positionsVisible) {
+    const you = spectrum.value.people.find((person) => person.personId === props.personId);
+    return yours.value && you ? [{ ...you, position: draft.value }] : [];
+  }
+  return spectrum.value.people.flatMap((person) =>
     person.position === null ? [] : [{ ...person, position: person.position }],
-  ),
-);
+  );
+});
 
 const checkInOpen = computed(() => props.stage.checkIn?.status === "open");
 
@@ -138,95 +155,31 @@ const advanceLabel = computed(() => {
     : "Back to the Waiting Room";
 });
 
-/** Ids of the two people furthest apart, highlighted for the Host. */
-const furthestIds = computed(() => {
-  const apart = spectrum.value.callingAids?.furthestApart;
-  return apart ? [apart.low, apart.high] : [];
-});
-
 /** Who the Host might call on, and why: changed their mind, or furthest apart. */
 const callOn = computed(() => {
   const aids = spectrum.value.callingAids;
   if (!aids) return null;
+  const apart = aids.furthestApart ? [aids.furthestApart.low, aids.furthestApart.high] : [];
   return spectrum.value.people
     .map((person) => ({
       ...person,
       changedMind: aids.changedMind.includes(person.personId),
-      furthestApart: furthestIds.value.includes(person.personId),
+      furthestApart: apart.includes(person.personId),
     }))
     .filter((person) => person.changedMind || person.furthestApart);
 });
+const calledIds = computed(() => callOn.value?.map((person) => person.personId) ?? []);
+
+const holderIds = computed(() => props.floor?.holders.map((holder) => holder.personId) ?? []);
+const holdsFloor = (personId: string) => holderIds.value.includes(personId);
+
+function giveFloor(personId: string) {
+  emit("send", { type: "give-floor", personId });
+}
 
 function percent(position: number) {
   return `${((position - SPECTRUM_MIN) / (SPECTRUM_MAX - SPECTRUM_MIN)) * 100}%`;
 }
-
-/** Everyone this viewer may see on the track. Your own label follows your slider, not the Room's echo. */
-const markers = computed(() => {
-  if (!spectrum.value.positionsVisible || spectrum.value.step === "summary") return [];
-  return spectrum.value.people.flatMap((person) => {
-    if (person.position === null) return [];
-    const own = person.personId === props.personId && canMove.value;
-    return [
-      {
-        ...person,
-        position: own ? draft.value : person.position,
-        hovering: spectrum.value.step === "positioning" && !person.lockedIn,
-      },
-    ];
-  });
-});
-
-// Label widths, measured in percent of the track, so they can be stacked into rows.
-const labelsEl = ref<HTMLElement | null>(null);
-const labelWidths = ref<Record<string, number>>({});
-
-function measureLabels() {
-  const el = labelsEl.value;
-  if (!el?.clientWidth) return;
-  const widths: Record<string, number> = {};
-  for (const label of el.querySelectorAll<HTMLElement>("[data-person]")) {
-    widths[label.dataset.person!] = Math.round((label.offsetWidth / el.clientWidth) * 1000) / 10;
-  }
-  const before = labelWidths.value;
-  const changed =
-    Object.keys(widths).length !== Object.keys(before).length ||
-    Object.entries(widths).some(([id, width]) => before[id] !== width);
-  if (changed) labelWidths.value = widths;
-}
-
-let resize: ResizeObserver | undefined;
-onMounted(() => {
-  // Measured a frame later: re-stacking changes the rows' height inside the observer's
-  // own callback otherwise, which browsers report as a ResizeObserver loop error.
-  resize = new ResizeObserver(() => requestAnimationFrame(measureLabels));
-  watch(
-    labelsEl,
-    (el, old) => {
-      if (old) resize?.unobserve(old);
-      if (el) resize?.observe(el);
-    },
-    { immediate: true },
-  );
-});
-// A label's width changes only with its text and styling, not as it moves.
-watch(
-  () => markers.value.map((m) => [m.personId, m.nickname, moodOf(m.personId)].join()).join("|"),
-  measureLabels,
-  { flush: "post" },
-);
-onBeforeUnmount(() => resize?.disconnect());
-
-const rows = computed(() =>
-  stackLabels(
-    markers.value.map((m) => ({
-      id: m.personId,
-      position: m.position,
-      width: labelWidths.value[m.personId] ?? 0,
-    })),
-  ),
-);
-const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r) => r + 1)));
 </script>
 
 <template>
@@ -239,132 +192,95 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
     />
     <!-- The Floor, right under the Prompt, so who has it is on the first screen -->
     <slot name="floor" />
-    <template v-if="spectrum.step === 'revealed'">
-      <p class="dr-stage-status">
-        <span class="dr-tag dr-tag--revealed"
-          ><span class="dr-tag__glyph" aria-hidden="true">✦</span>Revealed</span
+    <p v-if="spectrum.step === 'revealed'" class="dr-stage-status">
+      <span class="dr-tag dr-tag--revealed"
+        ><span class="dr-tag__glyph" aria-hidden="true">✦</span>Revealed</span
+      >
+      <span>
+        {{ lockedCount }} of {{ spectrum.people.length }} locked in<template v-if="canMove">
+          · you can move now</template
         >
-        <span>
-          {{ lockedCount }} of {{ spectrum.people.length }} locked in<template v-if="canMove">
-            · you can move now</template
-          >
-        </span>
-      </p>
-      <SpectrumOrbit
-        :people="orbitPeople"
-        :you-id="yours ? personId : null"
-        :your-position="yours ? draft : null"
-        :moods="stage.moods"
-        :marks="marks"
-        :crossed-notch="crossedNotch"
-      />
-    </template>
-    <Notice
-      v-if="spectrum.step === 'positioning' && spectrum.positionsVisible"
-      tone="host"
-      glyph="👁"
-    >
+      </span>
+    </p>
+    <Notice v-if="peeking" tone="host" glyph="👁">
       <b>Only you can see this.</b> You're running the Room and not Playing, so positions show
       before the reveal.
     </Notice>
 
-    <component
-      :is="yours ? Field : 'div'"
-      v-if="spectrum.step === 'positioning' || (spectrum.step === 'revealed' && yours)"
-      class="spectrum"
-      :class="{ 'is-revealed': spectrum.step === 'revealed' }"
+    <!-- The orbit: the same picture before and after the reveal -->
+    <SpectrumOrbit
+      v-if="spectrum.step !== 'summary'"
+      :people="orbitPeople"
+      :you-id="yours ? personId : null"
+      :your-position="yours ? draft : null"
+      :moods="stage.moods"
+      :marks="marks"
+      :crossed-notch="crossedNotch"
+      :hidden="!spectrum.positionsVisible"
+      :peek="peeking"
+      :revealed="spectrum.step === 'revealed'"
+      :holders="holderIds"
+      :called="calledIds"
     >
-      <FieldLabel v-if="yours" class="spectrum-label">Your position</FieldLabel>
-      <!-- Where everyone stands, once this viewer may see it: names stacked in rows, each with a stem down to its spot -->
-      <div
-        v-if="markers.length && spectrum.step === 'positioning'"
-        ref="labelsEl"
-        class="track-labels"
-        :style="{ '--rows': rowCount }"
-      >
-        <span
-          v-for="person in markers"
-          :key="person.personId"
-          :data-person="person.personId"
-          class="marker"
-          :class="{
-            you: person.personId === personId,
-            apart: furthestIds.includes(person.personId),
-          }"
-          :style="{ '--at': percent(person.position), '--row': rows[person.personId] ?? 0 }"
-        >
-          <Electron
-            :name="person.nickname"
-            size="sm"
-            layout="row"
-            :pole="poleOf(person.position)"
-            :mood="moodOf(person.personId)"
-            :locked="peeking && !person.hovering"
-            :peek="peeking"
-            v-bind="rowMarks(person.personId)"
-          />
-        </span>
-      </div>
-
-      <!-- Your own position: the track with your thumb on it -->
-      <Slider
-        v-if="yours"
-        :value="draft"
-        :min="SPECTRUM_MIN"
-        :max="SPECTRUM_MAX"
-        :step="1"
-        :large-step="25"
-        :format="describePosition"
-        :disabled="!canMove"
-        @value-change="onSlide"
-        @value-commit="onSettle"
-      >
-        <SliderControl>
-          <SliderTrack>
+      <template v-if="yours" #control>
+        <Field class="spectrum" :class="{ 'is-revealed': spectrum.step === 'revealed' }">
+          <FieldLabel class="spectrum-label">Your position</FieldLabel>
+          <Slider
+            :value="draft"
+            :min="SPECTRUM_MIN"
+            :max="SPECTRUM_MAX"
+            :step="1"
+            :large-step="25"
+            :format="describePosition"
+            :disabled="!canMove"
+            @value-change="onSlide"
+            @value-commit="onSettle"
+          >
+            <SliderControl>
+              <SliderTrack>
+                <!-- Flat pole halves, then the orbit's starburst notches over them -->
+                <span class="dr-spectrum-track__pole is-disagree" aria-hidden="true" />
+                <span class="dr-spectrum-track__pole is-agree" aria-hidden="true" />
+                <span
+                  v-for="notch in SPECTRUM_NOTCHES"
+                  :key="notch.value"
+                  class="dr-spectrum-track__notch"
+                  :class="{ 'is-crossed': crossedNotch === notch.value }"
+                  :style="{ left: percent(notch.value) }"
+                  aria-hidden="true"
+                >
+                  <svg viewBox="-50 -50 100 100">
+                    <circle class="dr-spectrum-track__ground" r="48" />
+                    <g transform="scale(0.62)"><AtomShape kind="burst" /></g>
+                  </svg>
+                </span>
+                <SliderThumb>
+                  <svg class="dr-spectrum-track__star" viewBox="-50 -50 100 100" aria-hidden="true">
+                    <polygon :points="STAR" />
+                  </svg>
+                </SliderThumb>
+              </SliderTrack>
+            </SliderControl>
+          </Slider>
+          <div class="notch-labels" aria-hidden="true">
             <span
               v-for="notch in SPECTRUM_NOTCHES"
               :key="notch.value"
-              class="notch-tick"
-              :style="{ left: percent(notch.value) }"
-            />
-            <SliderThumb />
-          </SliderTrack>
-        </SliderControl>
-      </Slider>
-      <div v-else class="track-line" aria-hidden="true">
-        <span
-          v-for="notch in SPECTRUM_NOTCHES"
-          :key="notch.value"
-          class="notch-tick"
-          :style="{ left: percent(notch.value) }"
-        />
-      </div>
+              :class="{ crossed: crossedNotch === notch.value }"
+            >
+              {{ notch.label }}
+            </span>
+          </div>
+          <FieldDescription v-if="spectrum.step === 'positioning'" class="spectrum-secret">
+            Your place stays hidden until the reveal.
+          </FieldDescription>
+        </Field>
+      </template>
+    </SpectrumOrbit>
 
-      <div class="notch-labels" aria-hidden="true">
-        <span
-          v-for="notch in SPECTRUM_NOTCHES"
-          :key="notch.value"
-          :class="{ crossed: crossedNotch === notch.value }"
-        >
-          {{ notch.label }}
-        </span>
-      </div>
-      <p v-if="peeking && markers.length" class="muted small peek-note">Only you can see this.</p>
-    </component>
-
-    <div v-if="yours && spectrum.step !== 'summary'" class="stack">
-      <button
-        v-if="spectrum.step === 'positioning' && !lockedIn"
-        class="primary"
-        type="button"
-        @click="lock"
-      >
-        Lock in
-      </button>
-      <p v-else-if="spectrum.step === 'positioning'" class="muted">
-        Locked in. Waiting for everyone else…
-      </p>
-      <p v-else class="muted">Positions are out. Move if you've changed your mind.</p>
+    <div v-if="yours && spectrum.step === 'positioning'" class="stack dr-spectrum-move">
+      <button v-if="!lockedIn" class="primary" type="button" @click="lock">Lock in</button>
+      <p v-else class="muted">Locked in. Waiting for everyone else…</p>
     </div>
     <p v-else-if="isSpectator" class="muted">
       You're a Spectator: you see what the people Playing see.
@@ -373,9 +289,42 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
       You joined mid-Prompt: you'll be in from the next one.
     </p>
 
+    <!-- Who the Host might call on, once positions are out, each a tap from the Floor -->
+    <template v-if="callOn">
+      <h2>Who to call on</h2>
+      <ul v-if="callOn.length" class="people dr-call-on">
+        <li v-for="person in callOn" :key="person.personId">
+          <Electron
+            :name="person.nickname"
+            layout="row"
+            :pole="poleOf(person.position)"
+            :mood="moodOf(person.personId)"
+            v-bind="rowMarks(person.personId)"
+          />
+          <span class="dr-people__tags">
+            <span v-if="person.changedMind" class="tag">Changed their mind</span>
+            <span v-if="person.furthestApart" class="tag subtle">Furthest apart</span>
+          </span>
+          <span v-if="holdsFloor(person.personId)" class="dr-call-on__has" aria-hidden="true"
+            >Has the Floor</span
+          >
+          <button
+            v-else
+            type="button"
+            class="dr-call-on__give"
+            :aria-label="`Give the Floor to ${person.nickname}`"
+            @click="giveFloor(person.personId)"
+          >
+            Give the Floor
+          </button>
+        </li>
+      </ul>
+      <p v-else class="muted">No one has changed their mind, and no one stands apart yet.</p>
+    </template>
+
     <MoodPanel :stage="stage" :person-id="personId" @send="emit('send', $event)" />
 
-    <!-- Who has locked in, before the reveal -->
+    <!-- Who has locked in, before the reveal: never where -->
     <template v-if="spectrum.step === 'positioning'">
       <h2>
         Locked in
@@ -394,25 +343,6 @@ const rowCount = computed(() => Math.max(0, ...Object.values(rows.value).map((r)
           <span v-else class="tag subtle">Deciding</span>
         </li>
       </ul>
-    </template>
-
-    <!-- Who the Host might call on, once positions are out -->
-    <template v-if="callOn">
-      <h2>Who to call on</h2>
-      <ul v-if="callOn.length" class="people">
-        <li v-for="person in callOn" :key="person.personId">
-          <Electron
-            :name="person.nickname"
-            layout="row"
-            :pole="poleOf(person.position)"
-            :mood="moodOf(person.personId)"
-            v-bind="rowMarks(person.personId)"
-          />
-          <span v-if="person.changedMind" class="tag">Changed their mind</span>
-          <span v-if="person.furthestApart" class="tag subtle">Furthest apart</span>
-        </li>
-      </ul>
-      <p v-else class="muted">No one has changed their mind, and no one stands apart yet.</p>
     </template>
 
     <!-- Summary card -->

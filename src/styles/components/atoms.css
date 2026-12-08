@@ -235,3 +235,11 @@
   fill: var(--on-sky);
   text-anchor: middle;
 }
+
+/* Someone the Host might call on (the calling aids): an ink ring, never the spark. Thicker than
+   the electron's 2px outline and held off it by a clear gap, so it never reads as a second outline. */
+.dr-atom-electron__called {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
