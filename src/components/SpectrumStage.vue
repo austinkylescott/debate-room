@@ -170,8 +170,8 @@ const callOn = computed(() => {
 });
 const calledIds = computed(() => callOn.value?.map((person) => person.personId) ?? []);
 
-const holdsFloor = (personId: string) =>
-  props.floor?.holders.some((holder) => holder.personId === personId) ?? false;
+const holderIds = computed(() => props.floor?.holders.map((holder) => holder.personId) ?? []);
+const holdsFloor = (personId: string) => holderIds.value.includes(personId);
 
 function giveFloor(personId: string) {
   emit("send", { type: "give-floor", personId });
@@ -218,6 +218,8 @@ function percent(position: number) {
       :crossed-notch="crossedNotch"
       :hidden="!spectrum.positionsVisible"
       :peek="peeking"
+      :revealed="spectrum.step === 'revealed'"
+      :holders="holderIds"
       :called="calledIds"
     >
       <template v-if="yours" #control>

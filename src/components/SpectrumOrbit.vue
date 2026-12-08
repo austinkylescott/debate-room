@@ -15,6 +15,7 @@ import { compassPoints } from "../design/shapes";
 import type { FloorMarks } from "../lib/electron";
 import {
   ELECTRON_RADIUS,
+  electronReach,
   labelPoints,
   ringPath,
   layoutOrbit,
@@ -53,6 +54,13 @@ const props = defineProps<{
   hidden?: boolean;
   /** Before the reveal, for a Host or Co-Host who isn't Playing: everyone, dimmed. */
   peek?: boolean;
+  /** After the reveal: your own notch's star steps down from the spark to ink, like your slider's thumb. */
+  revealed?: boolean;
+  /**
+   * Who has the Floor, so the orbit leaves room for their spark rings (not read from `marks`,
+   * which follow what this orbit draws).
+   */
+  holders?: readonly string[];
   /** The people the Host might call on, ringed in ink on their electrons. */
   called?: readonly string[];
 }>();
@@ -99,8 +107,23 @@ function onToggle(value: string[]) {
   open.value = value.length ? Number(value[0]) : null;
 }
 
+/** How far the widest electron of a crowd reaches: its ink ring when called on, its spark ring with the Floor. */
+function crowdReach(people: { personId: string }[]): number {
+  return Math.max(
+    ...people.map((person) => {
+      return electronReach(
+        props.called?.includes(person.personId) ?? false,
+        props.holders?.includes(person.personId) ?? false,
+      );
+    }),
+    electronReach(false, false),
+  );
+}
+
 const layouts = computed(() =>
-  groups.value.map((people, i) => layoutOrbit(i, people.length, open.value === i)),
+  groups.value.map((people, i) =>
+    layoutOrbit(i, people.length, open.value === i, crowdReach(people)),
+  ),
 );
 /** Each notch's label, clear of every orbit; the hairline atom gives way to a crowd's. */
 const labels = computed(() => labelPoints(layouts.value, unit.value));
@@ -112,7 +135,7 @@ const orbits = computed(() =>
     const label = labels.value.places[i];
     const names = people.map((p) => pillName(p.nickname, p.you));
     const pills = isOpen && people.length ? placePills(layout, names) : null;
-    const reach = Math.min((layout.rings.at(-1)! + ELECTRON_RADIUS) * 2, BUTTON_MAX);
+    const reach = Math.min((layout.rings.at(-1)! + layout.reach) * 2, BUTTON_MAX);
     // Closed orbits bob along their own tangent, each electron a little out of step.
     const electrons = layout.seats.map((seat, j) => ({
       ...seat,
@@ -214,6 +237,7 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
           <polygon
             v-if="orbit.isYours"
             class="dr-orbit__star"
+            :class="{ 'is-revealed': revealed }"
             :points="STAR"
             :transform="`translate(${orbit.point.x} ${orbit.point.y}) scale(0.34)`"
           />

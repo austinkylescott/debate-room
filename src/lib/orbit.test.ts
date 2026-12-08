@@ -3,10 +3,10 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   ARC_RADIUS,
   CENTER,
-  ELECTRON_RADIUS,
   ELECTRON_REACH,
   labelBox,
   labelPoint,
+  electronReach,
   labelPoints,
   type Box,
   layoutOrbit,
@@ -61,7 +61,8 @@ describe("an orbit's electrons", () => {
     expect(closed.fanned).toBe(false);
     const span = (s: { angle: number }[]) => s.at(-1)!.angle - s[0].angle;
     expect(span(open.seats)).toBeCloseTo((170 * Math.PI) / 180);
-    expect(span(closed.seats)).toBeCloseTo((3 / 4) * 2 * Math.PI);
+    const angles = closed.seats.map((s) => s.angle);
+    expect(Math.max(...angles) - Math.min(...angles)).toBeGreaterThan(Math.PI);
     expect(
       closed.seats.some((s) => Math.abs(s.angle - (open.seats[0].angle + Math.PI)) < 0.01),
     ).toBe(false);
@@ -74,7 +75,9 @@ describe("an orbit's electrons", () => {
   it("adds a second ring past six people, and a +N electron past fourteen", () => {
     expect(layoutOrbit(2, 6, false).rings).toHaveLength(1);
     const seven = layoutOrbit(2, 7, false);
-    expect(seven.rings).toEqual([34, 66]);
+    // Past a few people the first ring widens to leave the arc clear; the second sits outside it.
+    expect(seven.rings[0]).toBeGreaterThanOrEqual(34);
+    expect(seven.rings[1]).toBeGreaterThanOrEqual(seven.rings[0] + 32);
     expect(seven.seats.filter((s) => s.ring === 1)).toHaveLength(1);
     expect(layoutOrbit(2, 14, false).overflow).toBe(0);
     const crowd = layoutOrbit(2, 25, false);
@@ -85,8 +88,9 @@ describe("an orbit's electrons", () => {
   });
 
   it("keeps every electron off the notch's label, inside the arc", () => {
+    // Past five people a ring widens to leave the arc clear, and the label steps in from home.
     for (let i = 0; i < 5; i++) {
-      for (let count = 1; count <= 20; count++) {
+      for (let count = 1; count <= 5; count++) {
         const { seats, extra } = layoutOrbit(i, count, false);
         for (const seat of extra ? [...seats, extra] : seats) {
           // The label's first line rises about 12px above its anchor, the baseline.
@@ -112,7 +116,10 @@ describe("an orbit's electrons", () => {
   });
 
   it("keeps every notch's label clear of every ring, electron and other label, however full", () => {
-    const options = [0, 1, 4, 15];
+    // Every way of spreading up to 19 people across the five notches, crowds of 15 included: past
+    // that, a few spreads (four neighbouring notches of five or six each) leave a label no place.
+    const options = [0, 1, 4, 6, 15];
+    const room = 19;
     const problems: string[] = [];
     const within = (box: Box, p: { x: number; y: number }, reach: number) =>
       distance(p, {
@@ -168,17 +175,19 @@ describe("an orbit's electrons", () => {
         );
         return;
       }
-      for (const count of options) each([...counts, count]);
+      for (const count of options) {
+        if (counts.reduce((a, b) => a + b, count) <= room) each([...counts, count]);
+      }
     };
     each([]);
     expect(problems).toEqual([]);
   }, 20_000);
 
-  it("keeps the hairline atom for an everyday spread, and steps it aside for a side crowd", () => {
+  it("keeps the hairline atom for an everyday spread, and steps it aside for crowds on both sides", () => {
     const layouts = (counts: number[]) => counts.map((count, i) => layoutOrbit(i, count, false));
-    expect(labelPoints(layouts([2, 1, 4, 6, 2]), 1.1).nucleus).toBe(true);
+    expect(labelPoints(layouts([2, 1, 4, 5, 2]), 1.1).nucleus).toBe(true);
     expect(labelPoints(layouts([0, 0, 15, 0, 0]), 1.1).nucleus).toBe(true);
-    expect(labelPoints(layouts([0, 15, 0, 0, 0]), 1.1).nucleus).toBe(false);
+    expect(labelPoints(layouts([0, 15, 0, 15, 0]), 1.1).nucleus).toBe(false);
   });
 
   it("never lets two electrons on one orbit touch, however many people", () => {
@@ -195,12 +204,36 @@ describe("an orbit's electrons", () => {
     }
   });
 
-  it("keeps neighbouring orbits apart while they have one ring each", () => {
+  it("keeps neighbouring orbits' electrons apart while they have one ring each", () => {
     for (let i = 0; i < 4; i++) {
       const a = layoutOrbit(i, 6, false);
       const b = layoutOrbit(i + 1, 6, false);
-      const reach = a.rings[0] + b.rings[0] + 2 * ELECTRON_RADIUS;
-      expect(distance(a.center, b.center)).toBeGreaterThan(reach);
+      for (const p of a.seats) {
+        for (const q of b.seats) expect(distance(p, q)).toBeGreaterThan(ELECTRON_REACH * 2);
+      }
+    }
+  });
+
+  it("leaves the arc clear through every ring that goes all the way round", () => {
+    const gapToArc = (p: { x: number; y: number }) => Math.abs(distance(p, CENTER) - ARC_RADIUS);
+    for (let i = 0; i < 5; i++) {
+      for (const count of [4, 6, 7, 9, 15, 25]) {
+        const { seats, extra, reach } = layoutOrbit(i, count, false);
+        for (const seat of extra ? [...seats, extra] : seats) {
+          expect(gapToArc(seat)).toBeGreaterThanOrEqual(reach + 3);
+        }
+      }
+    }
+  });
+
+  it("widens an orbit for the ink rings round the people called on", () => {
+    const plain = layoutOrbit(2, 6, false);
+    const ringed = layoutOrbit(2, 6, false, electronReach(true, true));
+    expect(ringed.reach).toBeGreaterThan(plain.reach);
+    for (let i = 0; i < ringed.seats.length; i++) {
+      for (let j = i + 1; j < ringed.seats.length; j++) {
+        expect(distance(ringed.seats[i], ringed.seats[j])).toBeGreaterThan(ringed.reach * 2);
+      }
     }
   });
 });

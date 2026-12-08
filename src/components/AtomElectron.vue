@@ -9,6 +9,7 @@
 import { computed } from "vue";
 import { electronMarks } from "../design/shapes";
 import { initials } from "../lib/electron";
+import { CALLED_GAP, CALLED_SPEAKING_GAP, SPEAKING_GAP } from "../lib/orbit";
 import { useDiagramUnit } from "../lib/useDiagram";
 import { MOODS, type Mood } from "../room/mood";
 import ShapeGlyph from "./ShapeGlyph.vue";
@@ -53,9 +54,9 @@ const emoji = computed(() => MOODS.find((m) => m.id === props.mood)?.emoji ?? nu
     <circle
       v-if="called"
       class="dr-atom-electron__called"
-      :r="r + (speaking && !ringless ? 9 : 5)"
+      :r="r + (speaking && !ringless ? CALLED_SPEAKING_GAP : CALLED_GAP)"
     />
-    <circle v-if="speaking && !ringless" class="dr-atom-electron__speaking" :r="r + 5" />
+    <circle v-if="speaking && !ringless" class="dr-atom-electron__speaking" :r="r + SPEAKING_GAP" />
     <circle
       class="dr-atom-electron__disc"
       :class="[`is-${fill}`, { 'is-peek': peek, 'is-spectator': spectator }]"

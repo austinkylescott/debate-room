@@ -12,8 +12,13 @@ export const ELECTRON_RADIUS = 14;
 export const NUCLEUS = { x: 179, y: 208, size: 46 } as const;
 
 const NOTCH_DEGREES = [180, 135, 90, 45, 0];
-/** How far apart two rings of the same orbit sit: two electrons and their ink outlines, and a hair. */
+/** How far apart two rings of the same orbit sit, at least: two electrons and their ink outlines, and a hair. */
 const RING_GAP = 32;
+/**
+ * The first ring's radius, at least, when a second ring sits outside it: its electrons' marks
+ * then face in, toward the notch, and this keeps them clear of the notch's glyph.
+ */
+const INNER_OF_TWO = 40;
 /** Electrons per ring: the spec adds a second ring past six people. */
 const FIRST_RING = 6;
 const SECOND_RING = 8;
@@ -25,9 +30,40 @@ const OUTER_ARC_PAD = (12 * Math.PI) / 180;
 const OPEN_SPREAD = (170 * Math.PI) / 180;
 /** Electrons are drawn with a 2px ink outline, half of it outside their radius. */
 export const ELECTRON_REACH = ELECTRON_RADIUS + 1;
-const MIN_GAP = ELECTRON_REACH * 2 + 2;
-/** Name pills sit this far outside their electron's orbit. */
-const PILL_OFFSET = 27;
+/** Seats keep this far apart, past their electrons' reach. */
+const SEAT_GAP = 2;
+/** From this many people a ring leaves the arc clear; fewer sit on it, the notch between them. */
+const CLEARS_ARC_FROM = 5;
+/** The most a first ring grows past its natural radius to clear the arc. */
+const ARC_GROW_MAX = 40;
+/** The ink ring on someone the Host might call on: this far outside their electron, or outside their Floor ring. */
+export const CALLED_GAP = 6;
+export const CALLED_SPEAKING_GAP = 10;
+/** Thicker than the electron's 2px outline, with a clear gap between them, so it reads as a ring of its own. */
+export const CALLED_STROKE = 3;
+/** The spark ring on whoever has the Floor: this far outside the electron, 3px thick. */
+export const SPEAKING_GAP = 5;
+export const SPEAKING_STROKE = 3;
+
+/**
+ * How far an electron's drawing reaches from its centre: its outline, the spark ring while it
+ * has the Floor, or the ink ring round someone called (outside the spark ring when both).
+ */
+export function electronReach(called: boolean, speaking: boolean): number {
+  const spark = speaking ? ELECTRON_RADIUS + SPEAKING_GAP + SPEAKING_STROKE / 2 : 0;
+  const ring = called
+    ? ELECTRON_RADIUS + (speaking ? CALLED_SPEAKING_GAP : CALLED_GAP) + CALLED_STROKE / 2
+    : 0;
+  return Math.max(ELECTRON_REACH, spark, ring);
+}
+
+/**
+ * An electron's marks (the you star, a hand, a Mood) face outward on a fanned orbit, so they
+ * reach this far past it, where its name pill must not be.
+ */
+const MARKS_ROOM = 10;
+/** A name pill keeps this far clear of its electron's reach and its marks. */
+const PILL_GAP = 4;
 const PILL_HEIGHT = 20;
 /** The widest a pill gets before its name is cut with an ellipsis. */
 export const PILL_MAX_WIDTH = 96;
@@ -64,6 +100,8 @@ export interface Seat extends Point {
 
 export interface OrbitLayout {
   center: Point;
+  /** How far each electron's drawing reaches from its seat (electronReach, the orbit's widest). */
+  reach: number;
   /** The dashed rings to draw, innermost first. */
   rings: number[];
   /** One seat per person shown, in the order given. */
@@ -81,26 +119,112 @@ export interface OrbitLayout {
   outerArc: { from: number; to: number } | null;
 }
 
+/** An electron's drawing keeps this far clear of the arc's stroke, so the arc always shows between them. */
+const ARC_CLEAR = 3;
+
+/** How far a point is from the arc's line (the arc is a circle about CENTER). */
+function arcDistance(p: Point): number {
+  return Math.abs(Math.hypot(p.x - CENTER.x, p.y - CENTER.y) - ARC_RADIUS);
+}
+
+/**
+ * The angles (radians from outward) of `seats` electrons on a ring about a notch, all the way
+ * round but for the two bands where the ring crosses the arc: those are left empty, so the arc
+ * and the notch always show, and the seats share what's left evenly (round the compressed
+ * circle with the bands taken out), starting straight out, or half a step round when even.
+ * `clearance` is how far the nearest seat's centre is from the arc, and `step` how far apart
+ * neighbouring seats are along the ring, at least.
+ */
+function ringSeats(center: Point, out: number, seats: number, radius: number, reach: number) {
+  // Where the ring crosses the arc, each side of straight out.
+  const cross = Math.PI / 2 + Math.asin(Math.min(radius / (2 * ARC_RADIUS), 1));
+  const half = Math.asin(Math.min((reach + ARC_CLEAR + 1) / radius, 1));
+  const run = 2 * Math.PI - 4 * half;
+  const step = run / Math.max(seats, 1);
+  const at = (offset: number) =>
+    Array.from({ length: seats }, (_, j) => {
+      // Position j along the compressed circle, folded to (-run/2, run/2], then past the band.
+      let t = offset + j * step;
+      t = t > run / 2 ? t - run : t;
+      const angle = Math.abs(t) > cross - half ? t + Math.sign(t) * 2 * half : t;
+      return out + angle;
+    });
+  // Even rings turn half a step, so none sits straight inward on the notch's label.
+  const angles = at(seats % 2 === 0 ? step / 2 : 0);
+  const clearance = Math.min(
+    ...angles.map((a) =>
+      arcDistance({ x: center.x + Math.cos(a) * radius, y: center.y + Math.sin(a) * radius }),
+    ),
+  );
+  return { angles, clearance, step: step * radius };
+}
+
 /**
  * Where each of a notch's `count` people sits. Your open orbit fans them over 170°
  * facing outward, when they fit without touching; otherwise, and on every other
- * orbit, they go evenly all the way round, starting outward. Past six people a
- * second ring fans out over the outward side (keeping clear of the label), and when
- * that's full its last seat is a "+N" electron standing in for everyone else.
+ * orbit, they go evenly all the way round, turned to keep clear of the arc. Past six
+ * people a second ring fans out over the outward side (keeping clear of the label), and
+ * when that's full its last seat is a "+N" electron standing in for everyone else.
+ * `reach` is how far the orbit's widest electron reaches (electronReach): rings widen so
+ * electrons ringed for calling on never touch.
  */
-export function layoutOrbit(index: number, count: number, open: boolean): OrbitLayout {
+export function layoutOrbit(
+  index: number,
+  count: number,
+  open: boolean,
+  reach = ELECTRON_REACH,
+): OrbitLayout {
   const center = notchPoint(index);
   const out = outward(index);
-  const first = ringRadius(count);
-  const fits = count > 1 && (OPEN_SPREAD * first) / (count - 1) >= MIN_GAP;
-  const fanned = open && count > 1 && count <= FIRST_RING && fits;
-
+  const gap = reach * 2 + SEAT_GAP;
   const inner = Math.min(count, FIRST_RING);
   const rest = Math.max(count - FIRST_RING, 0);
   const outerCount = rest > SECOND_RING ? SECOND_RING - 1 : rest;
   const overflow = rest - outerCount;
   const outerSlots = outerCount + (overflow > 0 ? 1 : 0);
-  const rings = outerSlots > 0 ? [first, first + RING_GAP] : [first];
+
+  // Wide enough for its electrons to sit round it without touching, and, inside a second ring, for their marks.
+  const base = Math.max(
+    ringRadius(count),
+    inner > 1 ? gap / (2 * Math.sin(Math.PI / inner)) : 0,
+    outerSlots > 0 ? INNER_OF_TWO + reach - ELECTRON_REACH : 0,
+  );
+  const fits = count > 1 && (OPEN_SPREAD * base) / (count - 1) >= gap;
+  const fanned = open && count > 1 && count <= FIRST_RING && fits;
+  // A ring all the way round also clears the arc: wide enough that none of its electrons touches it.
+  let first = base;
+  let ring = ringSeats(center, out, inner, first, reach);
+  if (!fanned && inner >= CLEARS_ARC_FROM) {
+    // Grow the ring until its seats clear the arc and keep their spacing round the bands.
+    while ((ring.clearance < reach + ARC_CLEAR || ring.step < gap) && first < base + ARC_GROW_MAX) {
+      first += 1;
+      ring = ringSeats(center, out, inner, first, reach);
+    }
+  }
+  // The second ring fans as far round as its end seats stay outside the arc, clear of it.
+  const spreadAt = (radius: number) => {
+    for (let h = SECOND_SPREAD / 2; h > 0; h -= Math.PI / 180) {
+      const away = [-1, 1].every((side) => {
+        const p = {
+          x: center.x + Math.cos(out + side * h) * radius,
+          y: center.y + Math.sin(out + side * h) * radius,
+        };
+        return Math.hypot(p.x - CENTER.x, p.y - CENTER.y) - ARC_RADIUS >= reach + ARC_CLEAR;
+      });
+      if (away) return 2 * h;
+    }
+    return 0;
+  };
+  let second = first + Math.max(RING_GAP, gap);
+  let spread = outerSlots > 0 ? spreadAt(second) : 0;
+  const crowded = () =>
+    outerSlots > 1 && (spread === 0 || 2 * second * Math.sin(spread / (outerSlots - 1) / 2) < gap);
+  while (crowded() && second < first + 80) {
+    second += 1;
+    spread = spreadAt(second);
+  }
+  const outerStep = outerSlots > 1 ? spread / (outerSlots - 1) : 0;
+  const rings = outerSlots > 0 ? [first, second] : [first];
 
   const seats: Seat[] = [];
   const place = (n: number, radius: number, ring: 0 | 1, start: number, step: number) => {
@@ -117,25 +241,24 @@ export function layoutOrbit(index: number, count: number, open: boolean): OrbitL
   if (fanned) {
     place(inner, first, 0, out - OPEN_SPREAD / 2, OPEN_SPREAD / (inner - 1));
   } else {
-    // An even ring would put one electron straight inward, onto the notch's label: turn it half a step.
-    const step = (2 * Math.PI) / Math.max(inner, 1);
-    place(inner, first, 0, inner % 2 === 0 ? out + step / 2 : out, step);
+    if (inner >= CLEARS_ARC_FROM) {
+      // Round the notch but for where the ring crosses the arc, so the arc and the notch show.
+      for (const angle of ring.angles) place(1, first, 0, angle, 0);
+    } else {
+      // Two or three sit evenly round, turned so none points inward at the notch's label.
+      const step = (2 * Math.PI) / Math.max(inner, 1);
+      place(inner, first, 0, inner % 2 === 0 ? out + step / 2 : out, step);
+    }
   }
   if (outerSlots === 1) {
-    place(1, first + RING_GAP, 1, out, 0);
+    place(1, second, 1, out, 0);
   } else if (outerSlots > 1) {
-    place(
-      outerSlots,
-      first + RING_GAP,
-      1,
-      out - SECOND_SPREAD / 2,
-      SECOND_SPREAD / (outerSlots - 1),
-    );
+    place(outerSlots, second, 1, out - spread / 2, outerStep);
   }
   const extra = overflow > 0 ? seats.pop()! : null;
-  const span = SECOND_SPREAD / 2 + OUTER_ARC_PAD;
+  const span = spread / 2 + OUTER_ARC_PAD;
   const outerArc = outerSlots > 0 ? { from: out - span, to: out + span } : null;
-  return { center, rings, seats, overflow, extra, fanned, outerArc };
+  return { center, reach, rings, seats, overflow, extra, fanned, outerArc };
 }
 
 /** The SVG path of an orbit's ring: the first a full circle, the second only its outward arc. */
@@ -184,11 +307,17 @@ function pillWidth(text: string): number {
  */
 export function placePills(layout: OrbitLayout, names: string[]): Pill[] | null {
   if (!layout.fanned && layout.seats.length > 1) return null;
-  const radius = layout.rings[0] + PILL_OFFSET;
   const pills = layout.seats.map((seat, i) => {
     const width = pillWidth(names[i]);
-    const x = layout.center.x + Math.cos(seat.angle) * radius;
-    const y = layout.center.y + Math.sin(seat.angle) * radius;
+    const [cos, sin] = [Math.cos(seat.angle), Math.sin(seat.angle)];
+    // Straight out from its electron, far enough that the pill's nearest edge clears it.
+    const away =
+      layout.reach +
+      MARKS_ROOM +
+      PILL_GAP +
+      Math.max(Math.abs(cos) * (width / 2), Math.abs(sin) * (PILL_HEIGHT / 2));
+    const x = seat.x + cos * away;
+    const y = seat.y + sin * away;
     return {
       width,
       x: clamp(x, width / 2, VIEW.width - width / 2),
@@ -262,30 +391,41 @@ export function labelBox(index: number, count: number, at: Point, stacked: boole
   };
 }
 
-/** How far a label keeps from any electron, past its ink outline. */
-const LABEL_GAP = 5;
+/**
+ * The air a label box keeps all round it: from any electron's reach (`air`, so "Agree 6" never
+ * touches a neighbour), and from the lighter marks, the dashed rings, other labels and the
+ * hairline atom (`ring`, `tidy`). The roomy margins come first; a crowd that leaves the labels
+ * no room at them gets the tight ones.
+ */
+interface Margins {
+  air: number;
+  ring: number;
+  tidy: number;
+}
+const ROOMY: Margins = { air: 9, ring: 3, tidy: 4 };
+const TIGHT: Margins = { air: 5, ring: 2, tidy: 2 };
 
-/** Whether a ring or electron of this orbit runs into a label box (rings with a 2px margin). */
-function crowds(layout: OrbitLayout, box: Box): boolean {
+/** Whether a ring or electron of this orbit runs into a label box, with its margins. */
+function crowds(layout: OrbitLayout, box: Box, margins: Margins): boolean {
   const near = (p: Point, reach: number) => {
     const x = Math.min(Math.max(p.x, box.left), box.right);
     const y = Math.min(Math.max(p.y, box.top), box.bottom);
     return Math.hypot(p.x - x, p.y - y) <= reach;
   };
   // Nothing of this orbit reaches a box further off than its outer ring and an electron.
-  const outer = layout.rings.at(-1)! + ELECTRON_REACH + LABEL_GAP;
+  const outer = layout.rings.at(-1)! + layout.reach + margins.air;
   if (!near(layout.center, outer)) return false;
   const seats = layout.extra ? [...layout.seats, layout.extra] : layout.seats;
-  if (seats.some((seat) => near(seat, ELECTRON_REACH + LABEL_GAP))) return true;
+  if (seats.some((seat) => near(seat, layout.reach + margins.air))) return true;
   // The box's corners: a ring misses it if it passes wholly inside or wholly outside them all.
   const { x, y } = layout.center;
   const far = Math.max(
-    ...[box.left - 2, box.right + 2].flatMap((cx) =>
-      [box.top - 2, box.bottom + 2].map((cy) => Math.hypot(cx - x, cy - y)),
+    ...[box.left - margins.ring, box.right + margins.ring].flatMap((cx) =>
+      [box.top - margins.ring, box.bottom + margins.ring].map((cy) => Math.hypot(cx - x, cy - y)),
     ),
   );
   return layout.rings.some((radius, r) => {
-    if (!near(layout.center, radius + 2) || radius > far) return false;
+    if (!near(layout.center, radius + margins.ring) || radius > far) return false;
     const arc = r === 1 && layout.outerArc ? layout.outerArc : { from: 0, to: 2 * Math.PI };
     for (let a = arc.from; a <= arc.to; a += Math.PI / 180) {
       const p = {
@@ -293,7 +433,10 @@ function crowds(layout: OrbitLayout, box: Box): boolean {
         y: layout.center.y + Math.sin(a) * radius,
       };
       const inside =
-        p.x >= box.left - 2 && p.x <= box.right + 2 && p.y >= box.top - 2 && p.y <= box.bottom + 2;
+        p.x >= box.left - margins.ring &&
+        p.x <= box.right + margins.ring &&
+        p.y >= box.top - margins.ring &&
+        p.y <= box.bottom + margins.ring;
       if (inside) return true;
     }
     return false;
@@ -321,17 +464,23 @@ export function labelPoint(index: number): LabelPlace {
 function placeLabel(
   index: number,
   layout: OrbitLayout,
-  others: { layouts: OrbitLayout[]; taken: Box[]; nucleus: boolean; unit: number },
+  others: {
+    layouts: OrbitLayout[];
+    taken: Box[];
+    nucleus: boolean;
+    unit: number;
+    margins: Margins;
+  },
 ): LabelPlace | null {
   const home = labelPoint(index);
   const count = layout.seats.length + layout.overflow;
   const notch = notchPoint(index);
   const inward = Math.atan2(CENTER.y - notch.y, CENTER.x - notch.x);
   const clear = (box: Box) =>
-    !crowds(layout, box) &&
-    others.layouts.every((other) => !crowds(other, box)) &&
-    others.taken.every((taken) => !overlaps(taken, box)) &&
-    !(others.nucleus && onNucleus(box)) &&
+    !crowds(layout, box, others.margins) &&
+    others.layouts.every((other) => !crowds(other, box, others.margins)) &&
+    others.taken.every((taken) => !overlaps(taken, box, others.margins.tidy)) &&
+    !(others.nucleus && onNucleus(box, others.margins.tidy)) &&
     inArc(box);
   // On one line first (except at the Strongly notches), then with the count dropped under it.
   for (const stacked of home.stacked ? [true] : [false, true]) {
@@ -362,17 +511,18 @@ export interface OrbitLabels {
 
 /**
  * Every notch's label, given the five orbits: each clear of every orbit's rings and
- * electrons, of the labels placed before it and of the hairline atom, which steps aside
- * (`nucleus: false`) only when a crowd leaves the labels no other room.
+ * electrons, of the labels placed before it and of the hairline atom, with roomy margins.
+ * When a crowd leaves the labels no room, the margins tighten first, and then the hairline atom
+ * steps aside (`nucleus: false`).
  */
 export function labelPoints(layouts: OrbitLayout[], unit = 1): OrbitLabels {
-  const place = (nucleus: boolean) => {
+  const place = (nucleus: boolean, margins: Margins) => {
     const places: (LabelPlace | null)[] = [];
     const taken: Box[] = [];
     for (const index of LABEL_ORDER) {
       const layout = layouts[index];
       const others = layouts.filter((_, i) => i !== index);
-      const at = placeLabel(index, layout, { layouts: others, taken, nucleus, unit });
+      const at = placeLabel(index, layout, { layouts: others, taken, nucleus, unit, margins });
       places[index] = at;
       if (at) {
         taken.push(labelBox(index, layout.seats.length + layout.overflow, at, at.stacked, unit));
@@ -380,14 +530,18 @@ export function labelPoints(layouts: OrbitLayout[], unit = 1): OrbitLabels {
     }
     return places;
   };
-  const withNucleus = place(true);
-  if (withNucleus.every((p) => p !== null)) return { places: withNucleus, nucleus: true };
-  const without = place(false);
-  return { places: without.map((p, i) => p ?? labelPoint(i)), nucleus: false };
+  // The atom is kept in preference to the roomiest margins, which tighten before it goes.
+  for (const nucleus of [true, false]) {
+    for (const margins of [ROOMY, TIGHT]) {
+      const places = place(nucleus, margins);
+      if (places.every((p) => p !== null)) return { places, nucleus };
+    }
+  }
+  const last = place(false, TIGHT);
+  return { places: last.map((p, i) => p ?? labelPoint(i)), nucleus: false };
 }
 
-function overlaps(a: Box, b: Box): boolean {
-  const gap = 2;
+function overlaps(a: Box, b: Box, gap: number): boolean {
   return (
     a.left < b.right + gap &&
     b.left < a.right + gap &&
@@ -400,8 +554,8 @@ function overlaps(a: Box, b: Box): boolean {
 const LABEL_TURNS = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2].map((t) => t * (Math.PI / 2));
 
 /** Whether a label box runs into the hairline atom at the arc's centre. */
-function onNucleus(box: Box): boolean {
-  const reach = NUCLEUS.size / 2 + 0.5;
+function onNucleus(box: Box, gap: number): boolean {
+  const reach = NUCLEUS.size / 2 + gap;
   const x = Math.min(Math.max(NUCLEUS.x, box.left), box.right);
   const y = Math.min(Math.max(NUCLEUS.y, box.top), box.bottom);
   return Math.hypot(NUCLEUS.x - x, NUCLEUS.y - y) <= reach;
