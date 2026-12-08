@@ -8,9 +8,13 @@ export function useEditRow(
   root: Ref<HTMLElement | null>,
   trigger: (id: string) => string,
   field: string,
+  /** Where the open row and its draft live, when something above the row keeps them. */
+  state: { editingId: Ref<string | null>; draft: Ref<string> } = {
+    editingId: ref(null),
+    draft: ref(""),
+  },
 ) {
-  const editingId = ref<string | null>(null);
-  const draft = ref("");
+  const { editingId, draft } = state;
   const fields = useTemplateRef<{ focus(): void }[]>(field);
 
   async function open(id: string, text: string) {

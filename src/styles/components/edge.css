@@ -34,7 +34,7 @@
  */
 @media (min-width: 1280px) {
   .shell:has(> .dr-edge) {
-    min-height: calc(100dvh - 44px - var(--space-4));
+    min-height: calc(100dvh - var(--app-bar-height));
     box-sizing: border-box;
   }
   .shell:has(> .dr-edge)::before,
@@ -51,7 +51,7 @@
   /* The window below the app bar, less the shell's own padding. */
   .dr-front:has(> .dr-front__main > .dr-edge) {
     align-items: stretch;
-    min-height: calc(100dvh - 44px - var(--space-4) - var(--space-6) - var(--space-4));
+    min-height: calc(100dvh - var(--app-bar-height) - var(--space-6) - var(--space-4));
   }
   .dr-front__main:has(> .dr-edge)::before,
   .dr-front__main:has(> .dr-edge)::after {

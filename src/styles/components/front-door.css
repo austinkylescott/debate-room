@@ -21,7 +21,8 @@
   .dr-front {
     display: grid;
     grid-template-columns: minmax(0, 560px) minmax(0, 26rem);
-    justify-content: center;
+    /* The card's left edge is the app bar's logo's, not the pair centred in the page. */
+    justify-content: start;
     align-items: start;
     gap: var(--space-8) calc(2 * var(--space-8));
   }

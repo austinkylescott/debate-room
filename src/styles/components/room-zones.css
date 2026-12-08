@@ -121,6 +121,21 @@
   }
 
   /*
+   * During a Round the Stage is the tall zone, so the quiet roster beside it stays in view
+   * while it scrolls, the same way (and with its own scroll when the people outgrow the
+   * window). The Stage's own parts are the Stage's: this only holds the side zone.
+   */
+  .dr-zones--on-stage .dr-zones__side {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100dvh - 2 * var(--space-4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+  }
+
+  /*
    * During a Round the Stage leads: the Waiting Room beside it is a quiet roster, rows
    * without their wells, 44px each (the ⋯ is still a whole target). You keep your edge, so
    * you can find yourself.

@@ -845,6 +845,96 @@ describe("the laptop's two zones", () => {
     expect(night.compareDocumentPosition(recap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  /**
+   * A window whose width can change: its change listeners really fire, as the browser's do when
+   * a window is resized across 1024px.
+   */
+  function resizableWindow(startWide: boolean) {
+    const lists: { query: string; matches: boolean; listeners: Set<() => void> }[] = [];
+    const wide = (query: string) => query.includes("min-width: 1024px");
+    vi.stubGlobal("matchMedia", (query: string) => {
+      const list = {
+        query,
+        matches: wide(query) ? startWide : false,
+        listeners: new Set<() => void>(),
+        media: query,
+        addEventListener: (_: string, fn: () => void) => list.listeners.add(fn),
+        removeEventListener: (_: string, fn: () => void) => list.listeners.delete(fn),
+      };
+      lists.push(list);
+      return list as unknown as MediaQueryList;
+    });
+    return {
+      cross: async (toWide: boolean) => {
+        for (const list of lists.filter((l) => wide(l.query))) {
+          list.matches = toWide;
+          list.listeners.forEach((fn) => fn());
+        }
+        await settle();
+        await settle();
+      },
+    };
+  }
+
+  it("keeps a rename in progress, the row and focus when the window crosses 1024px", async () => {
+    const win = resizableWindow(false);
+    const wrapper = await open(asHost());
+    // Rename Ada from her row's actions.
+    (wrapper.get('[aria-label="Actions for Ada"]').element as HTMLElement).click();
+    await settle();
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((i) => i.textContent?.includes("Rename"))!
+      .click();
+    await settle();
+    await settle();
+    const field = () => document.querySelector<HTMLInputElement>(".rename-row input")!;
+    field().value = "Ada Lovelace";
+    field().dispatchEvent(new Event("input"));
+    await settle();
+    expect(document.activeElement).toBe(field());
+
+    await win.cross(true);
+    expect(wrapper.get(".dr-zones__side").find(".rename-row").exists()).toBe(true);
+    expect(field().value).toBe("Ada Lovelace");
+    expect(document.activeElement).toBe(field());
+
+    await win.cross(false);
+    expect(field().value).toBe("Ada Lovelace");
+    expect(document.activeElement).toBe(field());
+  });
+
+  it("keeps focus on the Host's Up next when the window crosses 1024px and it changes zone", async () => {
+    const win = resizableWindow(false);
+    const wrapper = await open(asHost());
+    expect(wrapper.get(".dr-zones__side").find(".dr-up-next").exists()).toBe(true);
+    const start = wrapper.get(".dr-up-next form button.primary").element as HTMLElement;
+    start.focus();
+    expect(document.activeElement).toBe(start);
+
+    await win.cross(true);
+    expect(wrapper.get(".dr-zones__stage").find(".dr-up-next").exists()).toBe(true);
+    expect(document.activeElement?.textContent?.trim()).toBe("Start the Round");
+
+    await win.cross(false);
+    expect(wrapper.get(".dr-zones__side").find(".dr-up-next").exists()).toBe(true);
+    expect(document.activeElement?.textContent?.trim()).toBe("Start the Round");
+  });
+
+  it("keeps a Participant's focus on their Waiting Room card when it changes zone", async () => {
+    const win = resizableWindow(false);
+    const wrapper = await open(inRoom(ada));
+    const raise = [...wrapper.get(".dr-waiting-room").findAll("button")].find((b) =>
+      b.text().includes("Raise your hand"),
+    )!;
+    raise.element.focus();
+    expect(document.activeElement).toBe(raise.element);
+
+    await win.cross(true);
+    expect(wrapper.get(".dr-zones__stage").find(".dr-waiting-room").exists()).toBe(true);
+    expect(document.activeElement?.tagName).toBe("BUTTON");
+    expect(document.activeElement?.textContent?.trim()).toBe("Raise your hand");
+  });
+
   it("keeps one Lineup from Planning into Live on a laptop too", async () => {
     onALaptop();
     const wrapper = await open(asHost({ phase: "planning", nextRoundId: "r1" }));

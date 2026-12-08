@@ -5,6 +5,7 @@ import { settle } from "../lib/testing/jsdom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import type { WaitingRoomPerson } from "../room/room";
+import { createMoveState, MOVE_STATE } from "../lib/surviveMove";
 import WaitingRoomList from "./WaitingRoomList.vue";
 
 afterEach(() => {
@@ -122,5 +123,37 @@ describe("renaming someone", () => {
     list('Someone in this Room is already called "Linus". Pick another nickname.');
     await openRename("Ada");
     expect(field().getAttribute("aria-invalid")).toBeNull();
+  });
+});
+
+// The page keeps the open row and its draft (lib/surviveMove.ts), so a list mounted anew in the
+// other zone, when the window crosses 1024px, picks up where the one it replaces left off.
+describe("a list mounted anew while someone is renaming", () => {
+  const mountWith = (state: ReturnType<typeof createMoveState>) =>
+    mount(WaitingRoomList, {
+      props: {
+        people: [person("p1", "Ada"), person("p2", "Linus")],
+        youId: "host",
+        canManage: true,
+        isHost: true,
+      },
+      global: { provide: { [MOVE_STATE as symbol]: state } },
+      attachTo: document.body,
+    });
+
+  it("keeps the open row and what was typed in it", async () => {
+    const state = createMoveState();
+    const first = mountWith(state);
+    await openRename("Ada");
+    field().value = "Ada Lovelace";
+    field().dispatchEvent(new Event("input"));
+    await settle();
+    first.unmount();
+
+    mountWith(state);
+    await settle();
+    expect(field()).not.toBeNull();
+    expect(field().value).toBe("Ada Lovelace");
+    expect(trigger("Linus")).not.toBeNull();
   });
 });

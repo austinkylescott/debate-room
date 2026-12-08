@@ -5,7 +5,8 @@
 // Room, their actions (⋯). The heading's count is the people listed, the Host included, so
 // it always matches the rows. A Participant's status line tracks the Rounds played; a
 // Spectator can switch to Participant between Rounds.
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import { useMoveState, useRestoreFocus } from "../lib/surviveMove";
 import type { Intent, View } from "../room/room";
 import GreenRoom from "./GreenRoom.vue";
 import WaitingRoomList from "./WaitingRoomList.vue";
@@ -18,6 +19,11 @@ const props = defineProps<{
   renameError: string | null;
 }>();
 const emit = defineEmits<{ send: [intent: Intent] }>();
+
+// On a laptop this card sits in another zone than on a phone: mounted anew when the window
+// crosses 1024px, so focus is put back where it was (the rename draft is the page's).
+const root = ref<HTMLElement | null>(null);
+useRestoreFocus(root, useMoveState().roster);
 
 const people = computed(() => props.view.waitingRoom.people);
 const spectators = computed(() => props.view.waitingRoom.spectators);
@@ -59,7 +65,7 @@ const participantsFull = computed(() => props.view.capacity.joined >= props.view
 </script>
 
 <template>
-  <section class="dr-card dr-waiting-room">
+  <section ref="root" class="dr-card dr-waiting-room">
     <component :is="headingLevel" class="dr-waiting-room__heading">
       Waiting Room
       <span class="count">{{ counts }}</span>

@@ -38,6 +38,7 @@ import { provideFloorRings } from "../lib/floorRings";
 import { plural } from "../lib/plural";
 import { rejectedField } from "../lib/rejectedField";
 import { useMediaQuery } from "../lib/mediaQuery";
+import { provideMoveState } from "../lib/surviveMove";
 import { inviteUrl, navigate } from "../lib/route";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useRoom } from "../lib/useRoom";
@@ -73,6 +74,9 @@ const hostTrigger = ref<HTMLButtonElement | null>(null);
 /** Asked to join, and waiting on the Room to let this device in or refuse it. */
 const joining = ref(false);
 const hostPlaying = ref(false);
+// What a card in the Room keeps while the window crosses 1024px and moves it to the other
+// zone: a rename in progress, the open menu, focus (lib/surviveMove.ts).
+provideMoveState();
 
 const you = computed(() => view.value?.you);
 const personId = computed(() => (you.value && "personId" in you.value ? you.value.personId : ""));
