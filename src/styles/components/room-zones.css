@@ -3,10 +3,10 @@
  * Stage zone first, as on a phone. From 1024px the Stage zone (the Stage with the Floor's
  * strip; between Rounds the Host's Up next, or for everyone else the Waiting Room's green
  * room; on an Ended Room the Recap's end card) takes the wide left, and the side zone
- * (invite, Waiting Room, Lineup, settings) sits beside it at a phone column's width, so
- * what's in it keeps the measure it was drawn for. Planning flips the widths: the Lineup
- * being built is the work, so it takes the wide side and the Open the Room card the narrow
- * one. The Recap reads Prompt by Prompt beside its end card, so its side is wider.
+ * (invite, Waiting Room) sits beside it at a phone column's width, so what's in it keeps
+ * the measure it was drawn for. The Host's work (the Lineup, Room settings, the live Recap)
+ * follows Up next or the Stage in the wide zone. The Recap reads Prompt by Prompt beside its
+ * end card, so its side is wider.
  */
 .dr-zones,
 .dr-zones__stage,
@@ -56,8 +56,9 @@
     gap: var(--space-8);
   }
 
-  .dr-zones--planning {
-    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  /* A refusal that belongs to no field spans both zones. */
+  .dr-zones__notice {
+    grid-column: 1 / -1;
   }
 
   .dr-zones--recap {

@@ -116,6 +116,13 @@ const greenRoomLeads = computed(() => {
   return !(v.coHost && v.phase === "live");
 });
 /**
+ * On a laptop, the work of running the Room (the Lineup, Room settings and the live Recap)
+ * sits in the wide Stage zone under Up next or the Stage, rather than as folded pills at the
+ * foot of the people. One placement for the whole night, Planning included, so the Lineup
+ * stays the same instance from Planning into Live.
+ */
+const workInStage = computed(() => laptop.value && Boolean(view.value?.runsRoom));
+/**
  * The Stage zone stays in view while the side zone scrolls, when it holds a card to act on
  * rather than the Stage: the Host's or a Co-Host's Up next between Rounds.
  */
@@ -506,14 +513,17 @@ function claimHostWithPin(pin: string) {
          and the side zone beside it. Under 1024px they are one column, Stage zone first. A few
          things sit in a different zone on a laptop (useMediaQuery), so the page is never
          reordered by CSS: the DOM order is the reading order at every width. -->
-    <div
-      v-else
-      class="dr-zones"
-      :class="{
-        'dr-zones--planning': view.phase === 'planning',
-        'dr-zones--on-stage': Boolean(view.stage),
-      }"
-    >
+    <div v-else class="dr-zones" :class="{ 'dr-zones--on-stage': Boolean(view.stage) }">
+      <!-- A refusal that belongs to no field. On a laptop it spans both zones, above them; on a
+           phone it follows the page, as it always has. -->
+      <Notice
+        v-if="laptop && rejection && !rejectionInline"
+        class="dr-zones__notice"
+        tone="error"
+        role="alert"
+      >
+        {{ rejection.message }}
+      </Notice>
       <div class="dr-zones__stage" :class="{ 'dr-zones__stage--sticky': stickyStageZone }">
         <!-- Host -->
         <template v-if="view.you.role === 'host'">
@@ -662,12 +672,52 @@ function claimHostWithPin(pin: string) {
         <!-- On a laptop the Floor between Rounds sits under the card it belongs with; on a
              phone it follows the people (below). -->
         <FloorPanel v-if="floorBetweenRounds && laptop" v-bind="floorProps" @send="send" />
+
+        <!-- The work of running the Room, on a laptop (the same things sit in the side zone on a
+             phone, below): one Lineup for the whole night, so a half-made draft survives Open the
+             Room. -->
+        <template v-if="workInStage">
+          <Disclosure
+            v-if="view.lineup"
+            label="Lineup"
+            :open-when="lineupNeeded"
+            :pinned-open="view.phase === 'planning'"
+            keep-mounted
+          >
+            <LineupEditor
+              :rounds="view.lineup"
+              :people="view.waitingRoom?.people ?? []"
+              @send="send"
+            />
+          </Disclosure>
+          <template v-if="view.you.role === 'host'">
+            <RoomSettings
+              v-if="view.phase === 'planning'"
+              titled
+              :capacity="view.capacity"
+              :spectator-capacity="view.spectatorCapacity"
+              :error="fieldError('limit')"
+              :live="false"
+              @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
+            />
+            <Disclosure v-else label="Room settings" keep-mounted>
+              <RoomSettings
+                :capacity="view.capacity"
+                :spectator-capacity="view.spectatorCapacity"
+                :error="fieldError('limit')"
+                live
+                @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
+                @end-room="endRoom"
+              />
+            </Disclosure>
+          </template>
+          <Disclosure v-if="view.phase === 'live' && recap && recapHasPlay" label="Recap so far">
+            <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
+          </Disclosure>
+        </template>
       </div>
 
       <div class="dr-zones__side">
-        <Notice v-if="rejection && !rejectionInline" tone="error" role="alert">
-          {{ rejection.message }}
-        </Notice>
         <!-- Host, Live, before the first Round: the page is ordered for getting people in. -->
         <section v-if="view.you.role === 'host' && firstRoundAhead" class="dr-card">
           <p><span class="dr-tag dr-tag--live">Live</span></p>
@@ -707,7 +757,7 @@ function claimHostWithPin(pin: string) {
              Planning it's the job, shown open with no trigger; once Live it folds away under the
              people, open only when no Round is left. -->
         <Disclosure
-          v-if="view.lineup"
+          v-if="view.lineup && !workInStage"
           label="Lineup"
           :open-when="lineupNeeded"
           :pinned-open="view.phase === 'planning'"
@@ -720,7 +770,7 @@ function claimHostWithPin(pin: string) {
           />
         </Disclosure>
 
-        <template v-if="view.you.role === 'host'">
+        <template v-if="view.you.role === 'host' && !workInStage">
           <RoomSettings
             v-if="view.phase === 'planning'"
             titled
@@ -755,12 +805,18 @@ function claimHostWithPin(pin: string) {
             Step down as Co-Host
           </button>
         </p>
-        <!-- The live Recap, for everyone in the Room -->
-        <Disclosure v-if="view.phase === 'live' && recap && recapHasPlay" label="Recap so far">
-          <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
-        </Disclosure>
         <!-- Beside the green room, for someone waiting on the Host: how the night goes. -->
         <NightSteps v-if="greenRoomLeads" />
+        <Notice v-if="!laptop && rejection && !rejectionInline" tone="error" role="alert">
+          {{ rejection.message }}
+        </Notice>
+        <!-- The live Recap, for everyone in the Room (after how the night goes, which it follows) -->
+        <Disclosure
+          v-if="view.phase === 'live' && recap && recapHasPlay && !workInStage"
+          label="Recap so far"
+        >
+          <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
+        </Disclosure>
       </div>
     </div>
   </template>

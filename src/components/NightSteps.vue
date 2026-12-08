@@ -13,7 +13,7 @@ const STEPS = [
   { name: "Lineup", text: "The Host lines up the night: Rounds of Prompts, in running order." },
   {
     name: "Round",
-    text: "Everyone Playing picks where they stand on each Prompt, hidden until the reveal. Then you talk it out on your own call, and whoever has the Floor speaks.",
+    text: "Each Round runs in a Format over one or more Prompts. Everyone Playing takes part on the Stage, then you talk it out on your own call, and whoever has the Floor speaks.",
   },
   {
     name: "Recap",
