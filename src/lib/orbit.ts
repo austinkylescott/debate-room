@@ -263,7 +263,10 @@ export function labelBox(index: number, count: number, at: Point, stacked: boole
   };
 }
 
-/** Whether a ring or electron of this orbit runs into a label box (with a 2px margin). */
+/** How far a label keeps from any electron, past its ink outline. */
+const LABEL_GAP = 5;
+
+/** Whether a ring or electron of this orbit runs into a label box (rings with a 2px margin). */
 function crowds(layout: OrbitLayout, box: Box): boolean {
   const near = (p: Point, reach: number) => {
     const x = Math.min(Math.max(p.x, box.left), box.right);
@@ -271,10 +274,10 @@ function crowds(layout: OrbitLayout, box: Box): boolean {
     return Math.hypot(p.x - x, p.y - y) <= reach;
   };
   // Nothing of this orbit reaches a box further off than its outer ring and an electron.
-  const outer = layout.rings.at(-1)! + ELECTRON_REACH + 2;
+  const outer = layout.rings.at(-1)! + ELECTRON_REACH + LABEL_GAP;
   if (!near(layout.center, outer)) return false;
   const seats = layout.extra ? [...layout.seats, layout.extra] : layout.seats;
-  if (seats.some((seat) => near(seat, ELECTRON_REACH + 2))) return true;
+  if (seats.some((seat) => near(seat, ELECTRON_REACH + LABEL_GAP))) return true;
   // The box's corners: a ring misses it if it passes wholly inside or wholly outside them all.
   const { x, y } = layout.center;
   const far = Math.max(
