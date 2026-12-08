@@ -117,7 +117,7 @@ const GENERATED = /^(id|for|aria-describedby|aria-labelledby|aria-controls|aria-
 function orbitMarkup(): string {
   const orbit = document.querySelector(".dr-orbit")!.cloneNode(true) as Element;
   for (const el of [orbit, ...orbit.querySelectorAll("*")]) {
-    for (const attr of [...el.attributes]) {
+    for (const attr of el.attributes) {
       if (GENERATED.test(attr.name)) el.setAttribute(attr.name, "generated");
     }
   }
