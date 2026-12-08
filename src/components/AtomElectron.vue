@@ -18,7 +18,9 @@ const props = defineProps<{
   y: number;
   /** Their name, for the initials; or "+3" for the electron standing in for the rest. */
   name: string;
-  fill: "disagree" | "agree" | "surface" | "raised";
+  /** A pole, a ground layer, or one of the varying fills (never pink here) for an electron
+   *  whose colour means nothing but "a different person" (the green room). */
+  fill: "disagree" | "agree" | "surface" | "raised" | "mustard" | "teal" | "avocado" | "sky";
   mood?: Mood | null;
   hand?: number | null;
   speaking?: boolean;
@@ -30,6 +32,8 @@ const props = defineProps<{
   peek?: boolean;
   /** Someone the Host might call on (the calling aids): an ink ring, outside any Floor ring. */
   called?: boolean;
+  /** A Spectator: a dashed outline, as on their Electron in a list. */
+  spectator?: boolean;
   radius?: number;
   /** The free side in a cluster (radians), which its marks face; see electronMarks. */
   away?: number;
@@ -52,7 +56,11 @@ const emoji = computed(() => MOODS.find((m) => m.id === props.mood)?.emoji ?? nu
       :r="r + (speaking && !ringless ? 9 : 5)"
     />
     <circle v-if="speaking && !ringless" class="dr-atom-electron__speaking" :r="r + 5" />
-    <circle class="dr-atom-electron__disc" :class="[`is-${fill}`, { 'is-peek': peek }]" :r="r" />
+    <circle
+      class="dr-atom-electron__disc"
+      :class="[`is-${fill}`, { 'is-peek': peek, 'is-spectator': spectator }]"
+      :r="r"
+    />
     <text
       class="dr-atom-electron__initials"
       :class="[`is-${fill}`, { 'is-peek': peek }]"

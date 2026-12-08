@@ -129,6 +129,8 @@ describe("a visitor at the door of a Live Room", () => {
         "roundUnderWay",
         "stage",
         "nextRoundId",
+        "upNext",
+        "roundsPlayed",
         "floor",
         "seesRecap",
         "expiresAt",
