@@ -12,7 +12,8 @@
   gap: var(--space-4);
 }
 
-.dr-front__aside {
+.dr-night {
+  --badge: 40px;
   display: none;
 }
 
@@ -25,8 +26,7 @@
     gap: var(--space-8) calc(2 * var(--space-8));
   }
 
-  .dr-front__aside {
-    --badge: 40px;
+  .dr-night {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -36,13 +36,13 @@
   }
 }
 
-.dr-front__title {
+.dr-night__title {
   margin: 0;
   font-size: 1.25rem;
   line-height: 1.5rem;
 }
 
-.dr-front__steps {
+.dr-night__steps {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -51,7 +51,7 @@
   list-style: none;
 }
 
-.dr-front__step {
+.dr-night__step {
   position: relative;
   display: grid;
   grid-template-columns: var(--badge) minmax(0, 1fr);
@@ -61,7 +61,7 @@
 }
 
 /* The spine: a dashed orbit line from this step's number down to the next one's. */
-.dr-front__step:not(:last-child)::before {
+.dr-night__step:not(:last-child)::before {
   content: "";
   position: absolute;
   top: calc(var(--badge) + var(--space-1));
@@ -70,13 +70,13 @@
   border-left: 2px dashed var(--muted);
 }
 
-.dr-front__badge {
+.dr-night__badge {
   grid-row: 1;
   grid-column: 1;
   display: grid;
 }
 
-.dr-front__name {
+.dr-night__name {
   grid-row: 1;
   grid-column: 2;
   margin: 0;
@@ -85,7 +85,7 @@
   font-weight: 400;
 }
 
-.dr-front__text {
+.dr-night__text {
   grid-row: 2;
   grid-column: 2;
   margin: 0;

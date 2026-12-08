@@ -38,7 +38,11 @@ watch(
 </script>
 
 <template>
-  <Collapsible v-model:open="open" class="dr-disclosure">
+  <Collapsible
+    v-model:open="open"
+    class="dr-disclosure"
+    :class="{ 'dr-disclosure--pinned': pinnedOpen }"
+  >
     <CollapsibleTrigger v-if="!pinnedOpen" class="dr-disclosure__trigger">
       <svg class="dr-disclosure__marker" viewBox="0 0 16 16" aria-hidden="true">
         <path class="dr-disclosure__spoke" d="M2.5 8h11" />

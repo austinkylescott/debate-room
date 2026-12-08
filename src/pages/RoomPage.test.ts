@@ -792,13 +792,14 @@ describe("the laptop's two zones", () => {
     ]);
   });
 
-  it("gives a Participant's green room the wide zone between Rounds", async () => {
+  it("gives a Participant's green room the wide zone between Rounds, how a night goes beside it", async () => {
     onALaptop();
     const wrapper = await open(inRoom(ada));
     const stage = wrapper.get(".dr-zones__stage");
     expect(stage.find(".dr-green-room").exists()).toBe(true);
     expect(headings(stage)[0]).toMatch(/^H1 Waiting Room/);
     expect(wrapper.findAll(".dr-waiting-room")).toHaveLength(1);
+    expect(wrapper.get(".dr-zones__side").find("aside.dr-night").exists()).toBe(true);
   });
 
   it("keeps one Lineup from Planning into Live, so a draft survives Open the Room", async () => {
@@ -817,7 +818,7 @@ describe("the laptop's two zones", () => {
   it("tells a visitor at the door how a night goes, after the card: Lineup, Round, Recap", async () => {
     const wrapper = visit();
     await settle();
-    const aside = wrapper.get("aside.dr-front__aside");
+    const aside = wrapper.get("aside.dr-night");
     expect(aside.attributes("aria-labelledby")).toBe(aside.get("h2").attributes("id"));
     expect(aside.get("h2").text()).toBe("How a night goes");
     expect(aside.findAll("li h3").map((h) => h.text())).toEqual(["Lineup", "Round", "Recap"]);

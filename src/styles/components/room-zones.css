@@ -1,13 +1,12 @@
 /*
  * A Room's two zones (#102; pages/RoomPage.vue). Under 1024px they are one column, the
- * Stage first, as on a phone. From 1024px the Stage zone (the Stage with the Floor's
- * strip, or between Rounds the Up next card; on an Ended Room the Recap's end card) takes
- * the wide left, and the side zone (invite, Waiting Room, Lineup, settings; the Recap
- * Prompt by Prompt) sits beside it at a phone column's width, so what's in it keeps the
- * measure it was drawn for. Planning flips the widths: the Lineup being built is the work,
- * so it takes the wide side and the Open the Room card the narrow one. With one zone only
- * (.dr-zones--one: a Participant between Rounds has no Stage zone, an Ended Room no Recap
- * yet), it keeps a phone column.
+ * Stage zone first, as on a phone. From 1024px the Stage zone (the Stage with the Floor's
+ * strip; between Rounds the Host's Up next, or for everyone else the Waiting Room's green
+ * room; on an Ended Room the Recap's end card) takes the wide left, and the side zone
+ * (invite, Waiting Room, Lineup, settings) sits beside it at a phone column's width, so
+ * what's in it keeps the measure it was drawn for. Planning flips the widths: the Lineup
+ * being built is the work, so it takes the wide side and the Open the Room card the narrow
+ * one. The Recap reads Prompt by Prompt beside its end card, so its side is wider.
  */
 .dr-zones,
 .dr-zones__stage,
@@ -16,6 +15,11 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
+}
+
+/* A zone with nothing in it (a green room with no Recap yet beside it) takes no room. */
+.dr-zones__side:empty {
+  display: none;
 }
 
 @media (min-width: 1024px) {
@@ -30,8 +34,53 @@
     grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   }
 
+  .dr-zones--recap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  }
+
+  /* One zone only (the green room alone, an Ended Room before its Recap comes): it takes the
+     wide zone's measure, centred, rather than shrinking to a phone column. */
+  .dr-zones:has(> .dr-zones__side:empty),
   .dr-zones--one {
-    grid-template-columns: minmax(0, 560px);
+    grid-template-columns: minmax(0, 688px);
     justify-content: center;
+  }
+
+  /*
+   * A card to act on (the Host's Start the Round, the Recap's end card) stays in view while
+   * the side zone scrolls. A zone taller than the window scrolls on its own, so nothing in
+   * it is ever out of reach; the padding keeps focus rings and the lift clear of its edge.
+   */
+  .dr-zones__stage--sticky {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100dvh - 2 * var(--space-4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+  }
+
+  /* The invite beside the Stage zone: a smaller QR, so the people under it start sooner. */
+  .dr-zones__side .dr-invite__qr {
+    width: 168px;
+  }
+
+  /*
+   * During a Round the Stage leads: the Waiting Room beside it is a quiet roster, rows
+   * without their wells, 44px each (the ⋯ is still a whole target). You keep your edge, so
+   * you can find yourself.
+   */
+  .dr-zones--on-stage .dr-zones__side .people.waiting-room {
+    gap: 0;
+  }
+  .dr-zones--on-stage .dr-zones__side .people.waiting-room li {
+    min-height: 44px;
+    padding-block: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .dr-zones--on-stage .dr-zones__side .people.waiting-room li.you {
+    box-shadow: var(--edge);
   }
 }

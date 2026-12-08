@@ -9,6 +9,7 @@ import Disclosure from "../components/Disclosure.vue";
 import EdgeState from "../components/EdgeState.vue";
 import FloorPanel from "../components/FloorPanel.vue";
 import FrontDoor from "../components/FrontDoor.vue";
+import NightSteps from "../components/NightSteps.vue";
 import SpeakingTimerField from "../components/SpeakingTimerField.vue";
 import { ask } from "../lib/ask";
 import InviteCard from "../components/InviteCard.vue";
@@ -757,6 +758,8 @@ function claimHostWithPin(pin: string) {
         <Disclosure v-if="view.phase === 'live' && recap && recapHasPlay" label="Recap so far">
           <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
         </Disclosure>
+        <!-- Beside the green room, for someone waiting on the Host: how the night goes. -->
+        <NightSteps v-if="greenRoomLeads" />
       </div>
     </div>
   </template>

@@ -40,6 +40,11 @@
   padding-top: var(--space-3);
 }
 
+/* Pinned open, with no trigger above it: the panel is the section. */
+.dr-disclosure--pinned > .dr-disclosure__panel {
+  padding-top: 0;
+}
+
 .dr-disclosure {
   display: flex;
   flex-direction: column;
