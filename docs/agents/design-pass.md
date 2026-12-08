@@ -5,7 +5,7 @@ How an implementer agent works one ticket of the atomic-age design pass (parent 
 ## Setup
 
 1. Read the ticket in full, and the parent spec: `gh api repos/austinkylescott/debate-room/issues/<N> --jq .body` and `.../issues/94 --jq .body`. State the ticket's title before starting.
-2. Branch from main: `git fetch origin main && git checkout -B <branch> origin/main`. Push only to your branch.
+2. Branch from main, one command per call: `git fetch origin main`, then `git checkout -B <branch> origin/main`. Push only to your branch.
 3. `pnpm install`, then put `node_modules/.bin` on PATH (`vp`, `vpx`). Chromium is preinstalled; don't install Playwright browsers.
 4. Start your own dev server in the background: `vp dev --port <PORT> --strictPort`. Pass `GAUNTLET_PORT=<PORT>` to `vp run capture`, `tests/capture/scan.ts` and `tests/capture/hold.ts`. Use only your assigned ports.
 5. **Before captures**, before changing anything: `CAPTURE_ONLY='<ids>' CAPTURE_DIR=docs/redesign/<N>/before CAPTURE_FORMAT=png8 GAUNTLET_PORT=<PORT> vp run capture` (DPR 2 is the default under `docs/redesign/`; see `tests/capture/README.md`). **Checkpoint.**
@@ -33,15 +33,15 @@ How an implementer agent works one ticket of the atomic-age design pass (parent 
 
 ## Finish
 
-1. `vp check`, `vp test`, `vp run build` all green.
+1. `vp check`, `vp test`, `vp run build` all green on the commit you push. A change after a run means running all three again.
 2. `vp run evidence <N>` prints `ok` (budget, before/after pairs, repo-relative critique paths, GLOSSARY Avoid words in changed copy and test names; see `tests/capture/README.md`).
 3. Review (see Review below) and fix what it finds.
 4. Commit (messages end with the attribution lines from your task) and push your branch: `git push -u origin <branch>`, retrying network errors up to 4 times with backoff.
 5. Write the PR body to the path your task gives you, outside the repo; never commit it. Template: `.claude/skills/pr/SKILL.md` (Summary, Evidence, Merge Danger). First line `Closes #<N>.` Evidence links the before/after images by their GitHub blob URLs on your branch, at both viewports and both themes, plus test output and the `vp run evidence <N>` result. End it with the attribution lines from your task. The PM opens the PR from this file after review.
 6. Stop your dev server and any hold processes.
-7. Report back (≤ 400 words): branch and head SHA; the shape of the change; acceptance criteria met or not, with reasons; the evidence result; DESIGN.md changes; decisions the owner should know; anything left undone.
+7. Report back (≤ 400 words): branch and head SHA; the shape of the change; acceptance criteria met or not, with reasons; the evidence result; DESIGN.md changes; decisions the owner should know; anything left undone. Put the same report at the end of the PR body file, under `## Implementer report`: the hand-back lives only in the session, and the PR keeps it for retros.
 
-Review fixes: push to the same branch, update the PR body file, report back.
+Review fixes: push to the same branch, update the PR body file (and its report), report back.
 
 ## Review
 
@@ -64,6 +64,7 @@ On resume: if your worktree is gone, fetch and check out your branch from origin
 
 ## Known gotchas
 
+- **Git in a worktree**: run each git command as its own call, from your worktree folder. The harness refuses compound forms there (`&&` chains, `cd … && git …`) because it can't verify they stay inside the worktree.
 - **GitHub**: `gh api` REST only. `gh` porcelain (`gh pr`, `gh issue`) fails in cloud sessions.
 - **Playwright in your own scripts**: `import pw from "/home/user/debate-room/node_modules/@playwright/test/index.js"`, then `pw.chromium`. A named `chromium` import fails, because the package is CommonJS.
 - **Scratch files** (probe scripts, logs, raw scans) live in your task's scratchpad folder, never in the repo or `node_modules`.
