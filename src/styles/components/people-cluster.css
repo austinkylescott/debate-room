@@ -22,9 +22,10 @@
 .dr-cluster__people {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 12px 6px;
   margin: 0;
-  padding: 0;
+  /* Room for the YOU badge above a disc (electron.css). */
+  padding: 6px 0 0;
   list-style: none;
 }
 
