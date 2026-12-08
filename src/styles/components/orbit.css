@@ -12,7 +12,6 @@
 .dr-orbit__stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 358 / 284;
 }
 
 .dr-orbit__drawing {

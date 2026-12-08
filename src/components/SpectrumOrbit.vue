@@ -26,7 +26,7 @@ import {
   pillName,
   PILL_MAX_WIDTH,
   placePills,
-  VIEW,
+  BOX,
   CENTER,
   ARC_RADIUS,
   markAway,
@@ -57,8 +57,11 @@ const props = defineProps<{
   /** After the reveal: your own notch's star steps down from the spark to ink, like your slider's thumb. */
   revealed?: boolean;
   /**
-   * Who has the Floor, so the orbit leaves room for their spark rings (not read from `marks`,
-   * which follow what this orbit draws).
+   * Who has the Floor, so the orbit leaves room for their spark rings. Never read `marks` for
+   * this inside the orbit's layout: `useDrawsRings` below reports the people this orbit draws
+   * (`drawers.set`), which makes `led` (a fresh Set each time) and so `marks` change, which
+   * re-lays the orbit out, which reports again: "Maximum recursive updates exceeded".
+   * The Stage passes the holders from the Floor itself instead (lib/floorRings.ts).
    */
   holders?: readonly string[];
   /** The people the Host might call on, ringed in ink on their electrons. */
@@ -78,7 +81,7 @@ const BURST = Array.from({ length: 8 }, (_, i) => {
 const BUTTON_MAX = 96;
 
 // Text sized apart from the drawing, so it never renders below 12px (design/diagramText.ts).
-const { vars, unit } = useDiagram(VIEW.width, () => props.youId);
+const { vars, unit } = useDiagram(BOX.width, () => props.youId);
 
 const yourNotch = computed(() =>
   props.youId !== null && props.yourPosition !== null ? nearestNotch(props.yourPosition) : null,
@@ -107,23 +110,18 @@ function onToggle(value: string[]) {
   open.value = value.length ? Number(value[0]) : null;
 }
 
-/** How far the widest electron of a crowd reaches: its ink ring when called on, its spark ring with the Floor. */
-function crowdReach(people: { personId: string }[]): number {
-  return Math.max(
-    ...people.map((person) => {
-      return electronReach(
-        props.called?.includes(person.personId) ?? false,
-        props.holders?.includes(person.personId) ?? false,
-      );
-    }),
-    electronReach(false, false),
+/** How far each person's drawing reaches: their ink ring when called on, their spark ring with the Floor. */
+function reaches(people: { personId: string }[]): number[] {
+  return people.map((person) =>
+    electronReach(
+      props.called?.includes(person.personId) ?? false,
+      props.holders?.includes(person.personId) ?? false,
+    ),
   );
 }
 
 const layouts = computed(() =>
-  groups.value.map((people, i) =>
-    layoutOrbit(i, people.length, open.value === i, crowdReach(people)),
-  ),
+  groups.value.map((people, i) => layoutOrbit(i, people.length, open.value === i, reaches(people))),
 );
 /** Each notch's label, clear of every orbit; the hairline atom gives way to a crowd's. */
 const labels = computed(() => labelPoints(layouts.value, unit.value));
@@ -192,11 +190,15 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
 </script>
 
 <template>
-  <div class="dr-orbit" :style="{ '--pill-max': pct(PILL_MAX_WIDTH, VIEW.width) }">
-    <div ref="diagram" class="dr-orbit__stage" :style="vars">
+  <div class="dr-orbit" :style="{ '--pill-max': pct(PILL_MAX_WIDTH, BOX.width) }">
+    <div
+      ref="diagram"
+      class="dr-orbit__stage"
+      :style="{ ...vars, aspectRatio: `${BOX.width} / ${BOX.height}` }"
+    >
       <svg
         class="dr-orbit__drawing"
-        :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`"
+        :viewBox="`${BOX.x} 0 ${BOX.width} ${BOX.height}`"
         aria-hidden="true"
       >
         <path class="dr-orbit__arc" :d="ARC" />
@@ -325,8 +327,8 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
           aria-hidden="true"
           :title="pill.person.nickname"
           :style="{
-            left: pct(pill.x, VIEW.width),
-            top: pct(pill.y, VIEW.height),
+            left: pct(pill.x - BOX.x, BOX.width),
+            top: pct(pill.y, BOX.height),
           }"
         >
           {{ pill.text }}
@@ -347,9 +349,9 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
           :value="String(orbit.index)"
           :aria-label="orbit.buttonLabel"
           :style="{
-            left: pct(orbit.point.x, VIEW.width),
-            top: pct(orbit.point.y, VIEW.height),
-            width: pct(orbit.reach, VIEW.width),
+            left: pct(orbit.point.x - BOX.x, BOX.width),
+            top: pct(orbit.point.y, BOX.height),
+            width: pct(orbit.reach, BOX.width),
           }"
         />
       </ToggleGroup>
@@ -375,6 +377,7 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
       :people="
         listed.people.map((person) => ({
           ...person,
+          peek,
           pole: listed!.index < 2 ? 'disagree' : listed!.index > 2 ? 'agree' : null,
         }))
       "
