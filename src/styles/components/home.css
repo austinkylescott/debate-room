@@ -106,7 +106,7 @@
 }
 
 .dr-ready h1 {
-  margin-bottom: 0;
+  margin: var(--space-3) 0 var(--space-1);
 }
 
 .dr-ready__next {
