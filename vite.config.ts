@@ -19,16 +19,10 @@ export default defineConfig({
   test: {
     // Agent worktrees under .claude/ are other checkouts of this repo, not this one's tests.
     exclude: [...configDefaults.exclude, ".claude/**"],
-    // Tests stub CSS out by default; tokens.test.ts reads the theme tokens as text, and
-    // components/diagrams.test.ts reads the component styles for diagram text sizes, and
-    // Disclosure.test.ts reads the button and disclosure rules for the 44px target.
-    css: {
-      include: [
-        /src\/styles\/tokens\.css/,
-        /src\/styles\/components\/(button|disclosure)\.css/,
-        /src\/styles\/components\/[\w-]+\.css/,
-      ],
-    },
+    // Tests stub CSS out by default. Tests read src/ styles as text: tokens.test.ts the
+    // theme tokens, diagrams.test.ts the diagram text sizes, Disclosure.test.ts the 44px
+    // target, and standards.test.ts every file for CODING_STANDARDS.md's mechanical rules.
+    css: { include: [/src\/.*\.css/] },
   },
   plugins: lazyPlugins(() => [vue(), cloudflare()]),
 });
