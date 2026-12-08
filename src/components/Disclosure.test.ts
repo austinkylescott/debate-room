@@ -68,3 +68,28 @@ describe("a disclosure", () => {
     expect(rule(css("disclosure"), ".dr-disclosure__trigger")).not.toMatch(/min-height|height:/);
   });
 });
+
+describe("pinned open (the Lineup while Planning)", () => {
+  it("shows the section with no trigger, then folds it behind one, keeping what's inside", async () => {
+    const wrapper = mount(Disclosure, {
+      props: { label: "Lineup", pinnedOpen: true, keepMounted: true },
+      slots: { default: () => h("input", { "aria-label": "Draft" }) },
+      attachTo: document.body,
+    });
+    await settle();
+    expect(document.querySelector("button")).toBeNull();
+    const input = document.querySelector("input")!;
+    expect(input.closest("[hidden]")).toBeNull();
+    input.value = "half a Prompt";
+
+    // setProps is typed for the props mount() was given, not all of them.
+    await wrapper.setProps({ pinnedOpen: false } as Record<string, unknown>);
+    await settle();
+    const button = [...document.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Lineup"),
+    );
+    expect(button?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector("input")).toBe(input);
+    expect(input.value).toBe("half a Prompt");
+  });
+});

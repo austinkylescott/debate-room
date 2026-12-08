@@ -61,8 +61,9 @@ export async function openRoom(page: Page, room: TestRoom, who: "host" | "visito
   if (who === "visitor") {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   } else {
-    // Everyone in the Room sees the Waiting Room list, Rounds or not.
-    await expect(page.getByRole("heading", { name: /^Waiting Room/, level: 2 })).toBeVisible();
+    // Everyone in the Room sees the Waiting Room list, Rounds or not: its heading leads the
+    // page (level 1) when nothing above it has one.
+    await expect(page.getByRole("heading", { name: /^Waiting Room/ })).toBeVisible();
   }
   await settle(page);
 }
