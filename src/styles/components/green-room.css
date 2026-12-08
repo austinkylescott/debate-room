@@ -1,0 +1,78 @@
+/*
+ * The green room (GreenRoom.vue): the Waiting Room between Rounds as one atom. What's up next
+ * sits in its calm centre; the Host and Participants wait on the dashed outer shell, drawn as
+ * on Join and the Preview; the Spectators sit on a fainter dotted ring outside it.
+ */
+
+.dr-green-room {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin: 0 auto var(--space-4);
+}
+
+.dr-green-room__drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* People waiting: the dashed outer shell, as on Join. */
+.dr-green-room__shell {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-dasharray: 3 9;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The Spectators' ring: fainter than the shell, dotted in muted ink, since they only watch. */
+.dr-green-room__spectator-ring {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The Waiting Room card (WaitingRoomCard.vue): its Spectators sub-heading looks the same at
+   either level (h2 under the page's h1, h3 under an h2). */
+.dr-waiting-room__sub {
+  display: block;
+  margin: 0 0 var(--space-1);
+  font: 700 1rem/1.25 var(--font-body);
+  color: var(--ink);
+}
+
+/* The calm centre: what's up next, in words, centred inside the shell. */
+.dr-green-room__calm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.dr-green-room__kicker {
+  font: 600 13px/16px var(--font-body);
+  color: var(--muted);
+}
+
+.dr-green-room__round {
+  font: 400 20px/24px var(--font-display);
+  color: var(--ink);
+}
+
+.dr-green-room__format {
+  font: 600 15px/20px var(--font-body);
+  color: var(--ink);
+}
