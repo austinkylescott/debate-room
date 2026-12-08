@@ -29,7 +29,7 @@ const props = defineProps<{
   youId?: string | null;
 }>();
 
-const VIEW = { width: 358, height: 276 };
+const VIEW = { width: 358, height: 284 };
 const CENTER = { x: 179, y: 154 };
 const NUCLEUS = 20;
 const INNER = 80;
