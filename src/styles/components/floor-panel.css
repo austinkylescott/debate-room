@@ -160,15 +160,6 @@
   text-overflow: ellipsis;
 }
 
-/* Who's next may take two lines, at its spaces. */
-.dr-floor__next {
-  display: -webkit-box;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
 .dr-floor__label {
   color: var(--muted);
 }

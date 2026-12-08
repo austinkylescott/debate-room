@@ -118,7 +118,7 @@ const nextLabel = computed(() =>
       :prompt-number="stage.promptNumber"
     />
     <!-- The Floor, right under the Prompt, so who has it is on the first screen -->
-    <slot name="floor" />
+    <slot name="floor" :chair-id="chair?.challenger.personId ?? null" />
 
     <template v-if="!over">
       <!-- The atom carries the Exchange: the Center, the Chair, the timer and the votes -->
@@ -229,7 +229,9 @@ const nextLabel = computed(() =>
         />
       </div>
       <div v-if="!checkInOpen" class="dr-surrounded__end" :class="{ 'is-over': over }">
-        <button v-if="!over" type="button" @click="endPrompt">End this Prompt</button>
+        <button v-if="!over" type="button" class="danger" @click="endPrompt">
+          End this Prompt
+        </button>
         <button v-else class="primary" type="button" @click="send({ type: 'advance' })">
           {{ nextLabel }}
         </button>
