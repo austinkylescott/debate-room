@@ -1,0 +1,61 @@
+/* The Stage: a Surrounded Round (SurroundedStage). The atom above carries the Exchange
+   (atoms.css); here are the line that explains it, your part, and the Host's controls. */
+
+/* One line under the atom: who's who, what an Exchange is, how it ends. */
+.dr-surrounded__line {
+  max-width: 34rem;
+  margin: 0 auto 16px;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.dr-surrounded__yours {
+  margin-bottom: 16px;
+}
+
+/* The Host's controls, the most used first. Ending the Prompt stands apart under a hairline,
+   so it's never pressed for "End this Exchange", and it asks first. */
+.dr-surrounded__host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.dr-surrounded__end {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.dr-surrounded__end.is-over {
+  display: block;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* How the last Exchange ended, while the Chair stands open: a plain line, never an alarm. */
+.dr-surrounded__ended {
+  margin: 0 auto 4px;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* The vote names the Challenger whole, cut with an ellipsis if it must (Whole-Name Rule);
+   the full name is in the button's title and its accessible name. */
+button.dr-surrounded__vote {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+
+.dr-surrounded__vote-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

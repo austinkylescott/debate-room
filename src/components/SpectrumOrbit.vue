@@ -35,7 +35,7 @@ import { useDrawsRings, useRowMarks } from "../lib/floorRings";
 import { useDiagram } from "../lib/useDiagram";
 import type { Mood } from "../room/mood";
 import { nearestNotch, SPECTRUM_NOTCHES } from "../room/spectrum";
-import Electron from "./Electron.vue";
+import PeopleCluster from "./PeopleCluster.vue";
 import AtomElectron from "./AtomElectron.vue";
 
 const props = defineProps<{
@@ -368,23 +368,18 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
     </p>
 
     <!-- An open orbit too full for name pills lists its people instead -->
-    <div v-if="listed" class="dr-orbit__list">
-      <p class="dr-orbit__list-title">
-        {{ listed.label }} <span class="dr-orbit__count">{{ listed.count }}</span>
-      </p>
-      <ul class="people">
-        <li v-for="person in listed.people" :key="person.personId" :class="{ you: person.you }">
-          <Electron
-            :name="person.nickname"
-            size="sm"
-            layout="row"
-            :pole="listed.index < 2 ? 'disagree' : listed.index > 2 ? 'agree' : null"
-            :mood="moods[person.personId] ?? null"
-            :you="person.you"
-            v-bind="rowMarks(person.personId)"
-          />
-        </li>
-      </ul>
-    </div>
+    <PeopleCluster
+      v-if="listed"
+      class="dr-orbit__list"
+      :title="listed.label"
+      :people="
+        listed.people.map((person) => ({
+          ...person,
+          pole: listed!.index < 2 ? 'disagree' : listed!.index > 2 ? 'agree' : null,
+        }))
+      "
+      :moods="moods"
+      :marks="rowMarks"
+    />
   </div>
 </template>

@@ -1,6 +1,6 @@
 // Seating people as electrons: evenly round an orbit, or in rows in Middle Ground's bowl.
 import { describe, expect, it } from "vite-plus/test";
-import { type Point, seatsInRows, seatsOnOrbit } from "./atoms";
+import { bowlRows, type Point, seatsInRows, seatsOnOrbit } from "./atoms";
 
 const R = 13;
 const apart = (seats: Point[]) => {
@@ -37,6 +37,34 @@ describe("seats on an orbit", () => {
     expect(seats).not.toContainEqual(extra);
   });
 
+  it("keeps a gap in the orbit clear when given an arc, however many people", () => {
+    // The top quarter stays clear: everyone sits on the arc from upper right round to upper left.
+    const gap = Math.PI / 2;
+    for (let count = 1; count <= 40; count++) {
+      const { seats, extra } = seatsOnOrbit(
+        { x: 0, y: 0 },
+        166,
+        112,
+        count,
+        R,
+        -Math.PI / 2 + gap / 2,
+        2 * Math.PI - gap,
+      );
+      const all = extra ? [...seats, extra] : seats;
+      if (all.length > 1) expect(apart(all)).toBeGreaterThan(2 * R + 2);
+      for (const seat of all) {
+        const angle = Math.atan2(seat.y / 112, seat.x / 166);
+        expect(Math.abs(angle + Math.PI / 2)).toBeGreaterThanOrEqual(gap / 2 - 0.01);
+      }
+    }
+  });
+
+  it("seats one person on an arc at its middle", () => {
+    const { seats } = seatsOnOrbit({ x: 0, y: 0 }, 50, 50, 1, R, 0, Math.PI);
+    expect(seats[0].x).toBeCloseTo(0, 0);
+    expect(seats[0].y).toBeCloseTo(50, 0);
+  });
+
   it("seats nobody for nobody", () => {
     expect(seatsOnOrbit({ x: 0, y: 0 }, 54, 54, 0, R)).toEqual({
       seats: [],
@@ -68,5 +96,34 @@ describe("seats in the bowl", () => {
     const { seats, overflow, extra } = seatsInRows(100, rows, 20, R);
     expect(extra).not.toBeNull();
     expect(seats.length + overflow).toBe(20);
+  });
+});
+
+describe("rows inside the bowl", () => {
+  const bowl = { x: 179, y: 196, radius: 80 };
+
+  it("keeps every electron wholly inside the bowl, clear of its rim and its curve", () => {
+    for (let count = 1; count <= 20; count++) {
+      const { seats, extra } = seatsInRows(bowl.x, bowlRows(bowl, R), count, R);
+      for (const seat of extra ? [...seats, extra] : seats) {
+        expect(seat.y - R).toBeGreaterThan(bowl.y);
+        expect(Math.hypot(seat.x - bowl.x, seat.y - bowl.y) + R).toBeLessThan(bowl.radius);
+      }
+    }
+  });
+
+  it("can start lower in the bowl, still wholly inside it", () => {
+    const rows = bowlRows(bowl, R, bowl.radius * 0.4);
+    expect(rows[0].y).toBe(bowl.y + 32);
+    const { seats } = seatsInRows(bowl.x, rows, 6, R);
+    for (const seat of seats) {
+      expect(Math.hypot(seat.x - bowl.x, seat.y - bowl.y) + R).toBeLessThan(bowl.radius);
+    }
+  });
+
+  it("seats a handful before standing in a +N", () => {
+    const { seats, extra } = seatsInRows(bowl.x, bowlRows(bowl, R), 7, R);
+    expect(seats).toHaveLength(7);
+    expect(extra).toBeNull();
   });
 });

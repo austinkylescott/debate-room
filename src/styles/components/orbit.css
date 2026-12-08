@@ -179,11 +179,6 @@ button.dr-orbit__button:active:not(:disabled) {
   margin-top: 8px;
 }
 
-.dr-orbit__list-title {
-  margin: 0 0 6px;
-  font: 600 13px var(--font-body);
-}
-
 /* The status row above the orbit: the Revealed pill and who's locked in. */
 .dr-stage-status {
   display: flex;

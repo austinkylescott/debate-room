@@ -1,0 +1,73 @@
+/*
+ * One cluster's people by name, under a diagram (PeopleCluster.vue): the Spectrum orbit's
+ * full-orbit list and Middle Ground's names on tap. Each person is a small row electron
+ * (electron.css) on a raised pill, wrapping; names whole or cut with an ellipsis, never a stub.
+ */
+.dr-cluster {
+  display: grid;
+  gap: 6px;
+}
+
+.dr-cluster__title {
+  margin: 0;
+  font: 600 13px var(--font-body);
+}
+
+.dr-cluster__count {
+  margin-left: 4px;
+  font: 400 15px var(--font-display);
+  color: var(--ink);
+}
+
+.dr-cluster__people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 6px;
+  margin: 0;
+  /* Room for the YOU badge above a disc (electron.css). */
+  padding: 6px 0 0;
+  list-style: none;
+}
+
+.dr-cluster__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline-end: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  box-shadow: var(--edge-quiet);
+}
+
+.dr-cluster__person.is-you {
+  box-shadow: var(--edge);
+}
+
+.dr-cluster__person > .dr-electron {
+  min-width: 0;
+  padding-block: 4px;
+}
+
+/* At most about 14 characters of name, then an ellipsis (the full name is in `title`). */
+.dr-cluster__person .dr-electron__name {
+  max-width: 14ch;
+}
+
+.dr-cluster__tick {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dr-cluster__empty {
+  margin: 0;
+  color: var(--muted);
+  font: 500 12px var(--font-body);
+}

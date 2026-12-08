@@ -16,6 +16,7 @@ import {
 import { SCREENS } from "../gauntlet/harness/screens.ts";
 import type { RoundSetup } from "../../src/room/lineup.ts";
 import { FLOOR_TIMER_MIN_SECONDS } from "../../src/room/floor.ts";
+import { MIN_EXCHANGE_SECONDS } from "../../src/room/lineup.ts";
 import { PIN_MAX_FAILURES } from "../../src/room/room.ts";
 
 export interface Surface {
@@ -875,6 +876,92 @@ const extra: Surface[] = [
         ),
       );
       await openRoom(page, room, "host");
+      return room;
+    },
+  },
+  {
+    // The Chair stands open after Ada was voted out (#113): the dashed seat and its "Open"
+    // pill, and the line saying how the last Exchange ended. Seen by Kiki, a Challenger.
+    id: "55-surrounded-voted-out-open-chair",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus, grace, dev, kiki] = await join(room, [
+        "Ada",
+        "Linus",
+        "Grace",
+        "Dev",
+        "Kiki",
+      ]);
+      await startRound(room, { format: "surrounded", centerId: linus.personId });
+      await ada.act({ type: "take-chair" }, (v) =>
+        Boolean(v.stage?.format === "surrounded" && v.stage.surrounded.chair),
+      );
+      await grace.act({ type: "vote-remove", remove: true }, (v) =>
+        Boolean(v.stage?.format === "surrounded" && v.stage.surrounded.chair?.votes.length === 1),
+      );
+      await dev.act({ type: "vote-remove", remove: true }, (v) =>
+        Boolean(
+          v.stage?.format === "surrounded" &&
+          !v.stage.surrounded.chair &&
+          v.stage.surrounded.exchanges.length === 1,
+        ),
+      );
+      await openRoom(page, room, kiki);
+      await expect(page.getByText("Ada was voted out.", { exact: false })).toBeVisible();
+      return room;
+    },
+  },
+  {
+    // An Exchange with 2 of 3 votes to remove the Challenger: the mustard badge beside the
+    // Chair (#113). Seen by Sam, who hasn't voted.
+    id: "56-surrounded-votes",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus, grace, dev, , sam] = await join(room, [
+        "Ada",
+        "Linus",
+        "Grace",
+        "Dev",
+        "Kiki",
+        "Sam",
+      ]);
+      await startRound(room, { format: "surrounded", centerId: linus.personId });
+      await ada.act({ type: "take-chair" }, (v) =>
+        Boolean(v.stage?.format === "surrounded" && v.stage.surrounded.chair),
+      );
+      for (const [voter, count] of [
+        [grace, 1],
+        [dev, 2],
+      ] as const) {
+        await voter.act({ type: "vote-remove", remove: true }, (v) =>
+          Boolean(
+            v.stage?.format === "surrounded" && v.stage.surrounded.chair?.votes.length === count,
+          ),
+        );
+      }
+      await openRoom(page, room, sam);
+      await expect(page.locator(".dr-atoms__votes-number")).toBeAttached();
+      return room;
+    },
+  },
+  {
+    // The last 10 seconds of an Exchange: the timer's stripe on the bond turns ink (#113).
+    // The shortest Exchange the Lineup allows, opened once fewer than 10 seconds are left.
+    id: "57-surrounded-low-time",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus, grace] = await join(room, ["Ada", "Linus", "Grace"]);
+      await startRound(room, {
+        format: "surrounded",
+        centerId: linus.personId,
+        exchangeSeconds: MIN_EXCHANGE_SECONDS,
+      });
+      await ada.act({ type: "take-chair" }, (v) =>
+        Boolean(v.stage?.format === "surrounded" && v.stage.surrounded.chair),
+      );
+      await page.waitForTimeout((MIN_EXCHANGE_SECONDS - 9) * 1000);
+      await openRoom(page, room, grace);
+      await expect(page.locator(".dr-atoms__clock.is-low")).toBeVisible();
       return room;
     },
   },
