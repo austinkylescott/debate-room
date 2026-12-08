@@ -203,6 +203,18 @@ describe("after the reveal", () => {
     expect(hint).toBeGreaterThan(control);
   });
 
+  it("reads your position one way, in ink, once revealed: the notch's star and the thumb", async () => {
+    await stageFor("positioning", "participant");
+    // While you place it, your notch's star is the spark.
+    expect(document.querySelectorAll(".dr-orbit__star")).toHaveLength(1);
+    expect(document.querySelectorAll(".dr-orbit__star.is-revealed")).toHaveLength(0);
+    expect(document.querySelector(".spectrum.is-revealed")).toBeNull();
+    document.body.innerHTML = "";
+    await stageFor("revealed", "participant");
+    expect(document.querySelectorAll(".dr-orbit__star.is-revealed")).toHaveLength(1);
+    expect(document.querySelector(".spectrum.is-revealed")).not.toBeNull();
+  });
+
   it("lets the Host give the Floor from Who to call on in one tap", async () => {
     const { wrapper, sent } = await stageFor("revealed", "host");
     // Kiki changed her mind (Neutral to Disagree); Ada and Linus are furthest apart.
