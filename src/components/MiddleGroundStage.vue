@@ -175,7 +175,7 @@ const advanceLabel = computed(() => {
           <p class="muted">You joined mid-Prompt: you'll be in from the next one.</p>
         </template>
         <template v-else-if="middle.step === 'choosing' && canChoose">
-          <p>Do you step into the middle? Nobody sees your choice until the reveal.</p>
+          <p>Do you step into the middle? Your choice stays hidden until the reveal.</p>
           <div class="pair">
             <button class="primary" type="button" @click="choose(true)">
               Step into the middle

@@ -117,6 +117,18 @@ describe("the Middle Ground Stage before the reveal, for someone Playing", () =>
     expect(wrapper.text()).not.toMatch(/stepped into|stepping in|staying|in the middle:/i);
     expect(wrapper.find(".dr-mg__burst").exists()).toBe(false);
   });
+
+  it("asks whether to step in, saying the choice stays hidden until the reveal", async () => {
+    const view = choosing();
+    view.middleGround.yours = { side: 0, playing: true, inMiddle: null };
+    const wrapper = mount(MiddleGroundStage, {
+      props: { stage: view, isHost: false, personId: "p0" },
+    });
+    await settle();
+    expect(wrapper.text()).toContain(
+      "Do you step into the middle? Your choice stays hidden until the reveal.",
+    );
+  });
 });
 
 /** Applies a Middle Ground rule, failing the test on a refusal. */

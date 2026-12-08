@@ -119,7 +119,7 @@ const sideOf12 = (marks: (personId: string) => ReturnType<ReturnType<typeof floo
       people: Array.from({ length: 12 }, (_, i) => ({
         personId: `p${i}`,
         nickname: `p${i}`,
-        side: 0,
+        side: 0 as const,
         playing: true,
         chosen: false,
         inMiddle: null,
