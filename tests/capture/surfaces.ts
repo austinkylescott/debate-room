@@ -6,6 +6,7 @@ import { expect, type Page, type WebSocketRoute } from "@playwright/test";
 import { openRoom } from "../gauntlet/harness/browser.ts";
 import {
   createRoom,
+  crowdOnOneNotch,
   DEFAULT_PROMPTS,
   join,
   planRound,
@@ -645,6 +646,16 @@ const extra: Surface[] = [
     async open(page, baseURL) {
       const { room, ada } = await afterFirstRound(baseURL);
       await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    // Six on Strongly Agree: the crowd leaves the labels no room beside the notch, so the
+    // hairline atom at the arc's centre gives way (and the arc and the notch still show).
+    id: "35b-spectrum-strongly-crowd",
+    async open(page, baseURL) {
+      const { room, people } = await crowdOnOneNotch(baseURL, 6, 100);
+      await openRoom(page, room, people[0]);
       return room;
     },
   },
