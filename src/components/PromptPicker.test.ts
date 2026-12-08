@@ -58,7 +58,7 @@ describe("writing your own", () => {
     expect(document.activeElement).toBe(field);
   });
 
-  it("makes Forget an ink link, so a field's error keeps the screen's one pink", async () => {
+  it("makes Forget an ink link, so a field's error keeps the one pink", async () => {
     customPrompts.value = ["Cereal is a soup"];
     const wrapper = picker([]);
     await writeYourOwn(wrapper);

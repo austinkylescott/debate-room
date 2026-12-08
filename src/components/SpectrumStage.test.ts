@@ -175,7 +175,7 @@ describe("before the reveal", () => {
   it("opens with its Format and place as a sentence-case line, not an eyebrow", async () => {
     await stageFor("positioning", "participant");
     expect(document.querySelector(".eyebrow")).toBeNull();
-    expect(document.querySelector(".dr-stage-meta")?.textContent).toMatch(
+    expect(document.querySelector(".dr-stage-meta")?.textContent?.trim()).toMatch(
       /^Spectrum · Prompt \d+ of \d+$/,
     );
   });
