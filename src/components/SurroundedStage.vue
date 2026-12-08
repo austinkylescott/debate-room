@@ -111,7 +111,9 @@ const nextLabel = computed(() =>
 
 <template>
   <section class="card stage">
-    <p class="eyebrow">Surrounded · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}</p>
+    <p class="dr-stage-meta">
+      Surrounded · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}
+    </p>
     <PromptAmoeba
       :prompt="stage.prompt"
       :round-id="stage.roundId"

@@ -51,10 +51,8 @@ describe("other rules", () => {
     expect(falsePositive("low-contrast", "p.label")).toBeUndefined();
   });
 
-  it("tags a kicker above a heading only on p.eyebrow", () => {
-    expect(falsePositive("kicker-above-heading", "p.eyebrow")).toMatch(/house pattern/);
-    expect(falsePositive("kicker-above-heading", "header > p.eyebrow")).toMatch(/house pattern/);
-    expect(falsePositive("kicker-above-heading", "p.eyebrow > span")).toBeUndefined();
+  it("never tags a kicker above a heading: no Stage has an eyebrow any more", () => {
+    expect(falsePositive("kicker-above-heading", "p.eyebrow")).toBeUndefined();
     expect(falsePositive("kicker-above-heading", "p.lede")).toBeUndefined();
   });
 

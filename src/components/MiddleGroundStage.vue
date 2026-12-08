@@ -103,7 +103,7 @@ const advanceLabel = computed(() => {
 
 <template>
   <section class="card stage dr-mg-stage">
-    <p class="eyebrow">
+    <p class="dr-stage-meta">
       Middle Ground · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}
     </p>
     <PromptAmoeba

@@ -58,6 +58,15 @@ describe("writing your own", () => {
     expect(document.activeElement).toBe(field);
   });
 
+  it("makes Forget an ink link, so a field's error keeps the screen's one pink", async () => {
+    customPrompts.value = ["Cereal is a soup"];
+    const wrapper = picker([]);
+    await writeYourOwn(wrapper);
+    const forget = document.querySelector('[aria-label="Forget “Cereal is a soup”"]')!;
+    expect(forget.classList.contains("link")).toBe(true);
+    expect(forget.classList.contains("danger")).toBe(false);
+  });
+
   it("marks a saved Prompt already in the Round as Added, and can still forget it", async () => {
     customPrompts.value = ["Cereal is a soup", "Naps are a hobby"];
     const wrapper = picker(["Cereal is a soup"]);
