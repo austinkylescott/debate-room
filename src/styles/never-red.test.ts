@@ -1,6 +1,7 @@
 // Never-Red (DESIGN.md): nothing reads as red in either theme, and a screen carries at most one
 // pink. Light spicy is a pink-rose, not crimson, and a field's own error is ink.
 import { describe, expect, it } from "vite-plus/test";
+import roomPage from "../pages/RoomPage.vue?raw";
 import css from "./tokens.css?raw";
 import fieldCss from "./components/field.css?raw";
 
@@ -43,15 +44,19 @@ describe("Never-Red in the light theme", () => {
     }
   });
 
-  it("a field's error is ink, so the one pink stays free", () => {
+  it("a field's error is spicy, edge and message", () => {
     const message = fieldCss
       .match(/\.field__error \{[^}]*\}/g)
       ?.find((rule) => /color:/.test(rule));
-    expect(message).toContain("color: var(--ink)");
-    expect(fieldCss).not.toMatch(/aria-invalid[^{]*\{[^}]*--spicy/);
+    expect(message).toContain("color: var(--spicy)");
+    expect(fieldCss).toMatch(/\[aria-invalid="true"\] \{[^}]*border-color: var\(--spicy\)/);
   });
 
   it("a focused invalid field lets the focus ring lead", () => {
     expect(fieldCss).toMatch(/\[aria-invalid="true"\]:focus-visible \{/);
+  });
+
+  it("Cancel the Room is an ink link, leaving the pink to a field's error", () => {
+    expect(roomPage).toMatch(/<button type="button" class="link" @click="cancelRoom">/);
   });
 });

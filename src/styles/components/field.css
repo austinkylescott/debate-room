@@ -75,18 +75,19 @@ textarea {
   border-color: var(--ink);
 }
 
-/* A field's error is ink: a heavier ink edge and the ink message with its icon below. Pink
-   stays for the screen's one destructive action (Never-Red, one pink per screen). The padding
-   gives back the extra 1px so the text doesn't shift. While the field has focus, the focus ring
-   leads and the edge goes back to its quiet width, so the two never stack as a double ring. */
+/* A field's error is the pink-rose spicy: a heavier edge, and the message with its icon below
+   (never red; AA on every ground). The padding gives back the extra 1px so the text doesn't
+   shift. While the field has focus, the focus ring leads and the edge goes back to the quiet
+   ink one, so the pink never sits inside the ring as a double ring; the message still shows. */
 :is(input, select, textarea)[aria-invalid="true"] {
   border-width: 3px;
-  border-color: var(--ink);
+  border-color: var(--spicy);
   padding-inline: 15px;
 }
 
 :is(input, select, textarea)[aria-invalid="true"]:focus-visible {
   border-width: 2px;
+  border-color: var(--ink);
   padding-inline: 16px;
 }
 
@@ -119,7 +120,7 @@ textarea {
   gap: 6px;
   align-items: baseline;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--spicy);
   text-wrap: pretty;
 }
 
