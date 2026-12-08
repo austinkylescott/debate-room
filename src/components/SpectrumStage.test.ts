@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { provideFloorRings } from "../lib/floorRings";
 import type { FloorView, StageView } from "../room/room";
 import { type SpectrumPrompt, viewSpectrum } from "../room/spectrum";
+import tagCss from "../styles/components/tag.css?raw";
 import SpectrumStage from "./SpectrumStage.vue";
 
 afterEach(() => {
@@ -170,6 +171,22 @@ describe("before the reveal", () => {
       expect(document.body.textContent).toBe(text);
     });
   }
+
+  it("opens with its Format and place as a sentence-case line, not an eyebrow", async () => {
+    await stageFor("positioning", "participant");
+    expect(document.querySelector(".eyebrow")).toBeNull();
+    expect(document.querySelector(".dr-stage-meta")?.textContent?.trim()).toMatch(
+      /^Spectrum · Prompt \d+ of \d+$/,
+    );
+  });
+
+  it("marks who has locked in with a neutral pill, never the Agree pole's gold", async () => {
+    await stageFor("positioning", "participant");
+    const pill = [...document.querySelectorAll(".tag")].find((t) => t.textContent === "Locked in");
+    expect(pill).toBeDefined();
+    expect(tagCss).toMatch(/\n\.tag \{[^}]*background: transparent;[^}]*color: var\(--ink\)/);
+    expect(tagCss.match(/\n\.tag \{[^}]*\}/)?.[0]).not.toMatch(/mustard|agree/);
+  });
 
   it("tells someone Playing their place stays hidden, as the control's description", async () => {
     await stageFor("positioning", "participant");

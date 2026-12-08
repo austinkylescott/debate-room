@@ -230,7 +230,7 @@ async function addWritten() {
             </button>
             <button
               type="button"
-              class="link danger"
+              class="link"
               :aria-label="`Forget “${text}”`"
               @click="forgetCustomPrompt(text)"
             >

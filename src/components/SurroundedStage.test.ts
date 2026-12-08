@@ -61,6 +61,14 @@ describe("the Surrounded Stage", () => {
     expect(wrapper.find('[role="timer"]').attributes("aria-label")).toMatch(/^Exchange time:/);
   });
 
+  it("opens with its Format and place as a sentence-case line, not an eyebrow", () => {
+    const wrapper = mount(SurroundedStage, {
+      props: { stage: stageWith(true), isHost: false, personId: "p3" },
+    });
+    expect(wrapper.find(".eyebrow").exists()).toBe(false);
+    expect(wrapper.get(".dr-stage-meta").text()).toMatch(/^Surrounded · Prompt 1 of \d+$/);
+  });
+
   it("explains the Center, the Chair and how an Exchange ends", () => {
     const wrapper = mount(SurroundedStage, {
       props: { stage: stageWith(true), isHost: false, personId: "p3" },

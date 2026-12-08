@@ -47,8 +47,8 @@
 
 .dr-notch-row__key {
   margin: 0 0 var(--space-2);
-  color: var(--muted);
-  font: 600 13px/16px var(--font-body);
+  color: var(--ink);
+  font: 600 14px/20px var(--font-body);
 }
 
 .dr-notch-row__notches {

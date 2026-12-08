@@ -184,7 +184,9 @@ function percent(position: number) {
 
 <template>
   <section class="card stage">
-    <p class="eyebrow">Spectrum · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}</p>
+    <p class="dr-stage-meta">
+      Spectrum · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}
+    </p>
     <PromptAmoeba
       :prompt="stage.prompt"
       :round-id="stage.roundId"

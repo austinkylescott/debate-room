@@ -153,13 +153,11 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.75rem;
-  font-weight: 700;
+/* A Stage's Format and place in the Round: sentence case, no kicker (DESIGN.md). */
+.dr-stage-meta {
+  margin: 0 0 var(--space-1);
   color: var(--muted);
-  margin-bottom: 4px;
+  font: 600 14px/20px var(--font-body);
 }
 
 .small {

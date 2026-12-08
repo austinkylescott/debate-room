@@ -2,6 +2,7 @@
 // pink. Light spicy is a pink-rose, not crimson, and a field's own error is ink.
 import { describe, expect, it } from "vite-plus/test";
 import roomPage from "../pages/RoomPage.vue?raw";
+import promptPicker from "../components/PromptPicker.vue?raw";
 import css from "./tokens.css?raw";
 import fieldCss from "./components/field.css?raw";
 
@@ -58,5 +59,10 @@ describe("Never-Red in the light theme", () => {
 
   it("Cancel the Room is an ink link, leaving the pink to a field's error", () => {
     expect(roomPage).toMatch(/<button type="button" class="link" @click="cancelRoom">/);
+  });
+
+  it("a saved Prompt's Forget is an ink link too", () => {
+    expect(promptPicker).not.toMatch(/class="link danger"/);
+    expect(promptPicker).toMatch(/class="link"\s+:aria-label="`Forget/);
   });
 });

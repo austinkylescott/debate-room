@@ -107,6 +107,15 @@ describe("the Middle Ground Stage before the reveal, for someone Playing", () =>
     expect(wrapper.find(".dr-mg__names").text()).toContain("Cat people");
   });
 
+  it("opens with its Format and place as a sentence-case line, not an eyebrow", async () => {
+    const wrapper = mount(MiddleGroundStage, {
+      props: { stage: choosing(), isHost: false, personId: "p0" },
+    });
+    await settle();
+    expect(wrapper.find(".eyebrow").exists()).toBe(false);
+    expect(wrapper.get(".dr-stage-meta").text()).toMatch(/^Middle Ground · Prompt \d+ of \d+$/);
+  });
+
   it("closes the bowl under a dashed lid and shows only how many have chosen", async () => {
     const wrapper = mount(MiddleGroundStage, {
       props: { stage: choosing(), isHost: false, personId: "p0" },

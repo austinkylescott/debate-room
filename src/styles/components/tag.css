@@ -133,7 +133,9 @@
  * Legacy .tag: still used by SpectrumStage, MiddleGroundStage and FloorPanel, which move to
  * .dr-tag when their own components (Electron, Timer, the Stages) are restyled. Same pill as
  * .dr-tag, but it may still wrap (their rows haven't been made to fit yet). The fills are the
- * spec's: mustard highlight, muted outline, spicy outline for errors.
+ * spec's: an ink outline (gold is the Agree pole, the Host pill and the Floor kidney, so these
+ * recap pills, "Locked in" and "Changed their mind", are neutral), a muted outline, a spicy
+ * outline for errors.
  */
 .tag {
   display: inline-flex;
@@ -141,15 +143,15 @@
   min-height: 28px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  background: var(--mustard);
-  box-shadow: inset 0 0 0 1.5px var(--on-agree);
-  color: var(--on-agree);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  color: var(--ink);
   font: 600 13px/1.2 var(--font-body);
 }
 
 .tag.subtle {
   background: transparent;
-  color: var(--ink);
+  color: var(--muted);
   box-shadow: var(--edge);
 }
 

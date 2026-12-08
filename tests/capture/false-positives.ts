@@ -54,8 +54,6 @@ export function falsePositive(rule: string, selector: string, facts: PageFacts =
     return "DESIGN.md lift: the flat offset is the house shadow";
   if (rule === "low-contrast" && facts.overSvgFill)
     return "text sits over an SVG shape fill the detector can't see, and passes AA against it";
-  if (rule === "kicker-above-heading" && lastCompound(selector) === "p.eyebrow")
-    return "p.eyebrow above a heading is the house pattern";
   return undefined;
 }
 
