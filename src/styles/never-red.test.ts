@@ -43,7 +43,7 @@ describe("Never-Red in the light theme", () => {
     }
   });
 
-  it("a field's error is ink, so the screen's one pink stays free", () => {
+  it("a field's error is ink, so the one pink stays free", () => {
     const message = fieldCss
       .match(/\.field__error \{[^}]*\}/g)
       ?.find((rule) => /color:/.test(rule));
