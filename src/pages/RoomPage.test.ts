@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 // A visitor at the Room's door: joining checks the nickname in the page and shows it's
 // waiting on the Room, and the Host PIN form hands focus back to "I'm the Host" on Back.
+// jsdom gaps UI SDK's disclosures need when they close (getAnimations).
+import "../lib/testing/jsdom";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { nextTick, ref, shallowRef } from "vue";
@@ -50,6 +52,8 @@ const liveVisitorView: View = {
   roundUnderWay: null,
   stage: null,
   nextRoundId: null,
+  upNext: null,
+  roundsPlayed: 0,
   floor: null,
   seesRecap: false,
   expiresAt: Date.UTC(2026, 11, 6),
@@ -475,5 +479,238 @@ describe("the Floor between Rounds", () => {
       expect(field.text()).toContain("1 minute");
       wrapper.unmount();
     }
+  });
+});
+
+describe("the Waiting Room between Rounds", () => {
+  const people = [
+    { id: "host", nickname: "Robin", isHost: true, isCoHost: false },
+    { id: "p1", nickname: "Ada", isHost: false, isCoHost: false },
+    { id: "p2", nickname: "Grace Hopper", isHost: false, isCoHost: false },
+    { id: "p3", nickname: "Linus", isHost: false, isCoHost: false },
+  ];
+  const spectators = [{ id: "s1", nickname: "Margaret", isHost: false, isCoHost: false }];
+  const lineup = [
+    {
+      id: "r1",
+      setup: { format: "spectrum" as const },
+      prompts: [{ id: "q1", text: "Pineapple belongs on pizza", surprise: false }],
+    },
+  ];
+  const waiting = (you: View["you"], over: Partial<View> = {}): View => ({
+    ...liveVisitorView,
+    you,
+    capacity: { joined: 3, limit: 50 },
+    spectatorCapacity: { joined: 1, limit: 25 },
+    waitingRoom: { people, spectators },
+    upNext: { number: 1, format: "spectrum" },
+    floor: { holders: [], raisedHands: [], timerSeconds: null },
+    seesRecap: true,
+    ...over,
+  });
+  const ada: View["you"] = { role: "participant", personId: "p1", nickname: "Ada" };
+  const robin: View["you"] = { role: "host", personId: "host", nickname: "Robin" };
+  const asHost = (over: Partial<View> = {}) =>
+    waiting(robin, { runsRoom: true, lineup, nextRoundId: "r1", ...over });
+  const open = async (view: View) => {
+    room.view.value = view;
+    const wrapper = mount(RoomPage, { props: { roomId: "dwqrm6w4s7" }, attachTo: document.body });
+    await settle();
+    return wrapper;
+  };
+  const headings = (wrapper: Awaited<ReturnType<typeof open>>) =>
+    wrapper.findAll("h1, h2").map((h) => h.text().replace(/\s+/g, " "));
+
+  it("shows every role what's up next, in the green room's calm centre", async () => {
+    for (const you of [ada, robin, { role: "spectator", personId: "s1", nickname: "Margaret" }]) {
+      const wrapper = await open(
+        waiting(you as View["you"], { upNext: { number: 2, format: "middle-ground" } }),
+      );
+      const centre = wrapper.get(".dr-green-room__calm").text().replace(/\s+/g, " ");
+      expect(centre).toBe("Up next Round 2 Middle Ground");
+      wrapper.unmount();
+    }
+  });
+
+  it("says No Rounds left when the Lineup has none to play", async () => {
+    const wrapper = await open(waiting(ada, { upNext: null, roundsPlayed: 2 }));
+    expect(wrapper.get(".dr-green-room__calm").text()).toBe("No Rounds left");
+    expect(wrapper.text()).toContain("You're in. That's every Round so far");
+  });
+
+  it("keeps a Participant's status line in step with the Rounds played", async () => {
+    let wrapper = await open(waiting(ada));
+    expect(wrapper.get(".dr-youre-in").text()).toContain("start the first Round soon");
+    wrapper.unmount();
+    wrapper = await open(
+      waiting(ada, { roundsPlayed: 1, upNext: { number: 2, format: "middle-ground" } }),
+    );
+    expect(wrapper.get(".dr-youre-in").text()).toContain("start Round 2 soon");
+  });
+
+  it("counts the people it lists, the Host included", async () => {
+    const wrapper = await open(waiting(ada));
+    expect(headings(wrapper)).toContain("Waiting Room 4 in · 1 watching");
+    expect(wrapper.findAll(".waiting-room li")).toHaveLength(5);
+  });
+
+  it("orders the Host's page for getting people in before Round 1: invite, people, Up next", async () => {
+    const wrapper = await open(asHost());
+    expect(headings(wrapper).slice(0, 3)).toEqual([
+      "Invite your friends",
+      "Waiting Room 4 in · 1 watching",
+      "Up next: Round 1",
+    ]);
+    expect(wrapper.text()).toContain("4 in · 1 watching · you're not Playing");
+  });
+
+  it("lists everyone once on the Host's page", async () => {
+    const wrapper = await open(asHost());
+    const names = wrapper.findAll(".dr-electron__name").map((n) => n.text());
+    expect(names.filter((n) => n === "Ada")).toHaveLength(1);
+  });
+
+  it("leads with Start once a Round has been played, saying only what's new, the invite folded away", async () => {
+    const wrapper = await open(
+      asHost({ roundsPlayed: 1, upNext: { number: 2, format: "spectrum" } }),
+    );
+    expect(headings(wrapper)[0]).toBe("Start Round 2");
+    expect(wrapper.get(".dr-up-next__who").text()).toBe("Spectrum · 1 Prompt · you're not Playing");
+    expect(wrapper.get(".dr-up-next").text()).not.toContain("4 in");
+    expect(button(wrapper, "Invite your friends").attributes("aria-expanded")).toBe("false");
+  });
+
+  it("asks for the speaking timer before Start the Round", async () => {
+    const wrapper = await open(asHost());
+    const card = wrapper.get(".dr-up-next").element;
+    const timer = card.querySelector(".dr-up-next__timer")!;
+    const start = [...card.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Start"),
+    )!;
+    expect(timer.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows the whole Room code to read, spells it out to screen readers, and the whole link", async () => {
+    const wrapper = await open(asHost());
+    const code = wrapper.get(".dr-invite__code");
+    expect(code.get('[aria-hidden="true"]').text()).toBe("dwqrm 6w4s7");
+    expect(code.get(".sr-only").text()).toBe("Room code d w q r m 6 w 4 s 7");
+    expect(wrapper.get(".dr-invite__link").text()).toMatch(/\/r\/dwqrm6w4s7$/);
+  });
+
+  it("says politely that the link was copied, without the button's name changing too", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    announced.mockClear();
+    try {
+      const wrapper = await open(asHost());
+      await button(wrapper, /^Copy link$/).trigger("click");
+      await settle();
+      expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/r\/dwqrm6w4s7$/));
+      const copied = announced.mock.calls.filter(([text]) => text === "Invite link copied.");
+      expect(copied).toHaveLength(1);
+      expect(copied[0]?.[1]?.priority).not.toBe("assertive");
+      expect(button(wrapper, /^Copy link$/).exists()).toBe(true);
+      expect(wrapper.get(".dr-invite__copied").attributes("aria-hidden")).toBe("true");
+    } finally {
+      Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  it("keeps a half-typed Participant limit while Room settings is folded and unfolded", async () => {
+    const wrapper = await open(asHost());
+    const trigger = () => button(wrapper, "Room settings");
+    await trigger().trigger("click");
+    await settle();
+    await wrapper.get(".inline-form input").setValue("12");
+    await trigger().trigger("click");
+    await settle();
+    await trigger().trigger("click");
+    await settle();
+    expect((wrapper.get(".inline-form input").element as HTMLInputElement).value).toBe("12");
+  });
+
+  it("names both limits in Room settings", async () => {
+    const wrapper = await open(asHost());
+    await button(wrapper, "Room settings").trigger("click");
+    await settle();
+    const text = wrapper.text().replace(/\s+/g, " ");
+    expect(text).toContain("3 of 50 Participant places taken");
+    expect(text).toContain("1 of 25 Spectator places taken");
+  });
+
+  it("opens the Lineup by itself when no Round is left, and leaves it closed if the Host closes it", async () => {
+    const wrapper = await open(asHost());
+    const lineup = () => button(wrapper, /^\s*Lineup\s*$/);
+    expect(lineup().attributes("aria-expanded")).toBe("false");
+
+    room.view.value = asHost({ nextRoundId: null, upNext: null, roundsPlayed: 1 });
+    await settle();
+    expect(lineup().attributes("aria-expanded")).toBe("true");
+
+    await lineup().trigger("click");
+    await settle();
+    room.view.value = asHost({ nextRoundId: null, upNext: null, roundsPlayed: 1, expiresAt: 1 });
+    await settle();
+    expect(lineup().attributes("aria-expanded")).toBe("false");
+  });
+
+  it("puts the Floor after the Waiting Room, so a Participant's page starts at its h1", async () => {
+    const floor = {
+      holders: [],
+      raisedHands: [{ personId: "p2", nickname: "Grace Hopper" }],
+      timerSeconds: null,
+    };
+    const wrapper = await open(waiting(ada, { floor }));
+    expect(wrapper.find("h1, h2").text()).toMatch(/^Waiting Room/);
+    expect(wrapper.find(".dr-floor").exists()).toBe(true);
+  });
+
+  it("keeps Recap so far out of the Waiting Room until a Prompt has been revealed", async () => {
+    room.recap.value = [
+      { at: 1, type: "person-joined", personId: "p1", nickname: "Ada", as: "participant" },
+    ] as never;
+    try {
+      const wrapper = await open(waiting(ada));
+      expect(wrapper.text()).not.toContain("Recap so far");
+    } finally {
+      room.recap.value = null;
+    }
+  });
+
+  it("offers Share only where the platform has a share sheet, and shares the invite", async () => {
+    let wrapper = await open(asHost());
+    expect(wrapper.findAll("button").some((b) => b.text() === "Share")).toBe(false);
+    wrapper.unmount();
+
+    const share = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    try {
+      wrapper = await open(asHost());
+      await button(wrapper, /^Share$/).trigger("click");
+      expect(share).toHaveBeenCalledWith(
+        expect.objectContaining({ url: expect.stringMatching(/\/r\/dwqrm6w4s7$/) }),
+      );
+    } finally {
+      Reflect.deleteProperty(navigator, "share");
+    }
+  });
+
+  it("puts a Co-Host's own card first, then the people", async () => {
+    const wrapper = await open(
+      waiting(ada, {
+        runsRoom: true,
+        coHost: { playingNextRound: true },
+        lineup,
+        nextRoundId: "r1",
+      }),
+    );
+    expect(headings(wrapper).slice(0, 2)).toEqual([
+      "Up next: Round 1",
+      "Waiting Room 4 in · 1 watching",
+    ]);
+    expect(wrapper.find(".eyebrow").exists()).toBe(false);
+    expect(wrapper.get(".dr-up-next").text()).toContain("You're a Co-Host");
+    expect(wrapper.get(".dr-up-next").text()).toContain("I'm Playing the next Round");
   });
 });

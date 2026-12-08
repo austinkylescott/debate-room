@@ -1,20 +1,72 @@
-/* InviteCard: the invite link and its QR code. */
+/*
+ * InviteCard: the QR code on its plate, then the Room code to read aloud, the whole invite
+ * link and its actions. Side by side once there's room for both; stacked on a phone, the
+ * plate a little smaller so the code and Copy stay on the first screen.
+ */
 
-.invite {
+.dr-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+/* The plate: a raised well round the QR, which brings its own light quiet zone, so it scans
+   in either theme. */
+.dr-invite__plate {
+  flex: none;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg) 8px;
+  background: var(--raised);
+  box-shadow: var(--edge);
+}
+
+.dr-invite__qr {
+  display: block;
+  width: 184px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.dr-invite__words {
+  flex: 1 1 16rem;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+.dr-invite__label {
+  margin: 0;
+  font: 600 13px/16px var(--font-body);
+  color: var(--muted);
+}
+
+/* The Room code, whole and big enough to read out: two groups of five, in the title face. */
+.dr-invite__code {
+  margin: var(--space-1) 0 var(--space-3);
+  font: 400 28px/32px var(--font-display);
+  letter-spacing: 0.06em;
+  word-spacing: 0.3em;
+  color: var(--ink);
+}
+
+/* The whole link, never cut off: it breaks anywhere rather than run out of the card. */
+.dr-invite__link {
+  margin: var(--space-1) 0 var(--space-3);
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.dr-invite__copied {
+  font: 600 13px/16px var(--font-body);
+  color: var(--muted);
+}
+
+.dr-invite__actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-}
-
-.invite .field {
-  width: 100%;
-}
-
-/* The QR image brings its own light quiet zone, so it scans in either theme. */
-.qr {
-  width: 240px;
-  max-width: 100%;
-  height: auto;
-  border-radius: 10px;
+  gap: var(--space-2);
+  margin: 0;
 }

@@ -153,6 +153,38 @@
   fill: var(--raised);
 }
 
+/* The varying fills, for people whose colour only tells them apart (the green room). */
+.dr-atom-electron__disc.is-mustard {
+  fill: var(--mustard);
+}
+.dr-atom-electron__disc.is-teal {
+  fill: var(--teal);
+}
+.dr-atom-electron__disc.is-avocado {
+  fill: var(--avocado);
+}
+.dr-atom-electron__disc.is-sky {
+  fill: var(--sky);
+}
+.dr-atom-electron__initials.is-mustard {
+  fill: var(--on-mustard);
+}
+.dr-atom-electron__initials.is-teal {
+  fill: var(--on-teal);
+}
+.dr-atom-electron__initials.is-avocado {
+  fill: var(--on-avocado);
+}
+.dr-atom-electron__initials.is-sky {
+  fill: var(--on-sky);
+}
+
+/* A Spectator: a dashed outline, as on their Electron in a list. */
+.dr-atom-electron__disc.is-spectator {
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
 /* Before the reveal, seen only by a Host who isn't Playing: a dashed outline, as on Electron. */
 .dr-atom-electron__disc.is-peek {
   stroke-dasharray: 3 3;
