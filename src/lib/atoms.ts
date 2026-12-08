@@ -94,10 +94,12 @@ export function seatsInRows(
 export function bowlRows(
   bowl: Point & { radius: number },
   radius: number,
+  /** How far below the rim the first row sits, at least clear of it. */
+  from = radius + GAP,
 ): { y: number; width: number }[] {
   const reach = bowl.radius - radius - GAP;
   const rows: { y: number; width: number }[] = [];
-  for (let depth = radius + GAP; depth < reach; depth += 2 * radius + GAP) {
+  for (let depth = Math.max(from, radius + GAP); depth < reach; depth += 2 * radius + GAP) {
     const half = Math.sqrt(reach ** 2 - depth ** 2);
     rows.push({ y: bowl.y + depth, width: 2 * half + 2 * radius });
   }

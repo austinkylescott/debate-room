@@ -5,7 +5,15 @@
 import { settle } from "../lib/testing/jsdom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import type { MiddleGroundPersonView, MiddleGroundView } from "../room/middle-ground";
+import {
+  chooseMiddle,
+  pickSide,
+  startMiddleGround,
+  viewMiddleGround,
+  type MiddleGround,
+  type MiddleGroundPersonView,
+  type MiddleGroundView,
+} from "../room/middle-ground";
 import type { StageView } from "../room/room";
 import MiddleGroundStage from "./MiddleGroundStage.vue";
 
@@ -99,30 +107,84 @@ describe("the Middle Ground Stage before the reveal, for someone Playing", () =>
     expect(wrapper.find(".dr-mg__names").text()).toContain("Cat people");
   });
 
-  it("closes the bowl under the dashed shell and shows only how many have chosen", async () => {
+  it("closes the bowl under a dashed lid and shows only how many have chosen", async () => {
     const wrapper = mount(MiddleGroundStage, {
       props: { stage: choosing(), isHost: false, personId: "p0" },
     });
     await settle();
-    expect(wrapper.find(".dr-mg__shell").exists()).toBe(true);
+    expect(wrapper.find(".dr-mg__lid").exists()).toBe(true);
     expect(wrapper.text()).toContain("3 of 4 have chosen");
     expect(wrapper.text()).not.toMatch(/stepped into|stepping in|staying|in the middle:/i);
     expect(wrapper.find(".dr-mg__burst").exists()).toBe(false);
   });
+});
 
-  it("is the same picture whichever way anyone chose, so the choices can't be read off it", async () => {
-    // The view hides every choice from someone Playing: here it differs only in Ada's own.
-    const html = async (inMiddle: boolean) => {
-      const view = choosing();
-      view.middleGround.yours = { side: 0, playing: true, inMiddle };
-      const wrapper = mount(MiddleGroundStage, {
-        props: { stage: view, isHost: false, personId: "p0" },
-      });
-      await settle();
-      return wrapper.find(".dr-mg").html();
-    };
-    expect(await html(true)).toBe(await html(false));
-  });
+/** Applies a Middle Ground rule, failing the test on a refusal. */
+function apply(outcome: { middleGround: MiddleGround } | { rejection: { message: string } }) {
+  if ("rejection" in outcome) throw new Error(outcome.rejection.message);
+  return outcome.middleGround;
+}
+
+/**
+ * The Room before the reveal: Ada, Linus, Grace and Theo Playing, alternating Sides, Ada in the
+ * middle; the others chose `others` (Linus, Grace, Theo). Ivy joined mid-Prompt.
+ */
+function roomBeforeTheReveal(others: [boolean, boolean, boolean]): MiddleGround {
+  let room = startMiddleGround(["Cat people", "Dog people"], ["p0", "p1", "p2", "p3"]);
+  for (const [i, id] of ["p0", "p1", "p2", "p3"].entries()) {
+    room = apply(pickSide(room, id, i % 2));
+  }
+  room = apply(chooseMiddle(room, "p0", true));
+  for (const [i, id] of ["p1", "p2", "p3"].entries()) {
+    room = apply(chooseMiddle(room, id, others[i]));
+  }
+  return room;
+}
+
+const ROLES = {
+  "someone Playing": { personId: "p0", isSpectator: false },
+  "a Spectator": { personId: null, isSpectator: true },
+  "someone who joined mid-Prompt": { personId: "p9", isSpectator: false },
+} as const;
+
+describe("before the reveal, whichever way the others chose", () => {
+  const nicknames = new Map(
+    ["Ada", "Linus", "Grace", "Theo", "Ivy"].map((n, i) => [`p${i === 4 ? 9 : i}`, n]),
+  );
+
+  for (const [role, viewer] of Object.entries(ROLES)) {
+    it(`shows ${role} exactly the same Stage, names and labels`, async () => {
+      const render = async (others: [boolean, boolean, boolean]) => {
+        const middleGround = viewMiddleGround(
+          roomBeforeTheReveal(others),
+          { personId: viewer.personId, seesHidden: false },
+          ["p0", "p1", "p2", "p3", "p9"],
+          nicknames,
+        );
+        const view = stage({});
+        view.middleGround = middleGround;
+        view.playing = viewer.personId === "p0";
+        const wrapper = mount(MiddleGroundStage, {
+          props: {
+            stage: view,
+            isHost: false,
+            personId: viewer.personId ?? "spectator",
+            isSpectator: viewer.isSpectator,
+          },
+        });
+        await settle();
+        const labels = wrapper.findAll("[aria-label]").map((e) => e.attributes("aria-label"));
+        const html = wrapper.html();
+        wrapper.unmount();
+        return { html, labels };
+      };
+      const one = await render([true, false, true]);
+      const other = await render([false, true, false]);
+      expect(one.labels.length).toBeGreaterThan(0);
+      expect(other.labels).toEqual(one.labels);
+      expect(other.html).toBe(one.html);
+    });
+  }
 });
 
 describe("the reveal", () => {
@@ -134,8 +196,9 @@ describe("the reveal", () => {
     await wrapper.setProps({ stage: revealed() } as never);
     await settle();
     expect(wrapper.find(".dr-mg__burst").exists()).toBe(true);
-    expect(wrapper.find(".dr-mg__shell").exists()).toBe(false);
+    expect(wrapper.find(".dr-mg__lid").exists()).toBe(false);
     expect(wrapper.find(".dr-mg-headline").text()).toBe("2 people stepped into the middle");
+    expect(wrapper.find(".dr-mg-headline").classes()).toContain("is-arriving");
     expect(announce).toHaveBeenCalledWith("Choices are out. 2 people stepped into the middle.");
     expect(targets(wrapper)).toContain("The middle, 2 people: You, Linus");
   });
@@ -146,6 +209,7 @@ describe("the reveal", () => {
     });
     await settle();
     expect(wrapper.find(".dr-mg__burst").exists()).toBe(false);
+    expect(wrapper.find(".dr-mg-headline").classes()).not.toContain("is-arriving");
     expect(announce).not.toHaveBeenCalled();
   });
 });

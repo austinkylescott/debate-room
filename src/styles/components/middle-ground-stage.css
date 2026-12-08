@@ -14,21 +14,27 @@
   margin-bottom: 0;
 }
 
-/* Before the reveal, a dashed shell closes over the bowl: nobody's choice shows, for anyone
-   who may not see it, and the drawing never reads as an empty face. */
-.dr-mg__shell {
-  fill: var(--surface);
-  fill-opacity: 0.7;
+/* Before the reveal, for anyone who may not see choices: a dashed ink lid closes the bowl's
+   flat top and an ink veil lies over it (as on a Surprise Prompt's amoeba), the avocado at
+   full strength under them. Nothing is in it to see, and the drawing never reads as a face. */
+.dr-mg__lid {
   stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 5;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
 }
 
-/* In the shell's calm centre, over its surface fill: ink, never across the dashed edge. */
+.dr-mg__veil {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* In the closed bowl's calm centre, on avocado: its on- token, clear of the lid and the veil. */
 .dr-mg__sealed {
   position: absolute;
   transform: translate(-50%, -50%);
-  color: var(--ink);
+  color: var(--on-avocado);
   font: 600 12px/1.2 var(--font-body);
   text-align: center;
   text-wrap: balance;
@@ -68,12 +74,12 @@ button.dr-mg__target:active:not(:disabled) {
   box-shadow: none;
 }
 
-/* The open atom or bowl: a quiet ink outline round it, so you see which names show. */
+/* The open atom or bowl: a quiet muted outline round it, so you see which names show. */
 button.dr-mg__target[data-pressed] {
   box-shadow: inset 0 0 0 1.5px var(--muted);
 }
 
-/* The reveal: ball-tipped rays rise from behind the bowl once, then go. */
+/* The reveal: ball-tipped rays stand out evenly round the bowl's centre once, then go. */
 .dr-mg__burst {
   stroke: var(--ink);
   stroke-width: 2.5;
@@ -106,69 +112,9 @@ button.dr-mg__target[data-pressed] {
   }
 }
 
-/* The open atom's or bowl's people, by name: whole names, or an ellipsis, never a stub. */
+/* The open atom's or bowl's people (PeopleCluster, people-cluster.css). */
 .dr-mg__names {
-  display: grid;
-  gap: 6px;
   margin-top: 4px;
-}
-
-.dr-mg__names-title {
-  margin: 0;
-  font: 600 13px var(--font-body);
-}
-
-.dr-mg__count {
-  margin-left: 4px;
-  font: 400 15px var(--font-display);
-}
-
-.dr-mg__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dr-mg__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  max-width: 100%;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  background: var(--raised);
-  box-shadow: var(--edge);
-  color: var(--ink);
-  font: 600 13px/1 var(--font-body);
-}
-
-.dr-mg__chip.is-you {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-
-.dr-mg__chip-name {
-  min-width: 0;
-  max-width: 14ch;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.dr-mg__chip-check {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vertical-align: -2px;
 }
 
 .dr-mg__hint {
@@ -189,7 +135,7 @@ button.dr-mg__target[data-pressed] {
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  margin: 8px 0 12px;
+  margin: 8px 0 4px;
 }
 
 .dr-mg-status__count {
@@ -204,6 +150,10 @@ button.dr-mg__target[data-pressed] {
   color: var(--ink);
   font: 400 20px/24px var(--font-display);
   text-wrap: balance;
+}
+
+/* Only as choices come out: never for someone who arrives after the reveal. */
+.dr-mg-headline.is-arriving {
   animation: dr-mg-headline 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -227,14 +177,23 @@ button.dr-mg__target[data-pressed] {
 
 /* The Host's list: one compact row per person, the name whole or ellipsised, never a stub. */
 .dr-mg-roster {
-  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
   gap: 4px;
+  margin: 16px 0 12px;
+  padding: 0;
+  list-style: none;
 }
 
 .dr-mg-roster li {
-  flex-wrap: nowrap;
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding-block: 0;
+  padding: 0 12px 0 8px;
+  border-radius: 10px;
+  /* A read-only row, one layer up from its card (as in people.css). */
+  background: var(--raised);
+  box-shadow: var(--edge-quiet);
 }
 
 /* The name on its own line, whole or ellipsised; where they are under it, beside the disc. */
@@ -264,6 +223,11 @@ button.dr-mg__target[data-pressed] {
   flex: none;
 }
 
+/* The Mood row keeps clear of the button above it. */
+.dr-mg-stage > .dr-moods {
+  margin-top: var(--space-4);
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* A still starburst that fades in and out over 150ms, and a headline that fades in. */
   .dr-mg__burst {
@@ -272,7 +236,7 @@ button.dr-mg__target[data-pressed] {
     animation-timing-function: linear;
   }
 
-  .dr-mg-headline {
+  .dr-mg-headline.is-arriving {
     animation: dr-mg-fade 150ms linear both;
   }
 }

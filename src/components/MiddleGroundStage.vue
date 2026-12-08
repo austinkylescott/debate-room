@@ -102,7 +102,7 @@ const advanceLabel = computed(() => {
 </script>
 
 <template>
-  <section class="card stage">
+  <section class="card stage dr-mg-stage">
     <p class="eyebrow">
       Middle Ground · Prompt {{ stage.promptNumber }} of {{ stage.promptCount }}
     </p>
@@ -127,30 +127,35 @@ const advanceLabel = computed(() => {
         :marks="marks"
         :peeking="peeking"
         :you-id="personId"
-      />
-
-      <!-- Where the Prompt stands, and the Host's next step, right under the drawing -->
-      <div class="dr-mg-status">
-        <p v-if="middle.step === 'choosing'" class="dr-mg-status__count">
-          {{ chosenCount }} of {{ playingCount }} have chosen
-        </p>
-        <p v-else class="dr-mg-headline">{{ headline }}</p>
-        <button
-          v-if="isHost && middle.step === 'choosing'"
-          type="button"
-          @click="emit('send', { type: 'reveal-positions' })"
-        >
-          Reveal now
-        </button>
-        <button
-          v-else-if="isHost && !checkInOpen"
-          class="primary"
-          type="button"
-          @click="emit('send', { type: 'advance' })"
-        >
-          {{ advanceLabel }}
-        </button>
-      </div>
+      >
+        <!-- Where the Prompt stands, and the Host's next step, right under the drawing -->
+        <template #status="{ revealing }">
+          <div class="dr-mg-status">
+            <p v-if="middle.step === 'choosing'" class="dr-mg-status__count">
+              {{ chosenCount }} of {{ playingCount }} have chosen
+            </p>
+            <!-- It arrives with the reveal only, never for someone who comes in after it -->
+            <p v-else class="dr-mg-headline" :class="{ 'is-arriving': revealing }">
+              {{ headline }}
+            </p>
+            <button
+              v-if="isHost && middle.step === 'choosing'"
+              type="button"
+              @click="emit('send', { type: 'reveal-positions' })"
+            >
+              Reveal now
+            </button>
+            <button
+              v-else-if="isHost && !checkInOpen"
+              class="primary"
+              type="button"
+              @click="emit('send', { type: 'advance' })"
+            >
+              {{ advanceLabel }}
+            </button>
+          </div>
+        </template>
+      </MiddleGroundAtoms>
       <p v-if="unsided.length" class="muted small">
         Picking a Side: {{ unsided.map((p) => p.nickname).join(", ") }}
       </p>
@@ -195,7 +200,7 @@ const advanceLabel = computed(() => {
       </p>
 
       <!-- The Host's list: everyone, one compact row each, to move between Sides -->
-      <ul v-if="isHost && middle.people.length" class="people dr-mg-roster">
+      <ul v-if="isHost && middle.people.length" class="dr-mg-roster">
         <li v-for="person in middle.people" :key="person.personId">
           <span class="dr-mg-roster__who">
             <Electron

@@ -13,6 +13,7 @@ import { settle } from "../lib/testing/jsdom";
 import type { FloorView, StageView } from "../room/room";
 import Electron from "./Electron.vue";
 import FloorPanel from "./FloorPanel.vue";
+import MiddleGroundAtoms from "./MiddleGroundAtoms.vue";
 import SpectrumOrbit from "./SpectrumOrbit.vue";
 import SurroundedStage from "./SurroundedStage.vue";
 
@@ -105,6 +106,47 @@ describe("the Floor's rings on a full Spectrum orbit", () => {
     expect(document.querySelectorAll(".dr-orbit .dr-atom-electron__speaking")).toHaveLength(1);
     expect(ringedRows(".dr-floor__also")).toEqual(["p20"]);
     expect(ringedRows(".dr-orbit__list")).toEqual([]);
+  });
+});
+
+// Twelve on the first Side: nine seats round its atom, and a "+3" for p9, p10 and p11.
+const sideOf12 = (marks: (personId: string) => ReturnType<ReturnType<typeof floorMarks>>) =>
+  h(MiddleGroundAtoms, {
+    middle: {
+      sides: ["Cat people", "Dog people"],
+      step: "choosing",
+      choicesVisible: false,
+      people: Array.from({ length: 12 }, (_, i) => ({
+        personId: `p${i}`,
+        nickname: `p${i}`,
+        side: 0,
+        playing: true,
+        chosen: false,
+        inMiddle: null,
+      })),
+      yours: { side: 0, playing: true, inMiddle: null },
+      summary: null,
+    },
+    moods: {},
+    marks,
+    peeking: false,
+    youId: "p0",
+  });
+
+describe("the Floor's rings on Middle Ground's atoms", () => {
+  it("rings a seated holder on the atom only, and a holder in the +N in the names only", async () => {
+    // Someone Playing, not the Host: the names under the drawing are the only list they see.
+    const floor = floorOf("p1", "p11");
+    page(() => sideOf12(floorMarks(floor)));
+    await settle();
+
+    expect(document.querySelectorAll(".dr-atoms .dr-atom-electron__speaking")).toHaveLength(1);
+    expect(ringedRows(".dr-mg__names")).toEqual(["p11"]);
+    const name = (title: string) =>
+      [...document.querySelectorAll(".dr-mg__names .dr-electron")].find(
+        (e) => e.getAttribute("title") === title,
+      )!;
+    expect(name("p1").textContent).toContain("has the Floor");
   });
 });
 

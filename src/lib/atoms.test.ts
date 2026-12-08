@@ -84,6 +84,15 @@ describe("rows inside the bowl", () => {
     }
   });
 
+  it("can start lower in the bowl, still wholly inside it", () => {
+    const rows = bowlRows(bowl, R, bowl.radius * 0.4);
+    expect(rows[0].y).toBe(bowl.y + 32);
+    const { seats } = seatsInRows(bowl.x, rows, 6, R);
+    for (const seat of seats) {
+      expect(Math.hypot(seat.x - bowl.x, seat.y - bowl.y) + R).toBeLessThan(bowl.radius);
+    }
+  });
+
   it("seats a handful before standing in a +N", () => {
     const { seats, extra } = seatsInRows(bowl.x, bowlRows(bowl, R), 7, R);
     expect(seats).toHaveLength(7);
