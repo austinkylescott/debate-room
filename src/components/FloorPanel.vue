@@ -36,6 +36,9 @@ const props = defineProps<{
   fill?: ShapeFill;
   /** Inside a Stage, as its strip under the Prompt; otherwise a card of its own. */
   onStage?: boolean;
+  /** Surrounded: whoever is in the Chair. The atom draws and rings them, so the strip names
+   *  and rings no second chip for them. */
+  chairId?: string | null;
 }>();
 const emit = defineEmits<{ send: [intent: Intent] }>();
 
@@ -50,8 +53,10 @@ const style = computed(() => ({
 const speaker = computed(() => props.floor.holders[0] ?? null);
 // The nucleus rings the speaker, so the Stage's diagrams and seats leave them unringed.
 useDrawsRings(() => (speaker.value ? [speaker.value.personId] : []), { lead: true });
-/** Everyone else with the Floor: named beside the speaker. */
-const others = computed(() => props.floor.holders.slice(1));
+/** Everyone else with the Floor: named beside the speaker (not the Chair, whom the atom shows). */
+const others = computed(() =>
+  props.floor.holders.slice(1).filter((h) => h.personId !== props.chairId),
+);
 // Each of them is ringed here only if no diagram or seat rings them (between Rounds, or a Host
 // who isn't Playing): every holder ringed once, visibly.
 const self = Symbol("floor strip");

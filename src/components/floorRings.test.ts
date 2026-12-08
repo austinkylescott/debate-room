@@ -231,7 +231,10 @@ describe("the Floor's rings on Surrounded", () => {
       h(
         SurroundedStage as Component,
         { stage: surrounded, isHost: false, personId: "p4", floor },
-        { floor: () => h(FloorPanel, { floor, youId: "p4", isHost: false, onStage: true }) },
+        {
+          floor: ({ chairId }: { chairId: string | null }) =>
+            h(FloorPanel, { floor, youId: "p4", isHost: false, onStage: true, chairId }),
+        },
       ),
     );
     await settle();
@@ -251,6 +254,15 @@ describe("the Floor's rings on Surrounded", () => {
     expect(nucleusRings()).toBe(1);
     expect(ringedOnAtom()).toEqual(["p2"]);
     expect(ringedRows(".dr-floor__also")).toEqual([]);
+  });
+
+  it("names no second chip for the Chair on the strip, which the atom shows ringed once", async () => {
+    await stageWith(floorOf("p1", "p2", "host"));
+
+    expect(ringedOnAtom()).toEqual(["p2"]);
+    expect(ringedRows(".dr-floor__also")).toEqual(["host"]);
+    expect(document.querySelectorAll(".dr-floor__also li")).toHaveLength(1);
+    expect(rings()).toHaveLength(3);
   });
 
   it("rings the Center on the atom when the Challenger in the Chair is the speaker", async () => {

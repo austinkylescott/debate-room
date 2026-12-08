@@ -576,8 +576,13 @@ function claimHostWithPin(pin: string) {
               :floor="view.floor"
               @send="send"
             >
-              <template #floor>
-                <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+              <template #floor="{ chairId }">
+                <FloorPanel
+                  v-if="view.floor"
+                  v-bind="floorProps"
+                  :chair-id="chairId"
+                  @send="send"
+                />
               </template>
             </SurroundedStage>
             <HostUpNext
@@ -629,8 +634,8 @@ function claimHostWithPin(pin: string) {
             :is-spectator="view.you.role === 'spectator'"
             @send="send"
           >
-            <template #floor>
-              <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+            <template #floor="{ chairId }">
+              <FloorPanel v-if="view.floor" v-bind="floorProps" :chair-id="chairId" @send="send" />
             </template>
           </SurroundedStage>
           <section v-else-if="view.coHost && view.phase === 'live'" class="dr-card dr-up-next">
