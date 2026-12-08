@@ -142,9 +142,7 @@ const orbits = computed(() =>
       labelAt: label,
       // Before the reveal the labels carry no counts: a "1" by your own notch reads like a tally.
       countLine: props.hidden ? null : label.stacked ? "own" : "after",
-      ringPaths: layout.rings.map((radius, r) =>
-        ringPath(layout.center, radius, r === 1 ? layout.outerArc : null),
-      ),
+      ringPaths: layout.rings.map((_, r) => ringPath(layout, r)),
       reach,
       buttonLabel: orbitLabel(
         i,

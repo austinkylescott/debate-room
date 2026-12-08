@@ -138,12 +138,11 @@ export function layoutOrbit(index: number, count: number, open: boolean): OrbitL
   return { center, rings, seats, overflow, extra, fanned, outerArc };
 }
 
-/** The SVG path of a ring: a full circle, or just its arc from `from` to `to` (radians). */
-export function ringPath(
-  center: Point,
-  radius: number,
-  arc: { from: number; to: number } | null = null,
-): string {
+/** The SVG path of an orbit's ring: the first a full circle, the second only its outward arc. */
+export function ringPath(layout: OrbitLayout, ring: number): string {
+  const { center } = layout;
+  const radius = layout.rings[ring];
+  const arc = ring === 1 ? layout.outerArc : null;
   const at = (angle: number) =>
     `${(center.x + Math.cos(angle) * radius).toFixed(2)},${(center.y + Math.sin(angle) * radius).toFixed(2)}`;
   if (!arc) {
