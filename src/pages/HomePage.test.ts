@@ -47,7 +47,9 @@ describe("Home", () => {
     expect(page.find(".dr-notice--warning").exists()).toBe(false);
     expect(page.find(".dr-emblem--hero").exists()).toBe(false);
     expect(page.findAll("button.primary")).toHaveLength(1);
-    expect(page.find("button.primary").text()).toBe("Go to my Room");
+    expect(page.find("button.primary").text()).toBe("I've saved it, go to my Room");
+    expect(page.find("h1").element).toBe(document.activeElement);
+    expect(page.find("input[readonly]").exists()).toBe(true);
     expect(document.title).toBe("Your Room is ready · Debate Room");
   });
 });

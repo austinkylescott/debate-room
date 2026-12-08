@@ -9,19 +9,17 @@ import ShapeGlyph from "./ShapeGlyph.vue";
 
 <template>
   <div class="dr-home-hero">
-    <svg class="dr-home-hero__accents" viewBox="-150 -80 300 160" aria-hidden="true">
+    <svg class="dr-home-hero__accents" viewBox="-150 -52 300 104" aria-hidden="true">
       <path
         :d="SHAPES.boomerang"
-        transform="translate(-122 -34) rotate(-18) scale(0.4)"
+        transform="translate(-118 -20) rotate(-18) scale(0.34)"
         class="is-boomerang"
       />
-      <path :d="SHAPES.sparkle" transform="translate(-112 42) scale(0.18)" class="is-sparkle" />
-      <circle cx="-134" cy="8" r="3" />
-      <circle cx="-98" cy="-62" r="2.5" />
-      <ShapeGlyph name="badge" fill="sky" :x="122" :y="-30" :size="32" />
-      <path :d="SHAPES.sparkle" transform="translate(116 46) scale(0.14)" class="is-sparkle" />
-      <circle cx="138" cy="10" r="3.5" />
-      <circle cx="104" cy="-64" r="2" />
+      <path :d="SHAPES.sparkle" transform="translate(-104 28) scale(0.18)" class="is-sparkle" />
+      <circle cx="-138" cy="14" r="3" />
+      <ShapeGlyph name="badge" fill="sky" :x="118" :y="-18" :size="30" />
+      <path :d="SHAPES.sparkle" transform="translate(108 30) scale(0.14)" class="is-sparkle" />
+      <circle cx="138" cy="8" r="3.5" />
     </svg>
     <AtomEmblem size="hero" class="dr-home-hero__emblem" />
   </div>

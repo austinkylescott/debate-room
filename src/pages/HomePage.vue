@@ -26,8 +26,8 @@ const error = ref<string | null>(null);
 const errorField = ref<RejectedField | null>(null);
 const fieldError = (field: RejectedField) => (errorField.value === field ? error.value : null);
 const created = ref<{ roomId: string; hostLink: string } | null>(null);
-// The form is gone once the Room is made: focus goes to the heading that replaces it.
 useDocumentTitle(() => (created.value ? "Your Room is ready" : null));
+// The form is gone once the Room is made: focus goes to the heading that replaces it.
 const readyHeading = ref<HTMLHeadingElement | null>(null);
 watch(created, async (room) => {
   if (!room) return;
@@ -77,12 +77,13 @@ async function createRoom() {
       <p class="dr-ready__next">Next: invite people and build your Lineup.</p>
       <!-- No role="alert": focus moves to the heading above, and an alert would talk over it. -->
       <Notice>
-        Keep this Host link private. It's shown once, and it brings you back as the Host on any
-        device. Lost it? Open the invite link and choose "I'm the Host" with your PIN.
+        Copy this Host link and keep it private. It's shown once, and it brings you back as the Host
+        on any device, and into a Room once it has ended. Lost it? Open the invite link and choose
+        "I'm the Host" with your PIN.
       </Notice>
       <CopyField label="Host link" :value="created.hostLink" />
       <button class="primary" type="button" @click="navigate(roomPath(created.roomId))">
-        Go to my Room
+        I've saved it, go to my Room
       </button>
     </section>
 
@@ -95,15 +96,15 @@ async function createRoom() {
       <dl class="dr-home__terms">
         <div class="dr-home__term">
           <dt>Host</dt>
-          <dd>You. You line up the night and start each Round.</dd>
+          <dd>You. You run the night and start each Round.</dd>
         </div>
-        <div class="dr-home__term">
+        <div class="dr-home__term dr-home__term--room">
           <dt>Room</dt>
-          <dd>Where everyone gathers. One link gets people in.</dd>
+          <dd>Where everyone gathers, by one link.</dd>
         </div>
         <div class="dr-home__term">
           <dt>Next</dt>
-          <dd>Invite people and build your Lineup.</dd>
+          <dd>Invite people, build your Lineup.</dd>
         </div>
       </dl>
       <form class="stack" @submit.prevent="createRoom">

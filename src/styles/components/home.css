@@ -11,7 +11,7 @@
   place-items: center;
   width: 100%;
   max-width: 22rem;
-  margin: 0 auto var(--space-2);
+  margin: 0 auto;
 }
 
 .dr-home-hero__accents {
@@ -38,8 +38,11 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* Smaller than the edge states' hero, so the form's button stays on the first screen. */
 .dr-home-hero__emblem {
   position: relative;
+  width: 104px;
+  height: 104px;
 }
 
 /* ---------- The promise and what the words mean ---------- */
@@ -50,15 +53,16 @@
 
 .dr-home__lede {
   margin: 0;
+  text-wrap: balance;
   font-size: 1.0625rem;
 }
 
 .dr-home__terms {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: var(--space-2) 0;
-  padding: var(--space-3) 0;
+  gap: var(--space-1);
+  margin: var(--space-1) 0;
+  padding: var(--space-2) 0;
   border-block: 1px dashed var(--line);
 }
 
@@ -67,6 +71,17 @@
   grid-template-columns: 4rem minmax(0, 1fr);
   column-gap: var(--space-3);
   margin: 0;
+}
+
+/* Beside NightSteps (from 1024px) only Room adds anything; Host and Next are its first step. */
+@media (min-width: 1024px) {
+  .dr-home__term:not(.dr-home__term--room) {
+    display: none;
+  }
+  .dr-home__terms {
+    border-block: 0;
+    padding-block: 0;
+  }
 }
 
 .dr-home__term dt {
@@ -94,7 +109,7 @@
   width: 40px;
   height: 40px;
   fill: none;
-  stroke: var(--on-mustard, var(--ink));
+  stroke: var(--on-mustard);
   stroke-width: 2.4px;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -110,7 +125,8 @@
 }
 
 .dr-ready__next {
-  margin: 0;
+  margin: 0 0 var(--space-2);
+  text-wrap: balance;
   font-size: 1.125rem;
   font-weight: 600;
 }
