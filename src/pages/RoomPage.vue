@@ -8,6 +8,8 @@ import ChoiceRadio from "../components/ChoiceRadio.vue";
 import Disclosure from "../components/Disclosure.vue";
 import EdgeState from "../components/EdgeState.vue";
 import FloorPanel from "../components/FloorPanel.vue";
+import FrontDoor from "../components/FrontDoor.vue";
+import NightSteps from "../components/NightSteps.vue";
 import SpeakingTimerField from "../components/SpeakingTimerField.vue";
 import { ask } from "../lib/ask";
 import InviteCard from "../components/InviteCard.vue";
@@ -35,6 +37,8 @@ import { forgetHostSecret } from "../lib/device";
 import { provideFloorRings } from "../lib/floorRings";
 import { plural } from "../lib/plural";
 import { rejectedField } from "../lib/rejectedField";
+import { useMediaQuery } from "../lib/mediaQuery";
+import { provideMoveState } from "../lib/surviveMove";
 import { inviteUrl, navigate } from "../lib/route";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useRoom } from "../lib/useRoom";
@@ -70,6 +74,9 @@ const hostTrigger = ref<HTMLButtonElement | null>(null);
 /** Asked to join, and waiting on the Room to let this device in or refuse it. */
 const joining = ref(false);
 const hostPlaying = ref(false);
+// What a card in the Room keeps while the window crosses 1024px and moves it to the other
+// zone: a rename in progress, the open menu, focus (lib/surviveMove.ts).
+provideMoveState();
 
 const you = computed(() => view.value?.you);
 const personId = computed(() => (you.value && "personId" in you.value ? you.value.personId : ""));
@@ -100,6 +107,33 @@ const inRoom = computed(() => {
 const firstRoundAhead = computed(
   () => view.value?.phase === "live" && !view.value.stage && view.value.roundsPlayed === 0,
 );
+/** From 1024px the Room is two zones side by side (room-zones.css, DESIGN.md Layout). */
+const laptop = useMediaQuery("(min-width: 1024px)");
+/**
+ * On a laptop, a Participant or Spectator between Rounds (not a Co-Host, who has Up next):
+ * the Waiting Room's green room is the show, so it takes the wide Stage zone.
+ */
+const greenRoomLeads = computed(() => {
+  const v = view.value;
+  if (!laptop.value || !v || !inRoom.value || v.stage) return false;
+  if (v.you.role !== "participant" && v.you.role !== "spectator") return false;
+  return !(v.coHost && v.phase === "live");
+});
+/**
+ * On a laptop, the work of running the Room (the Lineup, Room settings and the live Recap)
+ * sits in the wide Stage zone under Up next or the Stage, rather than as folded pills at the
+ * foot of the people. One placement for the whole night, Planning included, so the Lineup
+ * stays the same instance from Planning into Live.
+ */
+const workInStage = computed(() => laptop.value && Boolean(view.value?.runsRoom));
+/**
+ * The Stage zone stays in view while the side zone scrolls, when it holds a card to act on
+ * rather than the Stage: the Host's or a Co-Host's Up next between Rounds.
+ */
+const stickyStageZone = computed(() => {
+  const v = view.value;
+  return Boolean(v && (v.you.role === "host" || v.coHost) && v.phase === "live" && !v.stage);
+});
 /** Live, between Rounds, with no Round left: the Lineup holds the next thing to do. */
 const lineupNeeded = computed(
   () => view.value?.phase === "live" && !view.value.stage && !view.value.nextRoundId,
@@ -289,28 +323,31 @@ function claimHostWithPin(pin: string) {
 </script>
 
 <template>
-  <EdgeState v-if="edge === 'missing'" motif="shell-empty" heading="Room not found">
-    <p class="dr-edge__lead">Ask whoever sent the link for a fresh one.</p>
-    <p class="muted">
-      This link is for Room <span class="dr-edge__code">{{ roomId }}</span>, which isn't here. It
-      may have a typo, or the Room may have expired: Rooms expire after 7 days without activity.
-    </p>
-    <div class="dr-edge__foot">
+  <!-- The front door: a card, and from 1024px how a night goes beside it (FrontDoor). -->
+  <FrontDoor v-if="edge === 'missing'">
+    <EdgeState motif="shell-empty" heading="Room not found">
+      <p class="dr-edge__lead">Ask whoever sent the link for a fresh one.</p>
       <p class="muted">
-        New to Debate Room? Stage a discussion night with your friends, alongside your own call.
+        This link is for Room <span class="dr-edge__code">{{ roomId }}</span>, which isn't here. It
+        may have a typo, or the Room may have expired: Rooms expire after 7 days without activity.
       </p>
-      <HomeLink>Create a Room</HomeLink>
-    </div>
-  </EdgeState>
+      <div class="dr-edge__foot">
+        <p class="muted">
+          New to Debate Room? Stage a discussion night with your friends, alongside your own call.
+        </p>
+        <HomeLink>Create a Room</HomeLink>
+      </div>
+    </EdgeState>
+  </FrontDoor>
 
-  <EdgeState
-    v-else-if="edge === 'removed'"
-    motif="outside"
-    heading="You've been removed from this Room"
-  >
-    <p>The Host took you out of this Room. You can still start your own and invite your friends.</p>
-    <p class="dr-edge__actions"><HomeLink>Start your own Room</HomeLink></p>
-  </EdgeState>
+  <FrontDoor v-else-if="edge === 'removed'">
+    <EdgeState motif="outside" heading="You've been removed from this Room">
+      <p>
+        The Host took you out of this Room. You can still start your own and invite your friends.
+      </p>
+      <p class="dr-edge__actions"><HomeLink>Start your own Room</HomeLink></p>
+    </EdgeState>
+  </FrontDoor>
 
   <RoomConnecting v-else-if="!view" :status="status" @retry="reconnect" />
 
@@ -319,386 +356,472 @@ function claimHostWithPin(pin: string) {
     <!-- Ended: everyone, whatever their role, sees the Recap. There's no Host PIN form:
          an Ended Room is read-only and the Room refuses a PIN there, even the right one
          (only the Host link still gets the Host back in). -->
-    <template v-if="view.phase === 'ended'">
-      <template v-if="recap">
+    <!-- From 1024px the Recap's end card stays in view on the left while Prompt by Prompt
+         reads beside it. -->
+    <div
+      v-if="view.phase === 'ended'"
+      class="dr-zones dr-zones--recap"
+      :class="{ 'dr-zones--one': !recap }"
+    >
+      <div class="dr-zones__stage dr-zones__stage--sticky">
         <RecapEndCard
+          v-if="recap"
           :room-id="roomId"
           :events="recap"
           :you-id="personId"
           :is-host="view.you.role === 'host'"
           :expires-on="expiresOn"
         />
+        <section v-else class="card">
+          <p><span class="dr-tag">Ended</span></p>
+          <h1>This Room has ended</h1>
+          <p class="muted">Fetching the Recap…</p>
+        </section>
+      </div>
+      <div v-if="recap" class="dr-zones__side">
         <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" />
-      </template>
-      <section v-else class="card">
-        <p><span class="dr-tag">Ended</span></p>
-        <h1>This Room has ended</h1>
-        <p class="muted">Fetching the Recap…</p>
-      </section>
-    </template>
+      </div>
+    </div>
 
-    <!-- Host -->
-    <template v-else-if="view.you.role === 'host'">
-      <section v-if="view.phase === 'planning'" class="card">
-        <p><span class="dr-tag">Planning</span></p>
-        <h1>Your Room isn't open yet</h1>
-        <p>Open it when you're ready for people to join.</p>
-        <button class="primary" type="button" @click="send({ type: 'open-room' })">
-          Open the Room
-        </button>
-        <p class="dr-card__foot dr-card__foot--apart">
-          <span class="muted">Not running it after all?</span>
-          <button type="button" class="link danger" @click="cancelRoom">Cancel the Room</button>
+    <!-- Visitor: not in the Room yet. The front door, like Home. -->
+    <FrontDoor v-else-if="view.you.role === 'visitor'">
+      <section class="card">
+        <template v-if="hostFormOpen">
+          <h1>Take back Host control</h1>
+          <HostPinForm
+            :rejection="rejection"
+            :online="status === 'open'"
+            @submit="claimHostWithPin"
+            @back="closeHostForm"
+          />
+        </template>
+        <template v-else-if="view.phase === 'planning'">
+          <LineupPreview :rounds="view.preview ?? []" :host="view.visitorHost" />
+        </template>
+        <div v-else-if="view.phase === 'live'" class="dr-join">
+          <div class="dr-join__welcome">
+            <JoinAtom
+              :host="view.visitorHost ?? ''"
+              :joined="view.capacity.joined"
+              :nickname="roomFull ? '' : nickname"
+              :open="!roomFull"
+            >
+              <h1 class="dr-join__title">You're invited to a Debate Room</h1>
+            </JoinAtom>
+            <p class="dr-join__lead">
+              <template v-if="view.visitorHost">
+                <strong class="dr-join__host">{{ view.visitorHost }}</strong> is hosting
+              </template>
+              <template v-else>This is</template>
+              a discussion show for friends on a call. {{ whoIsIn }}
+            </p>
+            <p class="dr-join__round">
+              <ShapeIcon
+                v-if="view.roundUnderWay"
+                :name="FORMAT_GLYPH[view.roundUnderWay.format]"
+                :fill="shapeFill(view.roundUnderWay.number, { pinkOnScreen: true })"
+                :size="32"
+              />
+              <span v-if="view.roundUnderWay">
+                <strong>
+                  Round {{ view.roundUnderWay.number }} ·
+                  {{ FORMAT_NAMES[view.roundUnderWay.format] }}
+                </strong>
+                is under way.
+                <template v-if="roomFull"><!-- The wait below says what's next. --></template>
+                <template v-else-if="participantsFull"
+                  >Join as a Spectator to watch it now.</template
+                >
+                <template v-else>
+                  Watch it now, or join as a Participant and take part from the next Prompt.
+                </template>
+              </span>
+              <span v-else>
+                No Round is under way right now.
+                <template v-if="!roomFull">
+                  Join, and you'll wait for the next one in the Waiting Room.
+                </template>
+              </span>
+            </p>
+          </div>
+
+          <div v-if="roomFull" class="dr-join__act dr-join__wait">
+            <h2 ref="waitHeading" tabindex="-1">The Room is full right now</h2>
+            <p>
+              Every place is taken, for Participants and Spectators alike. Keep this page open: when
+              someone leaves, you can join from here.
+            </p>
+            <PulseLine>Watching for a place to open…</PulseLine>
+          </div>
+          <form v-else ref="joinForm" class="dr-join__act stack" @submit.prevent="join">
+            <Notice v-if="participantsFull" tone="warning">
+              The Participant places are all taken, but you can watch as a Spectator.
+            </Notice>
+            <NicknameField v-model="nickname" :error="fieldError('nickname')" />
+            <fieldset class="join-as">
+              <legend :id="joinAsLegend" class="field__label">Join as</legend>
+              <RadioGroup
+                :value="joinAs"
+                class="choices"
+                :aria-labelledby="joinAsLegend"
+                @value-change="setJoinAs"
+              >
+                <ChoiceRadio value="participant" :disabled="participantsFull">
+                  Participant
+                  <template #hint>
+                    Take a position on each Prompt ·
+                    <span class="dr-join__count">
+                      {{ view.capacity.joined }} of {{ view.capacity.limit }} joined
+                    </span>
+                  </template>
+                </ChoiceRadio>
+                <ChoiceRadio value="spectator" :disabled="spectatorsFull">
+                  Spectator
+                  <template #hint>
+                    Watch the Stage and share your Mood ·
+                    <span class="dr-join__count">
+                      {{ view.spectatorCapacity.joined }} of
+                      {{ view.spectatorCapacity.limit }} watching
+                    </span>
+                  </template>
+                </ChoiceRadio>
+              </RadioGroup>
+            </fieldset>
+            <p v-if="rejection && fieldRejected !== 'nickname'" class="error" role="alert">
+              {{ rejection.message }}
+            </p>
+            <BusyButton
+              class="primary"
+              type="submit"
+              :busy="joining"
+              busy-label="Joining the Room…"
+            >
+              Join
+            </BusyButton>
+          </form>
+        </div>
+
+        <p v-if="!hostFormOpen" class="dr-card__foot">
+          <span class="muted">Created this Room?</span>
+          <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
+            I'm the Host
+          </button>
         </p>
       </section>
-      <template v-else>
-        <SpectrumStage
-          v-if="view.stage?.format === 'spectrum'"
-          :stage="view.stage"
-          is-host
-          :person-id="personId"
-          :floor="view.floor"
-          @send="send"
-        >
-          <template #floor>
-            <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
-          </template>
-        </SpectrumStage>
-        <MiddleGroundStage
-          v-else-if="view.stage?.format === 'middle-ground'"
-          :stage="view.stage"
-          is-host
-          :person-id="personId"
-          :floor="view.floor"
-          @send="send"
-        >
-          <template #floor>
-            <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
-          </template>
-        </MiddleGroundStage>
-        <SurroundedStage
-          v-else-if="view.stage?.format === 'surrounded'"
-          :stage="view.stage"
-          is-host
-          :person-id="personId"
-          :floor="view.floor"
-          @send="send"
-        >
-          <template #floor>
-            <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
-          </template>
-        </SurroundedStage>
-        <!-- Between Rounds. Before the first, the page is ordered for getting people in: the
-             invite, then who's here, then Up next. After it, Up next leads and the invite
-             folds away. -->
-        <template v-else-if="view.phase === 'live'">
-          <section v-if="firstRoundAhead" class="dr-card">
-            <p><span class="dr-tag dr-tag--live">Live</span></p>
-            <h1>Invite your friends</h1>
-            <InviteCard :room-id="roomId" :url="inviteUrl(roomId)" />
+      <Notice v-if="rejection && !rejectionInline" tone="error" role="alert">
+        {{ rejection.message }}
+      </Notice>
+    </FrontDoor>
+
+    <!-- In the Room. From 1024px two zones (room-zones.css): the Stage zone, wide on the left,
+         and the side zone beside it. Under 1024px they are one column, Stage zone first. A few
+         things sit in a different zone on a laptop (useMediaQuery), so the page is never
+         reordered by CSS: the DOM order is the reading order at every width. -->
+    <div v-else class="dr-zones" :class="{ 'dr-zones--on-stage': Boolean(view.stage) }">
+      <!-- A refusal that belongs to no field. On a laptop it spans both zones, above them; on a
+           phone it follows the page, as it always has. -->
+      <Notice
+        v-if="laptop && rejection && !rejectionInline"
+        class="dr-zones__notice"
+        tone="error"
+        role="alert"
+      >
+        {{ rejection.message }}
+      </Notice>
+      <div class="dr-zones__stage" :class="{ 'dr-zones__stage--sticky': stickyStageZone }">
+        <!-- Host -->
+        <template v-if="view.you.role === 'host'">
+          <section v-if="view.phase === 'planning'" class="card">
+            <p><span class="dr-tag">Planning</span></p>
+            <h1>Your Room isn't open yet</h1>
+            <p>Open it when you're ready for people to join.</p>
+            <button class="primary" type="button" @click="send({ type: 'open-room' })">
+              Open the Room
+            </button>
+            <p class="dr-card__foot dr-card__foot--apart">
+              <span class="muted">Not running it after all?</span>
+              <button type="button" class="link danger" @click="cancelRoom">Cancel the Room</button>
+            </p>
           </section>
-          <HostUpNext
-            v-else
-            v-model:playing="hostPlaying"
-            :view="view"
-            :next="nextRound"
+          <template v-else>
+            <SpectrumStage
+              v-if="view.stage?.format === 'spectrum'"
+              :stage="view.stage"
+              is-host
+              :person-id="personId"
+              :floor="view.floor"
+              @send="send"
+            >
+              <template #floor>
+                <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+              </template>
+            </SpectrumStage>
+            <MiddleGroundStage
+              v-else-if="view.stage?.format === 'middle-ground'"
+              :stage="view.stage"
+              is-host
+              :person-id="personId"
+              :floor="view.floor"
+              @send="send"
+            >
+              <template #floor>
+                <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+              </template>
+            </MiddleGroundStage>
+            <SurroundedStage
+              v-else-if="view.stage?.format === 'surrounded'"
+              :stage="view.stage"
+              is-host
+              :person-id="personId"
+              :floor="view.floor"
+              @send="send"
+            >
+              <template #floor>
+                <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+              </template>
+            </SurroundedStage>
+            <HostUpNext
+              v-else-if="view.phase === 'live' && (laptop || !firstRoundAhead)"
+              v-model:playing="hostPlaying"
+              :view="view"
+              :next="nextRound"
+              :person-id="personId"
+              :heading-level="firstRoundAhead && !laptop ? 'h2' : 'h1'"
+              @send="send"
+            />
+          </template>
+        </template>
+
+        <!-- Participant or Spectator: the Stage, while a Round is being played -->
+        <template v-else>
+          <SpectrumStage
+            v-if="view.stage?.format === 'spectrum'"
+            :stage="view.stage"
+            :is-host="view.runsRoom"
             :person-id="personId"
-            heading-level="h1"
+            :floor="view.floor"
+            :is-spectator="view.you.role === 'spectator'"
             @send="send"
-          />
+          >
+            <template #floor>
+              <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+            </template>
+          </SpectrumStage>
+          <MiddleGroundStage
+            v-else-if="view.stage?.format === 'middle-ground'"
+            :stage="view.stage"
+            :is-host="view.runsRoom"
+            :person-id="personId"
+            :floor="view.floor"
+            :is-spectator="view.you.role === 'spectator'"
+            @send="send"
+          >
+            <template #floor>
+              <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+            </template>
+          </MiddleGroundStage>
+          <SurroundedStage
+            v-else-if="view.stage?.format === 'surrounded'"
+            :stage="view.stage"
+            :is-host="view.runsRoom"
+            :person-id="personId"
+            :floor="view.floor"
+            :is-spectator="view.you.role === 'spectator'"
+            @send="send"
+          >
+            <template #floor>
+              <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
+            </template>
+          </SurroundedStage>
+          <section v-else-if="view.coHost && view.phase === 'live'" class="dr-card dr-up-next">
+            <h1 v-if="nextRound">Up next: Round {{ nextRound.number }}</h1>
+            <h1 v-else>No Rounds left to play</h1>
+            <p v-if="nextRound">
+              {{ FORMAT_NAMES[nextRound.round.setup.format] }} · You're a Co-Host: the Host starts
+              the Round.
+            </p>
+            <p v-else>You're a Co-Host: add a Round in the Lineup below to keep going.</p>
+            <ChoiceCheckbox
+              :checked="view.coHost.playingNextRound"
+              @update:checked="(playing: boolean) => send({ type: 'set-playing', playing })"
+            >
+              I'm Playing the next Round
+            </ChoiceCheckbox>
+            <p class="muted small">
+              If you're not Playing, you'll see where people are leaning before the reveal.
+            </p>
+            <SpeakingTimerField
+              v-if="view.floor"
+              class="dr-up-next__timer"
+              :seconds="view.floor.timerSeconds"
+              @send="send"
+            />
+            <p class="dr-card__foot">
+              <button type="button" class="link" @click="send({ type: 'step-down' })">
+                Step down as Co-Host
+              </button>
+            </p>
+          </section>
+          <!-- Between Rounds the Waiting Room's green room is the show: on a laptop it takes the
+               wide zone. -->
           <WaitingRoomCard
-            v-if="inRoom"
+            v-else-if="inRoom && laptop"
             :view="inRoom"
             :person-id="personId"
-            heading-level="h2"
+            :heading-level="'h1'"
             :rename-error="renameError"
             @send="send"
           />
-          <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
-          <HostUpNext
-            v-if="firstRoundAhead"
-            v-model:playing="hostPlaying"
-            :view="view"
-            :next="nextRound"
-            :person-id="personId"
-            heading-level="h2"
-            @send="send"
-          />
         </template>
+        <!-- On a laptop the Floor between Rounds sits under the card it belongs with; on a
+             phone it follows the people (below). -->
+        <FloorPanel v-if="floorBetweenRounds && laptop" v-bind="floorProps" @send="send" />
+
+        <!-- The work of running the Room, on a laptop (the same things sit in the side zone on a
+             phone, below): one Lineup for the whole night, so a half-made draft survives Open the
+             Room. -->
+        <template v-if="workInStage">
+          <Disclosure
+            v-if="view.lineup"
+            label="Lineup"
+            :open-when="lineupNeeded"
+            :pinned-open="view.phase === 'planning'"
+            keep-mounted
+          >
+            <LineupEditor
+              :rounds="view.lineup"
+              :people="view.waitingRoom?.people ?? []"
+              @send="send"
+            />
+          </Disclosure>
+          <template v-if="view.you.role === 'host'">
+            <RoomSettings
+              v-if="view.phase === 'planning'"
+              titled
+              :capacity="view.capacity"
+              :spectator-capacity="view.spectatorCapacity"
+              :error="fieldError('limit')"
+              :live="false"
+              @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
+            />
+            <Disclosure v-else label="Room settings" keep-mounted>
+              <RoomSettings
+                :capacity="view.capacity"
+                :spectator-capacity="view.spectatorCapacity"
+                :error="fieldError('limit')"
+                live
+                @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
+                @end-room="endRoom"
+              />
+            </Disclosure>
+          </template>
+          <Disclosure v-if="view.phase === 'live' && recap && recapHasPlay" label="Recap so far">
+            <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
+          </Disclosure>
+        </template>
+      </div>
+
+      <div class="dr-zones__side">
+        <!-- Host, Live, before the first Round: the page is ordered for getting people in. -->
+        <section v-if="view.you.role === 'host' && firstRoundAhead" class="dr-card">
+          <p><span class="dr-tag dr-tag--live">Live</span></p>
+          <component :is="laptop ? 'h2' : 'h1'">Invite your friends</component>
+          <InviteCard :room-id="roomId" :url="inviteUrl(roomId)" />
+        </section>
         <WaitingRoomCard
-          v-if="view.stage && inRoom"
+          v-if="inRoom && view.phase !== 'planning' && !greenRoomLeads"
           :view="inRoom"
           :person-id="personId"
-          heading-level="h2"
+          :heading-level="
+            view.you.role === 'host' || view.stage || (view.coHost && view.phase === 'live')
+              ? 'h2'
+              : 'h1'
+          "
           :rename-error="renameError"
           @send="send"
         />
-        <Disclosure v-if="view.phase === 'live' && !firstRoundAhead" label="Invite your friends">
-          <InviteCard :room-id="roomId" :url="inviteUrl(roomId)" />
-        </Disclosure>
-      </template>
-
-      <!-- In Planning the Lineup is the job, so it stays open there; once the Room is
-           Live it folds away under the people, open only when no Round is left. -->
-      <LineupEditor
-        v-if="view.lineup && view.phase === 'planning'"
-        :rounds="view.lineup"
-        :people="view.waitingRoom?.people ?? []"
-        @send="send"
-      />
-      <Disclosure v-else-if="view.lineup" label="Lineup" :open-when="lineupNeeded" keep-mounted>
-        <LineupEditor :rounds="view.lineup" :people="view.waitingRoom?.people ?? []" @send="send" />
-      </Disclosure>
-
-      <RoomSettings
-        v-if="view.phase === 'planning'"
-        titled
-        :capacity="view.capacity"
-        :spectator-capacity="view.spectatorCapacity"
-        :error="fieldError('limit')"
-        :live="false"
-        @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
-      />
-      <Disclosure v-else label="Room settings" keep-mounted>
-        <RoomSettings
-          :capacity="view.capacity"
-          :spectator-capacity="view.spectatorCapacity"
-          :error="fieldError('limit')"
-          live
-          @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
-          @end-room="endRoom"
-        />
-      </Disclosure>
-      <WaitingRoomCard
-        v-if="view.phase === 'planning' && inRoom"
-        :view="inRoom"
-        :person-id="personId"
-        heading-level="h2"
-        :rename-error="renameError"
-        @send="send"
-      />
-    </template>
-
-    <!-- Participant or Spectator: the Stage, while a Round is being played, and the Floor -->
-    <template v-else-if="view.you.role === 'participant' || view.you.role === 'spectator'">
-      <!-- A Co-Host gets the controls for running Rounds -->
-      <SpectrumStage
-        v-if="view.stage?.format === 'spectrum'"
-        :stage="view.stage"
-        :is-host="view.runsRoom"
-        :person-id="personId"
-        :floor="view.floor"
-        :is-spectator="view.you.role === 'spectator'"
-        @send="send"
-      >
-        <template #floor>
-          <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
-        </template>
-      </SpectrumStage>
-      <MiddleGroundStage
-        v-else-if="view.stage?.format === 'middle-ground'"
-        :stage="view.stage"
-        :is-host="view.runsRoom"
-        :person-id="personId"
-        :floor="view.floor"
-        :is-spectator="view.you.role === 'spectator'"
-        @send="send"
-      >
-        <template #floor>
-          <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
-        </template>
-      </MiddleGroundStage>
-      <SurroundedStage
-        v-else-if="view.stage?.format === 'surrounded'"
-        :stage="view.stage"
-        :is-host="view.runsRoom"
-        :person-id="personId"
-        :floor="view.floor"
-        :is-spectator="view.you.role === 'spectator'"
-        @send="send"
-      >
-        <template #floor>
-          <FloorPanel v-if="view.floor" v-bind="floorProps" @send="send" />
-        </template>
-      </SurroundedStage>
-      <!-- A Co-Host's own card leads between Rounds, then the people. -->
-      <section v-else-if="view.coHost && view.phase === 'live'" class="dr-card dr-up-next">
-        <h1 v-if="nextRound">Up next: Round {{ nextRound.number }}</h1>
-        <h1 v-else>No Rounds left to play</h1>
-        <p v-if="nextRound">
-          {{ FORMAT_NAMES[nextRound.round.setup.format] }} · You're a Co-Host: the Host starts the
-          Round.
-        </p>
-        <p v-else>You're a Co-Host: add a Round in the Lineup below to keep going.</p>
-        <ChoiceCheckbox
-          :checked="view.coHost.playingNextRound"
-          @update:checked="(playing: boolean) => send({ type: 'set-playing', playing })"
-        >
-          I'm Playing the next Round
-        </ChoiceCheckbox>
-        <p class="muted small">
-          If you're not Playing, you'll see where people are leaning before the reveal.
-        </p>
-        <SpeakingTimerField
-          v-if="view.floor"
-          class="dr-up-next__timer"
-          :seconds="view.floor.timerSeconds"
+        <FloorPanel v-if="floorBetweenRounds && !laptop" v-bind="floorProps" @send="send" />
+        <HostUpNext
+          v-if="view.you.role === 'host' && firstRoundAhead && !laptop"
+          v-model:playing="hostPlaying"
+          :view="view"
+          :next="nextRound"
+          :person-id="personId"
+          heading-level="h2"
           @send="send"
         />
-        <p class="dr-card__foot">
+        <Disclosure
+          v-if="view.you.role === 'host' && view.phase === 'live' && !firstRoundAhead"
+          label="Invite your friends"
+        >
+          <InviteCard :room-id="roomId" :url="inviteUrl(roomId)" />
+        </Disclosure>
+
+        <!-- One Lineup for the whole night, so a half-made draft survives Open the Room: while
+             Planning it's the job, shown open with no trigger; once Live it folds away under the
+             people, open only when no Round is left. -->
+        <Disclosure
+          v-if="view.lineup && !workInStage"
+          label="Lineup"
+          :open-when="lineupNeeded"
+          :pinned-open="view.phase === 'planning'"
+          keep-mounted
+        >
+          <LineupEditor
+            :rounds="view.lineup"
+            :people="view.waitingRoom?.people ?? []"
+            @send="send"
+          />
+        </Disclosure>
+
+        <template v-if="view.you.role === 'host' && !workInStage">
+          <RoomSettings
+            v-if="view.phase === 'planning'"
+            titled
+            :capacity="view.capacity"
+            :spectator-capacity="view.spectatorCapacity"
+            :error="fieldError('limit')"
+            :live="false"
+            @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
+          />
+          <Disclosure v-else label="Room settings" keep-mounted>
+            <RoomSettings
+              :capacity="view.capacity"
+              :spectator-capacity="view.spectatorCapacity"
+              :error="fieldError('limit')"
+              live
+              @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
+              @end-room="endRoom"
+            />
+          </Disclosure>
+        </template>
+        <!-- While Planning the Waiting Room comes last: the Lineup is the job. -->
+        <WaitingRoomCard
+          v-if="view.phase === 'planning' && inRoom"
+          :view="inRoom"
+          :person-id="personId"
+          :heading-level="'h2'"
+          :rename-error="renameError"
+          @send="send"
+        />
+        <p v-if="view.coHost && view.stage">
           <button type="button" class="link" @click="send({ type: 'step-down' })">
             Step down as Co-Host
           </button>
         </p>
-      </section>
-      <WaitingRoomCard
-        v-if="inRoom"
-        :view="inRoom"
-        :person-id="personId"
-        :heading-level="view.stage || (view.coHost && view.phase === 'live') ? 'h2' : 'h1'"
-        :rename-error="renameError"
-        @send="send"
-      />
-      <FloorPanel v-if="floorBetweenRounds" v-bind="floorProps" @send="send" />
-      <Disclosure v-if="view.lineup" label="Lineup" :open-when="lineupNeeded" keep-mounted>
-        <LineupEditor :rounds="view.lineup" :people="view.waitingRoom?.people ?? []" @send="send" />
-      </Disclosure>
-      <p v-if="view.coHost && view.stage">
-        <button type="button" class="link" @click="send({ type: 'step-down' })">
-          Step down as Co-Host
-        </button>
-      </p>
-    </template>
-
-    <!-- Visitor: not in the Room yet -->
-    <section v-else-if="view.you.role === 'visitor'" class="card">
-      <template v-if="hostFormOpen">
-        <h1>Take back Host control</h1>
-        <HostPinForm
-          :rejection="rejection"
-          :online="status === 'open'"
-          @submit="claimHostWithPin"
-          @back="closeHostForm"
-        />
-      </template>
-      <template v-else-if="view.phase === 'planning'">
-        <LineupPreview :rounds="view.preview ?? []" :host="view.visitorHost" />
-      </template>
-      <div v-else-if="view.phase === 'live'" class="dr-join">
-        <div class="dr-join__welcome">
-          <JoinAtom
-            :host="view.visitorHost ?? ''"
-            :joined="view.capacity.joined"
-            :nickname="roomFull ? '' : nickname"
-            :open="!roomFull"
-          >
-            <h1 class="dr-join__title">You're invited to a Debate Room</h1>
-          </JoinAtom>
-          <p class="dr-join__lead">
-            <template v-if="view.visitorHost">
-              <strong class="dr-join__host">{{ view.visitorHost }}</strong> is hosting
-            </template>
-            <template v-else>This is</template>
-            a discussion show for friends on a call. {{ whoIsIn }}
-          </p>
-          <p class="dr-join__round">
-            <ShapeIcon
-              v-if="view.roundUnderWay"
-              :name="FORMAT_GLYPH[view.roundUnderWay.format]"
-              :fill="shapeFill(view.roundUnderWay.number, { pinkOnScreen: true })"
-              :size="32"
-            />
-            <span v-if="view.roundUnderWay">
-              <strong>
-                Round {{ view.roundUnderWay.number }} ·
-                {{ FORMAT_NAMES[view.roundUnderWay.format] }}
-              </strong>
-              is under way.
-              <template v-if="roomFull"><!-- The wait below says what's next. --></template>
-              <template v-else-if="participantsFull">Join as a Spectator to watch it now.</template>
-              <template v-else>
-                Watch it now, or join as a Participant and take part from the next Prompt.
-              </template>
-            </span>
-            <span v-else>
-              No Round is under way right now.
-              <template v-if="!roomFull">
-                Join, and you'll wait for the next one in the Waiting Room.
-              </template>
-            </span>
-          </p>
-        </div>
-
-        <div v-if="roomFull" class="dr-join__act dr-join__wait">
-          <h2 ref="waitHeading" tabindex="-1">The Room is full right now</h2>
-          <p>
-            Every place is taken, for Participants and Spectators alike. Keep this page open: when
-            someone leaves, you can join from here.
-          </p>
-          <PulseLine>Watching for a place to open…</PulseLine>
-        </div>
-        <form v-else ref="joinForm" class="dr-join__act stack" @submit.prevent="join">
-          <Notice v-if="participantsFull" tone="warning">
-            The Participant places are all taken, but you can watch as a Spectator.
-          </Notice>
-          <NicknameField v-model="nickname" :error="fieldError('nickname')" />
-          <fieldset class="join-as">
-            <legend :id="joinAsLegend" class="field__label">Join as</legend>
-            <RadioGroup
-              :value="joinAs"
-              class="choices"
-              :aria-labelledby="joinAsLegend"
-              @value-change="setJoinAs"
-            >
-              <ChoiceRadio value="participant" :disabled="participantsFull">
-                Participant
-                <template #hint>
-                  Take a position on each Prompt ·
-                  <span class="dr-join__count">
-                    {{ view.capacity.joined }} of {{ view.capacity.limit }} joined
-                  </span>
-                </template>
-              </ChoiceRadio>
-              <ChoiceRadio value="spectator" :disabled="spectatorsFull">
-                Spectator
-                <template #hint>
-                  Watch the Stage and share your Mood ·
-                  <span class="dr-join__count">
-                    {{ view.spectatorCapacity.joined }} of
-                    {{ view.spectatorCapacity.limit }} watching
-                  </span>
-                </template>
-              </ChoiceRadio>
-            </RadioGroup>
-          </fieldset>
-          <p v-if="rejection && fieldRejected !== 'nickname'" class="error" role="alert">
-            {{ rejection.message }}
-          </p>
-          <BusyButton class="primary" type="submit" :busy="joining" busy-label="Joining the Room…">
-            Join
-          </BusyButton>
-        </form>
+        <!-- Beside the green room, for someone waiting on the Host: how the night goes. -->
+        <NightSteps v-if="greenRoomLeads" />
+        <Notice v-if="!laptop && rejection && !rejectionInline" tone="error" role="alert">
+          {{ rejection.message }}
+        </Notice>
+        <!-- The live Recap, for everyone in the Room (after how the night goes, which it follows) -->
+        <Disclosure
+          v-if="view.phase === 'live' && recap && recapHasPlay && !workInStage"
+          label="Recap so far"
+        >
+          <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
+        </Disclosure>
       </div>
-
-      <p v-if="!hostFormOpen" class="dr-card__foot">
-        <span class="muted">Created this Room?</span>
-        <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
-          I'm the Host
-        </button>
-      </p>
-    </section>
-
-    <Notice
-      v-if="rejection && !rejectionInline && view.phase !== 'ended'"
-      tone="error"
-      role="alert"
-    >
-      {{ rejection.message }}
-    </Notice>
-
-    <!-- The live Recap, for everyone in the Room -->
-    <Disclosure v-if="view.phase === 'live' && recap && recapHasPlay" label="Recap so far">
-      <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
-    </Disclosure>
+    </div>
   </template>
 </template>

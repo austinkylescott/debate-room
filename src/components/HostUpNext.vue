@@ -6,7 +6,8 @@
 // the green room, which already says what's up next and who's in, so it carries only the new
 // facts under an action heading ("Start Round 2", "Middle Ground · 1 Prompt · you're not
 // Playing"). When the Lineup has no Round left, it says so and points to the Lineup.
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import { useMoveState, useRestoreFocus } from "../lib/surviveMove";
 import { FORMAT_NAMES, type Round } from "../room/lineup";
 import type { Intent, View } from "../room/room";
 import ChoiceCheckbox from "./ChoiceCheckbox.vue";
@@ -21,6 +22,11 @@ const props = defineProps<{
 }>();
 const playing = defineModel<boolean>("playing", { required: true });
 const emit = defineEmits<{ send: [intent: Intent] }>();
+
+// Before Round 1 this card sits in another zone on a laptop than on a phone, so it is mounted
+// anew when the window crosses 1024px: focus is put back where it was.
+const root = ref<HTMLElement | null>(null);
+useRestoreFocus(root, useMoveState().upNext);
 
 /** Whether the Host is the Center of the next Round, and so has to be Playing it. */
 const isCenter = computed(() => {
@@ -50,7 +56,7 @@ const formatAndPrompts = computed(() =>
 </script>
 
 <template>
-  <section class="dr-card dr-up-next">
+  <section ref="root" class="dr-card dr-up-next">
     <template v-if="next">
       <template v-if="firstRound">
         <component :is="headingLevel">Up next: Round {{ next.number }}</component>

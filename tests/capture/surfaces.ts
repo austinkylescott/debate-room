@@ -254,6 +254,24 @@ const extra: Surface[] = [
     },
   },
   {
+    id: "01d-home-created",
+    async open(page) {
+      // The Room is never really made: the server's answer is faked, so the ready state shows.
+      await page.route("**/api/rooms", (route) =>
+        route.fulfill({
+          json: { ok: true, roomId: "abcde-fghij", hostSecret: "capture-host-secret" },
+        }),
+      );
+      await page.goto("/");
+      await page.getByRole("textbox", { name: "Your nickname" }).fill("Robin");
+      await page.getByLabel("Host PIN").fill("4821");
+      await page.getByRole("button", { name: "Create a Room" }).click();
+      await expect(page.getByRole("heading", { name: "Your Room is ready" })).toBeVisible();
+      await page.mouse.move(0, 0);
+      return null;
+    },
+  },
+  {
     id: "06b-visitor-join-empty-submit",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });

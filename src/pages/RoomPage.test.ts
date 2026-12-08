@@ -6,6 +6,7 @@ import "../lib/testing/jsdom";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { nextTick, ref, shallowRef } from "vue";
+import LineupEditor from "../components/LineupEditor.vue";
 import type { Intent, Rejection, View } from "../room/room";
 
 const room = {
@@ -76,6 +77,7 @@ const nicknameInput = (wrapper: ReturnType<typeof visit>) =>
 
 beforeEach(() => {
   room.rejection.value = null;
+  room.recap.value = null;
   room.status.value = "open";
   room.send.mockReset();
   room.reconnect.mockReset();
@@ -712,5 +714,291 @@ describe("the Waiting Room between Rounds", () => {
     expect(wrapper.find(".eyebrow").exists()).toBe(false);
     expect(wrapper.get(".dr-up-next").text()).toContain("You're a Co-Host");
     expect(wrapper.get(".dr-up-next").text()).toContain("I'm Playing the next Round");
+  });
+});
+
+// From 1024px the page is two zones (room-zones.css, front-door.css). What lands in which
+// zone, and in what order, is the page's: the CSS only lays the zones side by side, so the
+// DOM order is the reading order at every width.
+describe("the laptop's two zones", () => {
+  const people = [
+    { id: "host", nickname: "Robin", isHost: true, isCoHost: false },
+    { id: "p1", nickname: "Ada", isHost: false, isCoHost: false },
+  ];
+  const lineup = [
+    {
+      id: "r1",
+      setup: { format: "spectrum" as const },
+      prompts: [{ id: "q1", text: "Pineapple belongs on pizza", surprise: false }],
+    },
+  ];
+  const inRoom = (you: View["you"], over: Partial<View> = {}): View => ({
+    ...liveVisitorView,
+    you,
+    capacity: { joined: 2, limit: 50 },
+    waitingRoom: { people, spectators: [] },
+    upNext: { number: 1, format: "spectrum" },
+    floor: { holders: [], raisedHands: [], timerSeconds: null },
+    seesRecap: true,
+    ...over,
+  });
+  const robin: View["you"] = { role: "host", personId: "host", nickname: "Robin" };
+  const ada: View["you"] = { role: "participant", personId: "p1", nickname: "Ada" };
+  const asHost = (over: Partial<View> = {}) =>
+    inRoom(robin, { runsRoom: true, lineup, nextRoundId: "r1", ...over });
+
+  /** A window 1024px wide or more, as far as the page's media queries can tell. */
+  const onALaptop = () =>
+    vi.stubGlobal(
+      "matchMedia",
+      (query: string) =>
+        ({
+          matches: query.includes("min-width: 1024px"),
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+  afterEach(() => vi.unstubAllGlobals());
+
+  const open = async (view: View) => {
+    room.view.value = view;
+    const wrapper = mount(RoomPage, { props: { roomId: "dwqrm6w4s7" }, attachTo: document.body });
+    await settle();
+    return wrapper;
+  };
+  const headings = (zone: { findAll: ReturnType<typeof mount>["findAll"] }) =>
+    zone.findAll("h1, h2").map((h) => `${h.element.tagName} ${h.text().replace(/\s+/g, " ")}`);
+
+  it("keeps the Host's Start the Round on the left before Round 1, the invite and the people beside it", async () => {
+    onALaptop();
+    const wrapper = await open(asHost());
+    const stage = wrapper.get(".dr-zones__stage");
+    expect(stage.classes()).toContain("dr-zones__stage--sticky");
+    expect(headings(stage)[0]).toBe("H1 Up next: Round 1");
+    expect(stage.text()).toContain("Start the Round");
+    expect(headings(wrapper.get(".dr-zones__side")).slice(0, 2)).toEqual([
+      "H2 Invite your friends",
+      "H2 Waiting Room 2 in",
+    ]);
+    expect(wrapper.findAll(".dr-up-next")).toHaveLength(1);
+  });
+
+  const triggers = (zone: { findAll: ReturnType<typeof mount>["findAll"] }) =>
+    zone.findAll(":scope > .dr-disclosure > .dr-disclosure__trigger").map((t) => t.text());
+
+  it("puts the Host's work under Up next on a laptop: the Lineup, Room settings and Recap so far", async () => {
+    onALaptop();
+    const play = { type: "round-ended" as const };
+    room.recap.value = [play] as never;
+    const wrapper = await open(asHost({ roundsPlayed: 1 }));
+    const stage = wrapper.get(".dr-zones__stage");
+    expect(headings(stage)[0]).toBe("H1 Start Round 1");
+    expect(triggers(stage)).toEqual(["Lineup", "Room settings", "Recap so far"]);
+    expect(triggers(wrapper.get(".dr-zones__side"))).toEqual(["Invite your friends"]);
+    expect(wrapper.findAllComponents(LineupEditor)).toHaveLength(1);
+  });
+
+  it("on a phone, leaves the Host's work at the foot of the people, in the order it always had", async () => {
+    room.recap.value = [{ type: "round-ended" }] as never;
+    const wrapper = await open(asHost({ roundsPlayed: 1 }));
+    expect(triggers(wrapper.get(".dr-zones__stage"))).toEqual([]);
+    expect(triggers(wrapper.get(".dr-zones__side"))).toEqual([
+      "Invite your friends",
+      "Lineup",
+      "Room settings",
+      "Recap so far",
+    ]);
+  });
+
+  const refused: Rejection = { code: "not-host", message: "Only the Host can do that." };
+
+  it("shows a refusal above both zones on a laptop, not at the top of the people", async () => {
+    onALaptop();
+    room.rejection.value = refused;
+    const wrapper = await open(asHost());
+    const zones = wrapper.get(".dr-zones").element;
+    expect(zones.firstElementChild?.getAttribute("role")).toBe("alert");
+    expect(zones.firstElementChild?.textContent).toContain("Only the Host can do that.");
+    expect(wrapper.findAll("[role=alert]")).toHaveLength(1);
+  });
+
+  it("on a phone, shows that refusal where it always was: in the page after the people", async () => {
+    room.rejection.value = refused;
+    const wrapper = await open(asHost());
+    const side = wrapper.get(".dr-zones__side").element;
+    expect(side.lastElementChild?.getAttribute("role")).toBe("alert");
+    expect(wrapper.get(".dr-zones").element.firstElementChild).toBe(
+      wrapper.get(".dr-zones__stage").element,
+    );
+  });
+
+  it("puts Recap so far after How a night goes beside a Participant's green room", async () => {
+    onALaptop();
+    room.recap.value = [{ type: "round-ended" }] as never;
+    const wrapper = await open(inRoom(ada, { roundsPlayed: 1 }));
+    const side = wrapper.get(".dr-zones__side").element;
+    const night = side.querySelector("aside.dr-night")!;
+    const recap = [...side.querySelectorAll(".dr-disclosure__trigger")].find((t) =>
+      t.textContent?.includes("Recap so far"),
+    )!;
+    expect(night.compareDocumentPosition(recap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  /**
+   * A window whose width can change: its change listeners really fire, as the browser's do when
+   * a window is resized across 1024px.
+   */
+  function resizableWindow(startWide: boolean) {
+    const lists: { query: string; matches: boolean; listeners: Set<() => void> }[] = [];
+    const wide = (query: string) => query.includes("min-width: 1024px");
+    vi.stubGlobal("matchMedia", (query: string) => {
+      const list = {
+        query,
+        matches: wide(query) ? startWide : false,
+        listeners: new Set<() => void>(),
+        media: query,
+        addEventListener: (_: string, fn: () => void) => list.listeners.add(fn),
+        removeEventListener: (_: string, fn: () => void) => list.listeners.delete(fn),
+      };
+      lists.push(list);
+      return list as unknown as MediaQueryList;
+    });
+    return {
+      cross: async (toWide: boolean) => {
+        for (const list of lists.filter((l) => wide(l.query))) {
+          list.matches = toWide;
+          list.listeners.forEach((fn) => fn());
+        }
+        await settle();
+        await settle();
+      },
+    };
+  }
+
+  it("keeps a rename in progress, the row and focus when the window crosses 1024px", async () => {
+    const win = resizableWindow(false);
+    const wrapper = await open(asHost());
+    // Rename Ada from her row's actions.
+    (wrapper.get('[aria-label="Actions for Ada"]').element as HTMLElement).click();
+    await settle();
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((i) => i.textContent?.includes("Rename"))!
+      .click();
+    await settle();
+    await settle();
+    const field = () => document.querySelector<HTMLInputElement>(".rename-row input")!;
+    field().value = "Ada Lovelace";
+    field().dispatchEvent(new Event("input"));
+    await settle();
+    expect(document.activeElement).toBe(field());
+
+    await win.cross(true);
+    expect(wrapper.get(".dr-zones__side").find(".rename-row").exists()).toBe(true);
+    expect(field().value).toBe("Ada Lovelace");
+    expect(document.activeElement).toBe(field());
+
+    await win.cross(false);
+    expect(field().value).toBe("Ada Lovelace");
+    expect(document.activeElement).toBe(field());
+  });
+
+  it("keeps focus on the Host's Up next when the window crosses 1024px and it changes zone", async () => {
+    const win = resizableWindow(false);
+    const wrapper = await open(asHost());
+    expect(wrapper.get(".dr-zones__side").find(".dr-up-next").exists()).toBe(true);
+    const start = wrapper.get(".dr-up-next form button.primary").element as HTMLElement;
+    start.focus();
+    expect(document.activeElement).toBe(start);
+
+    await win.cross(true);
+    expect(wrapper.get(".dr-zones__stage").find(".dr-up-next").exists()).toBe(true);
+    expect(document.activeElement?.textContent?.trim()).toBe("Start the Round");
+
+    await win.cross(false);
+    expect(wrapper.get(".dr-zones__side").find(".dr-up-next").exists()).toBe(true);
+    expect(document.activeElement?.textContent?.trim()).toBe("Start the Round");
+  });
+
+  it("keeps a Participant's focus on their Waiting Room card when it changes zone", async () => {
+    const win = resizableWindow(false);
+    const wrapper = await open(inRoom(ada));
+    const raise = [...wrapper.get(".dr-waiting-room").findAll("button")].find((b) =>
+      b.text().includes("Raise your hand"),
+    )!;
+    raise.element.focus();
+    expect(document.activeElement).toBe(raise.element);
+
+    await win.cross(true);
+    expect(wrapper.get(".dr-zones__stage").find(".dr-waiting-room").exists()).toBe(true);
+    expect(document.activeElement?.tagName).toBe("BUTTON");
+    expect(document.activeElement?.textContent?.trim()).toBe("Raise your hand");
+  });
+
+  it("keeps one Lineup from Planning into Live on a laptop too", async () => {
+    onALaptop();
+    const wrapper = await open(asHost({ phase: "planning", nextRoundId: "r1" }));
+    const editor = wrapper.findComponent(LineupEditor);
+    expect(editor.exists()).toBe(true);
+    const rundown = editor.element;
+    expect(wrapper.get(".dr-zones__stage").element.contains(rundown)).toBe(true);
+
+    room.view.value = asHost();
+    await settle();
+    const after = wrapper.findComponent(LineupEditor);
+    expect(after.vm.$.uid).toBe(editor.vm.$.uid);
+    expect(after.element).toBe(rundown);
+  });
+
+  it("on a phone, keeps that page in its order for getting people in: invite, people, Up next", async () => {
+    const wrapper = await open(asHost());
+    expect(headings(wrapper).slice(0, 3)).toEqual([
+      "H1 Invite your friends",
+      "H2 Waiting Room 2 in",
+      "H2 Up next: Round 1",
+    ]);
+  });
+
+  it("gives a Participant's green room the wide zone between Rounds, how a night goes beside it", async () => {
+    onALaptop();
+    const wrapper = await open(inRoom(ada));
+    const stage = wrapper.get(".dr-zones__stage");
+    expect(stage.find(".dr-green-room").exists()).toBe(true);
+    expect(headings(stage)[0]).toMatch(/^H1 Waiting Room/);
+    expect(wrapper.findAll(".dr-waiting-room")).toHaveLength(1);
+    expect(wrapper.get(".dr-zones__side").find("aside.dr-night").exists()).toBe(true);
+  });
+
+  it("on a phone, leaves a Participant's Stage zone empty between Rounds, so it takes no gap", async () => {
+    const wrapper = await open(inRoom(ada));
+    const stage = wrapper.get(".dr-zones__stage");
+    expect(stage.element.children).toHaveLength(0);
+    expect(stage.text()).toBe("");
+    expect(wrapper.get(".dr-zones__side").find(".dr-waiting-room").exists()).toBe(true);
+  });
+
+  it("keeps one Lineup from Planning into Live, so a draft survives Open the Room", async () => {
+    const wrapper = await open(asHost({ phase: "planning", nextRoundId: "r1" }));
+    const editor = wrapper.findComponent(LineupEditor);
+    expect(editor.exists()).toBe(true);
+    const rundown = editor.element;
+
+    room.view.value = asHost();
+    await settle();
+    const after = wrapper.findComponent(LineupEditor);
+    expect(after.vm.$.uid).toBe(editor.vm.$.uid);
+    expect(after.element).toBe(rundown);
+  });
+
+  it("tells a visitor at the door how a night goes, after the card: Lineup, Round, Recap", async () => {
+    const wrapper = visit();
+    await settle();
+    const aside = wrapper.get("aside.dr-night");
+    expect(aside.attributes("aria-labelledby")).toBe(aside.get("h2").attributes("id"));
+    expect(aside.get("h2").text()).toBe("How a night goes");
+    expect(aside.findAll("li h3").map((h) => h.text())).toEqual(["Lineup", "Round", "Recap"]);
+    const front = wrapper.get(".dr-front").element;
+    expect(front.firstElementChild?.querySelector("form")).not.toBeNull();
+    expect(front.lastElementChild).toBe(aside.element);
   });
 });
