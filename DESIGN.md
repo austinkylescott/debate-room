@@ -52,7 +52,7 @@ colors:
   agree-light: "#f5b82e"
   on-agree-light: "#1a0f08"
   chill-light: "#4d6b12"
-  spicy-light: "#a92e45"
+  spicy-light: "#a82a68"
   focus-light: "#1d2b33"
 typography:
   prompt:
@@ -207,7 +207,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 
 Everything else is ink, mustard or teal: a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection, success and locked-in states are mustard or ink. If two things on a screen are orange, each has to be on this list.
 
-**The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange.
+**The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange. In light, spicy is a deep pink-rose (hue 330, not crimson), so nothing reads as red in either theme. A field's own error is spicy too (a heavier edge, the message and a ▲), so the pink is the error's, and a screen carries at most one pink: where a field can show an error, the destructive trigger beside it (Cancel the Room) is an ink link, and its confirm dialog carries the weight. While the field has focus, the focus ring leads and the heavier edge steps back to ink, so the two never stack as a double ring.
 
 **The Fill-Only Rule.** mustard, teal, avocado, pink and sky never colour text. Text on a coloured shape uses that shape's on- token. Components use tokens only: no raw hex, rgb or named colours.
 
@@ -327,7 +327,7 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 ### Inputs / Fields
 
 - **Style:** ground fill (so they stand out from the surface cards they sit in), radius, 44px tall, Jost.
-- **Focus:** the 3px focus ring, offset 2px. **Error:** aria-invalid with a spicy outline and message. **Disabled:** muted.
+- **Focus:** the 3px focus ring, offset 2px. **Error:** aria-invalid with a heavier spicy edge and a spicy message led by a ▲; the focus ring leads while the field has focus. **Disabled:** muted.
 
 ### Electron (signature)
 

@@ -75,12 +75,20 @@ textarea {
   border-color: var(--ink);
 }
 
-/* 3px, so the spicy edge still shows inside the 3px ink focus ring (light theme). The
-   padding gives back the extra 1px so the text doesn't shift. */
+/* A field's error is the pink-rose spicy: a heavier edge, and the message with its icon below
+   (never red; AA on every ground). The padding gives back the extra 1px so the text doesn't
+   shift. While the field has focus, the focus ring leads and the edge goes back to the quiet
+   ink one, so the pink never sits inside the ring as a double ring; the message still shows. */
 :is(input, select, textarea)[aria-invalid="true"] {
   border-width: 3px;
   border-color: var(--spicy);
   padding-inline: 15px;
+}
+
+:is(input, select, textarea)[aria-invalid="true"]:focus-visible {
+  border-width: 2px;
+  border-color: var(--ink);
+  padding-inline: 16px;
 }
 
 :is(input, select, textarea):disabled {

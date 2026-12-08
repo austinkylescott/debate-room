@@ -148,3 +148,7 @@
     transform: none;
   }
 }
+
+.dr-ready__recovery {
+  margin: var(--space-3) 0 0;
+}

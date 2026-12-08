@@ -540,7 +540,7 @@ function claimHostWithPin(pin: string) {
             </button>
             <p class="dr-card__foot dr-card__foot--apart">
               <span class="muted">Not running it after all?</span>
-              <button type="button" class="link danger" @click="cancelRoom">Cancel the Room</button>
+              <button type="button" class="link" @click="cancelRoom">Cancel the Room</button>
             </p>
           </section>
           <template v-else>

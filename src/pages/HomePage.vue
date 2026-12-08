@@ -76,15 +76,14 @@ async function createRoom() {
       <h1 ref="readyHeading" tabindex="-1">Your Room is ready</h1>
       <p class="dr-ready__next">Next: invite people and build your Lineup.</p>
       <!-- No role="alert": focus moves to the heading above, and an alert would talk over it. -->
-      <Notice>
-        Copy this Host link and keep it private. It's shown once, and it brings you back as the Host
-        on any device, and into a Room once it has ended. Lost it? Open the invite link and choose
-        "I'm the Host" with your PIN.
-      </Notice>
+      <Notice>Copy this Host link and keep it private: it's shown once.</Notice>
       <CopyField label="Host link" :value="created.hostLink" />
       <button class="primary" type="button" @click="navigate(roomPath(created.roomId))">
         I've saved it, go to my Room
       </button>
+      <p class="muted small dr-ready__recovery">
+        Lost it? Open the invite link and choose "I'm the Host" with your PIN.
+      </p>
     </section>
 
     <section v-else class="card">
