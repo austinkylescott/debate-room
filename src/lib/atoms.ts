@@ -97,6 +97,25 @@ export function seatsInRows(
   return fit(points, count);
 }
 
+/**
+ * The rows inside a bowl (a half-disc hanging from its rim, centred on `bowl`) that keep
+ * every electron wholly inside it: below the rim and clear of the curve, for seatsInRows.
+ */
+export function bowlRows(
+  bowl: Point & { radius: number },
+  radius: number,
+  /** How far below the rim the first row sits, at least clear of it. */
+  from = radius + GAP,
+): { y: number; width: number }[] {
+  const reach = bowl.radius - radius - GAP;
+  const rows: { y: number; width: number }[] = [];
+  for (let depth = Math.max(from, radius + GAP); depth < reach; depth += 2 * radius + GAP) {
+    const half = Math.sqrt(reach ** 2 - depth ** 2);
+    rows.push({ y: bowl.y + depth, width: 2 * half + 2 * radius });
+  }
+  return rows;
+}
+
 /** The direction (radians) from a cluster's centre to a seat: the free side for its marks. */
 export function awayFrom(center: Point, seat: Point): number {
   return Math.atan2(seat.y - center.y, seat.x - center.x);
