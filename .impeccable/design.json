@@ -1047,7 +1047,7 @@
       {
         "name": "laptop",
         "value": "1024px",
-        "purpose": "From here (min-width) the app is two zones, 1120px of content at most: a Room's Stage zone and side zone (400px), or the front door's card beside how a night goes."
+        "purpose": "From here (min-width) the app is two zones, 1120px of content at most: a Room's Stage zone and side zone (400px; 520px beside the Recap's end card), or the front door's card beside how a night goes."
       },
       {
         "name": "edge-third",

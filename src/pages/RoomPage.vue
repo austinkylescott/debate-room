@@ -117,11 +117,12 @@ const greenRoomLeads = computed(() => {
 });
 /**
  * The Stage zone stays in view while the side zone scrolls, when it holds a card to act on
- * rather than the Stage: the Host's Up next between Rounds (Start the Round).
+ * rather than the Stage: the Host's or a Co-Host's Up next between Rounds.
  */
-const stickyStageZone = computed(
-  () => view.value?.you.role === "host" && view.value.phase === "live" && !view.value.stage,
-);
+const stickyStageZone = computed(() => {
+  const v = view.value;
+  return Boolean(v && (v.you.role === "host" || v.coHost) && v.phase === "live" && !v.stage);
+});
 /** Live, between Rounds, with no Round left: the Lineup holds the next thing to do. */
 const lineupNeeded = computed(
   () => view.value?.phase === "live" && !view.value.stage && !view.value.nextRoundId,
