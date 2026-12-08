@@ -141,6 +141,8 @@
 
 .dr-floor__who {
   display: grid;
+  /* One column that can shrink: a long name is cut, never widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   min-width: 0;
   gap: 2px;
@@ -179,6 +181,17 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A long name is cut with an ellipsis (Whole-Name Rule) rather than widening the page. */
+.dr-floor__also > li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dr-floor__also .dr-electron__name {
+  min-width: 0;
 }
 
 /* The name wraps at its spaces onto a second line at most, its Mood running on after it. */
