@@ -802,6 +802,14 @@ describe("the laptop's two zones", () => {
     expect(wrapper.get(".dr-zones__side").find("aside.dr-night").exists()).toBe(true);
   });
 
+  it("on a phone, leaves a Participant's Stage zone empty between Rounds, so it takes no gap", async () => {
+    const wrapper = await open(inRoom(ada));
+    const stage = wrapper.get(".dr-zones__stage");
+    expect(stage.element.children).toHaveLength(0);
+    expect(stage.text()).toBe("");
+    expect(wrapper.get(".dr-zones__side").find(".dr-waiting-room").exists()).toBe(true);
+  });
+
   it("keeps one Lineup from Planning into Live, so a draft survives Open the Room", async () => {
     const wrapper = await open(asHost({ phase: "planning", nextRoundId: "r1" }));
     const editor = wrapper.findComponent(LineupEditor);

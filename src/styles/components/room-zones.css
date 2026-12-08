@@ -17,9 +17,35 @@
   min-width: 0;
 }
 
-/* A zone with nothing in it (a green room with no Recap yet beside it) takes no room. */
+/* A zone with nothing in it (a green room with no Recap yet beside it; between Rounds a
+   Participant with no Co-Host card, or the Host's page on a phone) takes no room, and no gap. */
 .dr-zones__side:empty {
   display: none;
+}
+
+@media (max-width: 1023.98px) {
+  .dr-zones__stage:empty {
+    display: none;
+  }
+
+  /*
+   * One column, as on a phone: the cards keep their boomerang lean (card.css) from the top of
+   * the page to the bottom, as if the zones weren't there. nth-child counts within a parent, so
+   * when the Stage zone holds an odd number of cards the side zone's lean starts the other way.
+   */
+  .dr-zones__stage:has(
+      > :is(.dr-card, .card):nth-child(odd of :is(.dr-card, .card)):nth-last-child(
+          1 of :is(.dr-card, .card)
+        )
+    )
+    + .dr-zones__side {
+    > :is(.dr-card, .card):nth-child(odd of :is(.dr-card, .card)) {
+      border-radius: 8px var(--radius-lg) 8px var(--radius-lg);
+    }
+    > :is(.dr-card, .card):nth-child(even of :is(.dr-card, .card)):not(.dr-card--flip) {
+      border-radius: var(--radius-lg) 8px var(--radius-lg) 8px;
+    }
+  }
 }
 
 @media (min-width: 1024px) {
@@ -38,9 +64,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
   }
 
-  /* One zone only (the green room alone, an Ended Room before its Recap comes): it takes the
-     wide zone's measure, centred, rather than shrinking to a phone column. */
-  .dr-zones:has(> .dr-zones__side:empty),
+  /* One zone only (an Ended Room before its Recap comes): it takes the wide zone's measure,
+     centred, rather than shrinking to a phone column. */
   .dr-zones--one {
     grid-template-columns: minmax(0, 688px);
     justify-content: center;
