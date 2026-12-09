@@ -23,6 +23,32 @@
   display: none;
 }
 
+/*
+ * An anchor (#142): the Host's work (the Lineup, Room settings, the live Recap) is teleported
+ * into one in whichever zone it sits, so crossing 1024px moves the same elements instead of
+ * mounting new ones. It lays nothing out itself: what it holds sits in the zone as the zone's
+ * own. The boomerang lean (card.css) counts sibling cards, so in a zone an anchor holding a
+ * card (Planning's Room settings, --leans) counts as that card, and its card takes its lean.
+ */
+.dr-zones__anchor {
+  display: contents;
+}
+
+:is(.dr-zones__stage, .dr-zones__side) {
+  > :is(.dr-card, .card):nth-child(odd of :is(.dr-card, .card, .dr-zones__anchor--leans)):not(
+      .dr-card--flip
+    ),
+  > .dr-zones__anchor--leans:nth-child(odd of :is(.dr-card, .card, .dr-zones__anchor--leans))
+    > :is(.dr-card, .card):not(.dr-card--flip) {
+    border-radius: var(--radius-lg) 8px var(--radius-lg) 8px;
+  }
+  > :is(.dr-card, .card):nth-child(even of :is(.dr-card, .card, .dr-zones__anchor--leans)),
+  > .dr-zones__anchor--leans:nth-child(even of :is(.dr-card, .card, .dr-zones__anchor--leans))
+    > :is(.dr-card, .card) {
+    border-radius: 8px var(--radius-lg) 8px var(--radius-lg);
+  }
+}
+
 @media (max-width: 1023.98px) {
   .dr-zones__stage:empty {
     display: none;
@@ -39,10 +65,16 @@
         )
     )
     + .dr-zones__side {
-    > :is(.dr-card, .card):nth-child(odd of :is(.dr-card, .card)) {
+    > :is(.dr-card, .card):nth-child(odd of :is(.dr-card, .card, .dr-zones__anchor--leans)),
+    > .dr-zones__anchor--leans:nth-child(odd of :is(.dr-card, .card, .dr-zones__anchor--leans))
+      > :is(.dr-card, .card) {
       border-radius: 8px var(--radius-lg) 8px var(--radius-lg);
     }
-    > :is(.dr-card, .card):nth-child(even of :is(.dr-card, .card)):not(.dr-card--flip) {
+    > :is(.dr-card, .card):nth-child(even of :is(.dr-card, .card, .dr-zones__anchor--leans)):not(
+        .dr-card--flip
+      ),
+    > .dr-zones__anchor--leans:nth-child(even of :is(.dr-card, .card, .dr-zones__anchor--leans))
+      > :is(.dr-card, .card):not(.dr-card--flip) {
       border-radius: var(--radius-lg) 8px var(--radius-lg) 8px;
     }
   }

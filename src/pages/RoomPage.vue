@@ -74,8 +74,9 @@ const hostTrigger = ref<HTMLButtonElement | null>(null);
 /** Asked to join, and waiting on the Room to let this device in or refuse it. */
 const joining = ref(false);
 const hostPlaying = ref(false);
-// What a card in the Room keeps while the window crosses 1024px and moves it to the other
-// zone: a rename in progress, the open menu, focus (lib/surviveMove.ts).
+// What a card in the Room keeps while the window crosses 1024px and mounts it anew in the
+// other zone: a rename in progress, the open menu, focus (lib/surviveMove.ts). The Host's work
+// is moved rather than mounted anew, so it keeps its own (zoneAnchorId, below).
 provideMoveState();
 
 const you = computed(() => view.value?.you);
@@ -127,6 +128,28 @@ const greenRoomLeads = computed(() => {
  */
 const workInStage = computed(() => laptop.value && Boolean(view.value?.runsRoom));
 /**
+ * That work is rendered once and teleported to an empty anchor in whichever zone it sits in,
+ * so crossing 1024px moves the same elements rather than mounting new ones: a half-typed
+ * Prompt or timer, an open picker and a half-typed limit all survive. Each anchor has its own
+ * id per zone, so the Teleport's target changes, and it moves, whenever the zone does.
+ */
+const anchorBase = useId();
+const zoneAnchorId = (block: "lineup" | "settings" | "recap") =>
+  `${anchorBase}-${block}-${workInStage.value ? "stage" : "side"}`;
+// A browser drops focus from an element moved in the DOM: put it back once the move is done.
+let focusBeforeMove: Element | null = null;
+watch(workInStage, () => (focusBeforeMove = document.activeElement), { flush: "pre" });
+watch(
+  workInStage,
+  () => {
+    const was = focusBeforeMove;
+    focusBeforeMove = null;
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (lost && was instanceof HTMLElement && was.isConnected) was.focus();
+  },
+  { flush: "post" },
+);
+/**
  * The Stage zone stays in view while the side zone scrolls, when it holds a card to act on
  * rather than the Stage: the Host's or a Co-Host's Up next between Rounds.
  */
@@ -151,6 +174,8 @@ const RECAP_WORTH_READING = new Set([
 const recapHasPlay = computed(() =>
   Boolean(recap.value?.some((event) => RECAP_WORTH_READING.has(event.type))),
 );
+/** "Recap so far" shows, for everyone in a Live Room. */
+const recapSoFar = computed(() => view.value?.phase === "live" && recapHasPlay.value);
 const nextRound = computed(() => {
   const id = view.value?.nextRoundId;
   if (!id) return null;
@@ -683,46 +708,17 @@ function claimHostWithPin(pin: string) {
         <FloorPanel v-if="floorBetweenRounds && laptop" v-bind="floorProps" @send="send" />
 
         <!-- The work of running the Room, on a laptop (the same things sit in the side zone on a
-             phone, below): one Lineup for the whole night, so a half-made draft survives Open the
-             Room. -->
+             phone, below). Each is teleported here (the Teleports at the end), so it moves
+             between zones as the same instance. -->
         <template v-if="workInStage">
-          <Disclosure
-            v-if="view.lineup"
-            label="Lineup"
-            :open-when="lineupNeeded"
-            :pinned-open="view.phase === 'planning'"
-            keep-mounted
-          >
-            <LineupEditor
-              :rounds="view.lineup"
-              :people="view.waitingRoom?.people ?? []"
-              @send="send"
-            />
-          </Disclosure>
-          <template v-if="view.you.role === 'host'">
-            <RoomSettings
-              v-if="view.phase === 'planning'"
-              titled
-              :capacity="view.capacity"
-              :spectator-capacity="view.spectatorCapacity"
-              :error="fieldError('limit')"
-              :live="false"
-              @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
-            />
-            <Disclosure v-else label="Room settings" keep-mounted>
-              <RoomSettings
-                :capacity="view.capacity"
-                :spectator-capacity="view.spectatorCapacity"
-                :error="fieldError('limit')"
-                live
-                @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
-                @end-room="endRoom"
-              />
-            </Disclosure>
-          </template>
-          <Disclosure v-if="view.phase === 'live' && recap && recapHasPlay" label="Recap so far">
-            <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
-          </Disclosure>
+          <div v-if="view.lineup" :id="zoneAnchorId('lineup')" class="dr-zones__anchor" />
+          <div
+            v-if="view.you.role === 'host'"
+            :id="zoneAnchorId('settings')"
+            class="dr-zones__anchor"
+            :class="{ 'dr-zones__anchor--leans': view.phase === 'planning' }"
+          />
+          <div v-if="recapSoFar" :id="zoneAnchorId('recap')" class="dr-zones__anchor" />
         </template>
       </div>
 
@@ -762,43 +758,15 @@ function claimHostWithPin(pin: string) {
           <InviteCard :room-id="roomId" :url="inviteUrl(roomId)" />
         </Disclosure>
 
-        <!-- One Lineup for the whole night, so a half-made draft survives Open the Room: while
-             Planning it's the job, shown open with no trigger; once Live it folds away under the
-             people, open only when no Round is left. -->
-        <Disclosure
-          v-if="view.lineup && !workInStage"
-          label="Lineup"
-          :open-when="lineupNeeded"
-          :pinned-open="view.phase === 'planning'"
-          keep-mounted
-        >
-          <LineupEditor
-            :rounds="view.lineup"
-            :people="view.waitingRoom?.people ?? []"
-            @send="send"
+        <!-- The Lineup and Room settings, on a phone (teleported here from the end). -->
+        <template v-if="!workInStage">
+          <div v-if="view.lineup" :id="zoneAnchorId('lineup')" class="dr-zones__anchor" />
+          <div
+            v-if="view.you.role === 'host'"
+            :id="zoneAnchorId('settings')"
+            class="dr-zones__anchor"
+            :class="{ 'dr-zones__anchor--leans': view.phase === 'planning' }"
           />
-        </Disclosure>
-
-        <template v-if="view.you.role === 'host' && !workInStage">
-          <RoomSettings
-            v-if="view.phase === 'planning'"
-            titled
-            :capacity="view.capacity"
-            :spectator-capacity="view.spectatorCapacity"
-            :error="fieldError('limit')"
-            :live="false"
-            @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
-          />
-          <Disclosure v-else label="Room settings" keep-mounted>
-            <RoomSettings
-              :capacity="view.capacity"
-              :spectator-capacity="view.spectatorCapacity"
-              :error="fieldError('limit')"
-              live
-              @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
-              @end-room="endRoom"
-            />
-          </Disclosure>
         </template>
         <!-- While Planning the Waiting Room comes last: the Lineup is the job. -->
         <WaitingRoomCard
@@ -820,13 +788,59 @@ function claimHostWithPin(pin: string) {
           {{ rejection.message }}
         </Notice>
         <!-- The live Recap, for everyone in the Room (after how the night goes, which it follows) -->
+        <div
+          v-if="recapSoFar && !workInStage"
+          :id="zoneAnchorId('recap')"
+          class="dr-zones__anchor"
+        />
+      </div>
+
+      <!-- The work of running the Room, rendered once and teleported to its anchor in the zone it
+           sits in (zoneAnchorId(), above), so crossing 1024px never remounts it. Each Teleport comes
+           after both zones, so its anchor is in the page by the time it moves. -->
+      <!-- One Lineup for the whole night, so a half-made draft survives Open the Room: while
+           Planning it's the job, shown open with no trigger; once Live it folds away, open only
+           when no Round is left. -->
+      <Teleport v-if="view.lineup" defer :to="`#${zoneAnchorId('lineup')}`">
         <Disclosure
-          v-if="view.phase === 'live' && recap && recapHasPlay && !workInStage"
-          label="Recap so far"
+          label="Lineup"
+          :open-when="lineupNeeded"
+          :pinned-open="view.phase === 'planning'"
+          keep-mounted
         >
+          <LineupEditor
+            :rounds="view.lineup"
+            :people="view.waitingRoom?.people ?? []"
+            @send="send"
+          />
+        </Disclosure>
+      </Teleport>
+      <Teleport v-if="view.you.role === 'host'" defer :to="`#${zoneAnchorId('settings')}`">
+        <RoomSettings
+          v-if="view.phase === 'planning'"
+          titled
+          :capacity="view.capacity"
+          :spectator-capacity="view.spectatorCapacity"
+          :error="fieldError('limit')"
+          :live="false"
+          @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
+        />
+        <Disclosure v-else label="Room settings" keep-mounted>
+          <RoomSettings
+            :capacity="view.capacity"
+            :spectator-capacity="view.spectatorCapacity"
+            :error="fieldError('limit')"
+            live
+            @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
+            @end-room="endRoom"
+          />
+        </Disclosure>
+      </Teleport>
+      <Teleport v-if="recapSoFar && recap" defer :to="`#${zoneAnchorId('recap')}`">
+        <Disclosure label="Recap so far">
           <RecapPanel :room-id="roomId" :events="recap" :you-id="personId" saveable />
         </Disclosure>
-      </div>
+      </Teleport>
     </div>
   </template>
 </template>
