@@ -1,6 +1,6 @@
 # Design-pass implementer workflow
 
-How an implementer agent works one ticket of the atomic-age design pass (parent issue #94). The task prompt that points you here gives you: the ticket number `<N>`, your branch, your dev-server port, your hold ports, the surfaces to capture, the path for your PR body (outside the repo), and the attribution lines for commits and the PR body.
+How an implementer agent works one ticket of the atomic-age design pass (parent issue #94). The orchestrator that hands out tickets reads [Running the pass](#running-the-pass-orchestrator) at the end. The task prompt that points you here gives you: the ticket number `<N>`, your branch, your dev-server port, your hold ports, the surfaces to capture, the path for your PR body (outside the repo), and the attribution lines for commits and the PR body.
 
 ## Setup
 
@@ -45,7 +45,7 @@ Review fixes: push to the same branch, update the PR body file (and its report),
 
 ## Review
 
-A ticket's PR gets one diff reviewer, covering standards and spec together: the `code-review` skill against the ticket, reading `CODING_STANDARDS.md` and the ticket body. When the PR changes pixels (any before/after capture differs), it also gets the `impeccable-finish-reviewer` craft pass. Nothing more per ticket.
+A ticket's PR gets the `code-review` skill against the ticket: two reviewers in parallel, Standards (`CODING_STANDARDS.md`; its mechanical rules are already tested) and Spec (the ticket body). When the PR changes pixels (any before/after capture differs), it also gets the `impeccable-finish-reviewer` craft pass. Nothing more per ticket.
 
 ## Critiques (owner-approved process)
 
@@ -73,3 +73,11 @@ On resume: if your worktree is gone, fetch and check out your branch from origin
 ## Boundaries
 
 Push only to your branch. The PM opens PRs and the owner merges; never merge, open a PR, or comment on issues. If a real product question blocks you, stop and report it rather than guessing.
+
+## Running the pass (orchestrator)
+
+The orchestrator hands out tickets, reviews hand-backs and keeps #94 current. Its context is re-read on every hand-back, so its size sets both the pass's cost and how sharply it reasons.
+
+- **Stay in the smart zone**: under about 150k tokens. GitHub holds the pass's state (#94, the tickets, the PRs), so at each **phase boundary** (a surface done, a phase of #94 done) write anything unrecorded to #94, then tell the owner it's a good point to `/clear`. Past 150k mid-phase, finish the phase first.
+- **Talk through context pointers.** A task prompt names the ticket, branch, ports, surfaces and PR body path, and points here; a hand-back stays a report. Diffs, captures and scans are read by implementers and reviewers, and the orchestrator keeps their reports.
+- **Models by role**, named on every spawn (an agent without one inherits the orchestrator's): implementers on Sonnet; `code-review` reviewers, the `impeccable-finish-reviewer` craft pass and critiques on Opus.
