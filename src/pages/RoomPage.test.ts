@@ -784,8 +784,13 @@ describe("the laptop's two zones", () => {
     expect(wrapper.findAll(".dr-up-next")).toHaveLength(1);
   });
 
+  /** A zone's folded sections, its own or teleported to an anchor in it. */
   const triggers = (zone: { findAll: ReturnType<typeof mount>["findAll"] }) =>
-    zone.findAll(":scope > .dr-disclosure > .dr-disclosure__trigger").map((t) => t.text());
+    zone
+      .findAll(
+        ":scope > .dr-disclosure > .dr-disclosure__trigger, :scope > .dr-zones__anchor > .dr-disclosure > .dr-disclosure__trigger",
+      )
+      .map((t) => t.text());
 
   it("puts the Host's work under Up next on a laptop: the Lineup, Room settings and Recap so far", async () => {
     onALaptop();
@@ -933,6 +938,59 @@ describe("the laptop's two zones", () => {
     expect(wrapper.get(".dr-zones__stage").find(".dr-waiting-room").exists()).toBe(true);
     expect(document.activeElement?.tagName).toBe("BUTTON");
     expect(document.activeElement?.textContent?.trim()).toBe("Raise your hand");
+  });
+
+  it("keeps a half-typed Exchange timer in the Lineup, and focus, when the window crosses 1024px", async () => {
+    const win = resizableWindow(false);
+    const surrounded = [
+      {
+        id: "r1",
+        setup: { format: "surrounded" as const, centerId: null, exchangeSeconds: 120 },
+        prompts: [{ id: "q1", text: "Pineapple belongs on pizza", surprise: false }],
+      },
+    ];
+    const wrapper = await open(asHost({ phase: "planning", lineup: surrounded }));
+    const editor = wrapper.findComponent(LineupEditor);
+    const timer = () =>
+      [...document.querySelectorAll<HTMLInputElement>(".dr-rundown input")].find((i) =>
+        i.labels?.[0]?.textContent?.includes("Exchange timer"),
+      )!;
+    const field = timer();
+    field.focus();
+    field.value = "95";
+    field.dispatchEvent(new Event("input"));
+    await settle();
+    expect(wrapper.get(".dr-zones__side").element.contains(field)).toBe(true);
+
+    await win.cross(true);
+    expect(wrapper.get(".dr-zones__stage").element.contains(field)).toBe(true);
+    expect(timer()).toBe(field);
+    expect(field.value).toBe("95");
+    expect(document.activeElement).toBe(field);
+    expect(wrapper.findComponent(LineupEditor).vm.$.uid).toBe(editor.vm.$.uid);
+
+    await win.cross(false);
+    expect(wrapper.get(".dr-zones__side").element.contains(field)).toBe(true);
+    expect(field.value).toBe("95");
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("keeps a half-typed Participant limit, and focus, when the window crosses 1024px", async () => {
+    const win = resizableWindow(true);
+    const wrapper = await open(asHost({ phase: "planning" }));
+    const field = () => wrapper.get(".inline-form input").element as HTMLInputElement;
+    const limit = field();
+    limit.focus();
+    limit.value = "12";
+    limit.dispatchEvent(new Event("input"));
+    await settle();
+    expect(wrapper.get(".dr-zones__stage").element.contains(limit)).toBe(true);
+
+    await win.cross(false);
+    expect(wrapper.get(".dr-zones__side").element.contains(limit)).toBe(true);
+    expect(field()).toBe(limit);
+    expect(limit.value).toBe("12");
+    expect(document.activeElement).toBe(limit);
   });
 
   it("keeps one Lineup from Planning into Live on a laptop too", async () => {
