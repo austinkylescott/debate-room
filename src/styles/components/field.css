@@ -308,7 +308,7 @@ textarea {
 }
 
 /* The Prompt picker's saved Prompts: a row with its own buttons, not a choice. */
-.choices .saved {
+.choices .dr-saved {
   display: flex;
   flex-wrap: wrap;
   gap: 0 12px;
@@ -320,24 +320,24 @@ textarea {
   box-shadow: var(--edge-quiet);
 }
 
-.choices .saved > span:first-child {
+.choices .dr-saved__text {
   flex: 1;
   overflow-wrap: anywhere;
 }
 
 /* Wraps as one word; breaks inside only if it's longer than the whole line. */
-.saved__word {
+.dr-saved__word {
   display: inline-block;
   max-width: 100%;
 }
 
 /* On a phone the Prompt takes the whole row, with Add and Forget on the line below. */
 @media (max-width: 480px) {
-  .choices .saved {
+  .choices .dr-saved {
     padding-block: 12px 4px;
   }
 
-  .choices .saved > span:first-child {
+  .choices .dr-saved__text {
     flex-basis: 100%;
   }
 }

@@ -215,10 +215,10 @@ async function addWritten() {
       <div v-if="customPrompts.length > 0">
         <p class="muted small">Saved in this browser for your future Rooms</p>
         <ul class="choices">
-          <li v-for="text in customPrompts" :key="text" class="saved">
-            <span>
+          <li v-for="text in customPrompts" :key="text" class="dr-saved">
+            <span class="dr-saved__text">
               <template v-for="(part, i) in hyphenParts(text)" :key="i">
-                <span v-if="i % 2" class="saved__word">{{ part }}</span>
+                <span v-if="i % 2" class="dr-saved__word">{{ part }}</span>
                 <template v-else>{{ part }}</template>
               </template>
             </span>

@@ -71,8 +71,8 @@ describe("writing your own", () => {
     customPrompts.value = ["Group chats should have a mute-all button"];
     const wrapper = picker();
     await writeYourOwn(wrapper);
-    const text = document.querySelector(".saved > span")!;
-    expect([...text.querySelectorAll(".saved__word")].map((w) => w.textContent)).toEqual([
+    const text = document.querySelector(".dr-saved__text")!;
+    expect([...text.querySelectorAll(".dr-saved__word")].map((w) => w.textContent)).toEqual([
       "mute-all",
     ]);
     expect(text.textContent?.replace(/\s+/g, " ").trim()).toBe(
@@ -84,7 +84,7 @@ describe("writing your own", () => {
     customPrompts.value = ["Cereal is a soup", "Naps are a hobby"];
     const wrapper = picker(["Cereal is a soup"]);
     await writeYourOwn(wrapper);
-    const rows = [...document.querySelectorAll<HTMLElement>(".saved")];
+    const rows = [...document.querySelectorAll<HTMLElement>(".dr-saved")];
     expect(rows[0]!.textContent).toContain("Added");
     expect(rows[0]!.querySelector('[aria-label="Add “Cereal is a soup”"]')).toBeNull();
     expect(rows[0]!.querySelector('[aria-label="Forget “Cereal is a soup”"]')).not.toBeNull();
