@@ -10,6 +10,7 @@ import {
   crowdOnOneNotch,
   DEFAULT_PROMPTS,
   join,
+  longNames,
   planRound,
   startRound,
   type TestRoom,
@@ -683,6 +684,22 @@ const extra: Surface[] = [
       const { room, ada } = await coHostRoom(baseURL);
       await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
       await openRoom(page, room, ada);
+      return room;
+    },
+  },
+  {
+    // A full Waiting Room with a Round planned (#151): 20-character names (the last one as wide
+    // as a nickname gets, and a Co-Host, so it has to truncate), the roster pushing Start the
+    // Round far down the page, and the way back to it.
+    id: "21b-waiting-room-crowd-start-host",
+    async open(page, baseURL) {
+      const { room } = await crowd(baseURL, 14);
+      const [wide] = await join(room, ["W".repeat(20)]);
+      room.host.send({ type: "grant-co-host", personIds: [wide.personId] });
+      await wide.until((view) => Boolean(view.coHost), "Co-Host");
+      await join(room, longNames(17).slice(14), "spectator");
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      await openRoom(page, room, "host");
       return room;
     },
   },

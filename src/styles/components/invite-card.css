@@ -51,11 +51,25 @@
   color: var(--ink);
 }
 
-/* The whole link, never cut off: it breaks anywhere rather than run out of the card. */
+/* The link on one line, never broken mid-word: the address before the Room's path gives way
+   with an ellipsis and the Room code stays whole. The text is still the whole link. */
 .dr-invite__link {
+  display: flex;
   margin: var(--space-1) 0 var(--space-3);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   font-weight: 500;
+  /* One tap selects all of it, so a hand copy is never half a link. */
+  user-select: all;
+}
+
+.dr-invite__head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dr-invite__tail {
+  flex: none;
 }
 
 .dr-invite__copied {
@@ -69,4 +83,14 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0;
+}
+
+/* The top of the Host's invite card before Round 1 (pages/RoomPage.vue): Live, and on a phone
+   the jump down to Start the Round at the other end of the line. */
+.dr-invite-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }

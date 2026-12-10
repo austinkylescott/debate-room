@@ -76,3 +76,8 @@
   font: 600 15px/20px var(--font-body);
   color: var(--ink);
 }
+
+/* A Spectator's way in, under the line at the top of the card saying they're watching. */
+.dr-waiting-room__switch {
+  margin-bottom: var(--space-3);
+}

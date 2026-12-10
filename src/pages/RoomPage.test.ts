@@ -3,6 +3,7 @@
 // waiting on the Room, and the Host PIN form hands focus back to "I'm the Host" on Back.
 // jsdom gaps UI SDK's disclosures need when they close (getAnimations).
 import "../lib/testing/jsdom";
+import { onALaptop } from "../lib/testing/window";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { nextTick, ref, shallowRef } from "vue";
@@ -751,18 +752,6 @@ describe("the laptop's two zones", () => {
   const asHost = (over: Partial<View> = {}) =>
     inRoom(robin, { runsRoom: true, lineup, nextRoundId: "r1", ...over });
 
-  /** A window 1024px wide or more, as far as the page's media queries can tell. */
-  const onALaptop = () =>
-    vi.stubGlobal(
-      "matchMedia",
-      (query: string) =>
-        ({
-          matches: query.includes("min-width: 1024px"),
-          media: query,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    );
   afterEach(() => vi.unstubAllGlobals());
 
   const open = async (view: View) => {

@@ -157,3 +157,16 @@ describe("a list mounted anew while someone is renaming", () => {
     expect(trigger("Linus")).not.toBeNull();
   });
 });
+
+// The row cuts a long name with an ellipsis (electron.css), so the whole name has to be
+// there to hover over and to read.
+describe("a long nickname in the list", () => {
+  it("is held whole in the row, for a pointer and for a screen reader", () => {
+    const name = "W".repeat(20);
+    const wrapper = mount(WaitingRoomList, {
+      props: { people: [person("p1", name)], youId: "host" },
+    });
+    expect(wrapper.get(".dr-electron").attributes("title")).toBe(name);
+    expect(wrapper.get(".dr-electron__name").text()).toBe(name);
+  });
+});

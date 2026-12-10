@@ -297,10 +297,10 @@ function takeBack() {
       />
     </div>
 
-    <!-- Participants ask for the Floor; Spectators only watch -->
-    <div v-else class="dr-floor__actions">
-      <p v-if="isSpectator" class="muted small">Spectators watch: they don't raise hands.</p>
-      <p v-else-if="youHaveFloor" class="dr-floor__state">You have the Floor.</p>
+    <!-- Participants ask for the Floor. Spectators only watch, which the Stage and the Waiting
+         Room already say. -->
+    <div v-else-if="!isSpectator" class="dr-floor__actions">
+      <p v-if="youHaveFloor" class="dr-floor__state">You have the Floor.</p>
       <template v-else-if="yourHand !== null">
         <p class="dr-floor__state">Your hand is up: number {{ yourHand }}.</p>
         <button type="button" @click="emit('send', { type: 'lower-hand' })">Lower your hand</button>

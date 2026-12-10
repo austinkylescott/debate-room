@@ -1,0 +1,2 @@
+# A crowded Host Waiting Room with a Round planned, so it has a Start the Round to reach.
+21b-waiting-room-crowd-start-host
