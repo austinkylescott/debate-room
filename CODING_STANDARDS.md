@@ -7,7 +7,7 @@ Read at review time (the `code-review` skill picks this file up), not before eve
 - **Tokens only.** Components use the custom properties in `src/styles/tokens.css`, never raw colours (hex, `rgb()`, `oklch()`) or one-off shadows. [checked for colours: `standards.test.ts`; judgement for shadows]
 - **Component CSS** lives in `src/styles/components/<name>.css` with `.dr-*` BEM names (`.dr-toast__message`, `.dr-card--raised`). Plain `.card`, `.stack` and friends are legacy: don't add new ones, and move a rule to `.dr-*` when you rework it. [checked for `.card` and `.stack`: `standards.test.ts`; judgement for the rest]
 - **A reduced-motion alternative for every animation**: a still or a 150ms fade under `prefers-reduced-motion: reduce`; no SMIL. [checked per file: `standards.test.ts` fails a file that animates with no `prefers-reduced-motion` block; judgement for whether the block covers every animation]
-- `DESIGN.md` is the visual authority, `src/styles/tokens.css` and `.impeccable/design.json` move with it. [checked: `tokens.test.ts`]
+- `DESIGN.md` is the visual authority, `src/styles/tokens.css` and `.impeccable/design.json` move with it. Its full text is `.impeccable/design-full.md`, whose frontmatter matches `DESIGN.md`'s. [checked: `tokens.test.ts`]
 
 ## Behaviour
 

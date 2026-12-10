@@ -12,7 +12,7 @@ How an implementer agent works one ticket of the atomic-age design pass (parent 
 
 ## Read before designing
 
-`PRODUCT.md`, `DESIGN.md` (the visual authority), `GLOSSARY.md`, the ADRs your ticket touches, and the critique snapshot(s) your ticket links (`.impeccable/critique/`). The atomic world is the fixed point: deepen it, never replace it, no new palette or era.
+`PRODUCT.md`, `DESIGN.md` (the visual authority; it's compacted, so read the sections your surface needs in `.impeccable/design-full.md`), `GLOSSARY.md`, the ADRs your ticket touches, and the critique snapshot(s) your ticket links (`.impeccable/critique/`). The atomic world is the fixed point: deepen it, never replace it, no new palette or era.
 
 ## Build (follow `.claude/skills/implement/SKILL.md`)
 
@@ -21,7 +21,7 @@ How an implementer agent works one ticket of the atomic-age design pass (parent 
 - Every interactive control is built on UI SDK (`@ui-sdk/vue`, ADR 0003): run the `ui-sdk` skill and read `node_modules/@ui-sdk/vue/docs/llms.txt` before touching controls.
 - Respect `prefers-reduced-motion` (no SMIL; 10–20s ambient cycles; a still or 150ms-fade alternative), 3px focus rings, ≥44px targets, WCAG AA in both themes, and PRODUCT.md's Accessibility section. Decoration never costs legibility. Hidden information never leaks (DOM, accessible names, ordering, counts, timing).
 - Copy uses GLOSSARY terms in the host's voice, in UI and in test names.
-- Design system changed? `/impeccable document` for `DESIGN.md`, then `src/styles/tokens.css` and `.impeccable/design.json`, all in step.
+- Design system changed? `/impeccable document` for `DESIGN.md`, then `src/styles/tokens.css` and `.impeccable/design.json`, all in step. A change to one section's detail goes in `.impeccable/design-full.md`; see `CLAUDE.md` for keeping it and `DESIGN.md` in step.
 - Tests green: **checkpoint.**
 
 ## Evidence

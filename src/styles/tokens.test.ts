@@ -5,8 +5,12 @@
 // the DESIGN.md schema has no shadow or overlay group.
 import { describe, expect, it } from "vite-plus/test";
 import sidecar from "../../.impeccable/design.json";
+import designFullMd from "../../.impeccable/design-full.md?raw";
 import designMd from "../../DESIGN.md?raw";
 import css from "./tokens.css?raw";
+
+// DESIGN.md is compacted into a map; its full text keeps the same frontmatter.
+const frontmatterBlock = (md: string) => md.split(/^---$/m)[1] ?? "";
 
 /** One top-level group of DESIGN.md's frontmatter, as flat `key: value` pairs (nested keys joined by "."). */
 function frontmatter(group: string): Map<string, string> {
@@ -79,6 +83,10 @@ describe("theme tokens", () => {
     expect(lightByPreference).toBeDefined();
     expect(lightByChoice).toBeDefined();
     expect(css).toMatch(/@media \(prefers-color-scheme: light\)/);
+  });
+
+  it("keeps DESIGN.md's full text on the same frontmatter as its map", () => {
+    expect(frontmatterBlock(designFullMd)).toBe(frontmatterBlock(designMd));
   });
 
   it("finds DESIGN.md's colours", () => {
