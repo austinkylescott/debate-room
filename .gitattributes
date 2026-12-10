@@ -1,0 +1,7 @@
+# Keep LF line endings on every machine. The formatter and the tokens test
+# (src/styles/tokens.test.ts) read files as LF, so a Windows checkout with
+# core.autocrlf=true would otherwise fail vp check and vp test.
+* text=auto eol=lf
+# Windows batch files keep the CRLF endings they arrive with.
+*.cmd -text
+*.bat -text
