@@ -1,7 +1,7 @@
 /*
  * Mood. Spec: docs/design/components/Mood.md, reference rules in docs/design/components.css.
  *
- *   .dr-moods         the row: a UI SDK ToggleGroup, seven on one line from 308px
+ *   .dr-moods         the row: a UI SDK ToggleGroup, seven on one line at 358px
  *   .dr-mood          each Mood: a 44px round toggle, [aria-pressed=true] when it's yours
  *   .dr-mood-inline   a Mood next to a name in running text
  *   .mood-check-in    the Check-in card: question, countdown, picker, "Keep [Mood]"
@@ -10,13 +10,10 @@
  */
 
 /* No fixed gap: inside a padded card the row is narrower than 358px, so space-between
-   spreads the seven 44px Moods over whatever width there is. Under 308px (a narrow phone)
-   they wrap rather than run past the padding. */
+   spreads the seven 44px Moods over whatever width there is (308px is the least). */
 .dr-moods {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, 44px);
+  display: flex;
   justify-content: space-between;
-  row-gap: var(--space-2);
   max-width: 358px;
 }
 
@@ -90,6 +87,16 @@ button.dr-mood[aria-disabled="true"] {
 @media (max-width: 480px) {
   .stage .mood-check-in {
     margin-inline: calc(-1 * var(--space-2));
+  }
+}
+
+/* Under 388px seven 44px Moods no longer fit inside that padding: four, then three. */
+@media (max-width: 387.98px) {
+  .mood-check-in .dr-moods {
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+    justify-content: center;
+    gap: var(--space-2) var(--space-3);
   }
 }
 

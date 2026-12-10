@@ -57,9 +57,14 @@
 
 /* Compact: the drawing carries each person, so what's left is their names, run together with
    the commas drawn here (as in the Recap). Anyone in a "+N" keeps their electron's pill. */
+.dr-cluster--compact {
+  gap: 2px;
+}
+
 .dr-cluster--compact .dr-cluster__people {
   align-items: center;
   gap: 8px 6px;
+  padding-top: 0;
 }
 
 .dr-cluster__named {
