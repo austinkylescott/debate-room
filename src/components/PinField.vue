@@ -8,6 +8,8 @@ const props = withDefaults(
     label?: string;
     help?: string;
     error?: string | null;
+    /** The error stands whatever is typed (a pause). */
+    lasting?: boolean;
     /** What to say when it's sent empty: choosing a PIN and entering one differ. */
     missing?: string;
   }>(),
@@ -37,6 +39,7 @@ defineExpose({ focus: () => field.value?.focus() });
     :help="help"
     :messages="messages"
     :error="error"
+    :lasting="lasting"
     type="password"
     inputmode="numeric"
     autocomplete="off"

@@ -95,6 +95,16 @@
 }
 
 /* ---------- Your Room is ready ---------- */
+/* Under 1024px the ready card is shorter than the window, so it sits centred below the app
+   bar rather than at the top over a band of bare ground. */
+@media (max-width: 1023.98px) {
+  .shell:has(.dr-ready) {
+    box-sizing: border-box;
+    min-height: calc(100dvh - var(--app-bar-height));
+    justify-content: center;
+  }
+}
+
 .dr-ready__moment {
   display: grid;
   place-items: center;
@@ -147,6 +157,11 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* The way on stands clear of the Host link it follows. */
+.dr-ready > button.primary {
+  margin-top: var(--space-4);
 }
 
 .dr-ready__recovery {

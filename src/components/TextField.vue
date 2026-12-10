@@ -31,6 +31,8 @@ const props = defineProps<{
   messages?: FieldMessages;
   /** A refusal from the Room or the server: shown until the value is edited. */
   error?: string | null;
+  /** Editing can't fix this refusal (a pause), so it stays while the value changes. */
+  lasting?: boolean;
 }>();
 const model = defineModel<string>({ default: "" });
 
@@ -57,7 +59,7 @@ watch(
 
 function onValue(value: string) {
   model.value = value;
-  shownError.value = null;
+  if (!props.lasting) shownError.value = null;
 }
 
 const VALIDITY_KEYS: ValidityKey[] = [
