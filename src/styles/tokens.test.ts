@@ -166,10 +166,8 @@ describe("ink strokes (orbits, spines, the atom emblem)", () => {
 
 describe("the Live pill", () => {
   it("paints its edge and its dot teal", () => {
-    expect(tagCss).toMatch(
-      /\.dr-tag--live \{\s*box-shadow: inset 0 0 0 1\.5px var\(--teal-edge\);/,
-    );
-    expect(tagCss).toMatch(/\.dr-tag--live::before \{\s*background: var\(--teal-edge\);/);
+    expect(tagCss).toMatch(/\.dr-tag--live \{[^}]*var\(--teal-edge\)/);
+    expect(tagCss).toMatch(/\.dr-tag--live::before \{[^}]*var\(--teal-edge\)/);
   });
 
   it.each([

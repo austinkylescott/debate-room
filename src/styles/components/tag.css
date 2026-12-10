@@ -103,7 +103,10 @@
   box-shadow: var(--edge);
 }
 
-/* The status pills keep their colour to an edge and a glyph, so they never outrank your move. */
+/*
+ * The status pills keep their colour to an edge and a glyph, so they never outrank your move:
+ * Live is teal, and Revealed, the spark moment, is Ember.
+ */
 .dr-tag--live {
   box-shadow: inset 0 0 0 1.5px var(--teal-edge);
 }
@@ -112,7 +115,6 @@
   background: var(--teal-edge);
 }
 
-/* Revealed is the spark moment. */
 .dr-tag--revealed {
   box-shadow: inset 0 0 0 1.5px var(--primary-text);
 }
