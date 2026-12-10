@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The Host's Room settings: the Participant limit, with how many places are taken, and once
-// the Room is Live, End the Room. In Planning it's a card of its own; once Live it folds into
+// the Room is Live, End the Room (except at the end of the night, when the Up next card
+// holds it). In Planning it's a card of its own; once Live it folds into
 // a disclosure under the people (RoomPage.vue), so it carries no heading of its own there.
 import { ref, watch } from "vue";
 import type { View } from "../room/room";
@@ -12,7 +13,7 @@ const props = defineProps<{
   spectatorCapacity: View["spectatorCapacity"];
   /** The Room refused the limit just sent: shown on its field. */
   error: string | null;
-  live: boolean;
+  offerEnd: boolean;
   /** Planning shows the heading; Live's disclosure names the section already. */
   titled?: boolean;
 }>();
@@ -37,7 +38,7 @@ watch(
       count) · {{ spectatorCapacity.joined }} of {{ spectatorCapacity.limit }} Spectator places
       taken.
     </p>
-    <p v-if="live">
+    <p v-if="offerEnd">
       <button type="button" class="danger" @click="emit('endRoom')">End the Room</button>
     </p>
   </section>

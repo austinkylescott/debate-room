@@ -79,14 +79,16 @@ const peeking = computed(() => middle.value.choicesVisible && middle.value.step 
 
 /**
  * Where someone is, for the Host's list (in Waiting Room order, whatever anyone chose).
- * Before the reveal it says who has chosen, and what only to a Host who may see it.
+ * Before the reveal it says who has chosen, and what only to a Host who may see it. After
+ * it the drawing shows who stepped in (and each Mood), so a row says only the Side Move changes.
  */
 function placeOf(person: MiddleGroundPersonView): string {
   if (person.side === null) return "Picking a Side";
   const side = middle.value.sides[person.side];
+  if (middle.value.step === "revealed") return side;
   if (person.inMiddle === true)
     return `${side} · ${peeking.value ? "stepping in" : "in the middle"}`;
-  if (middle.value.step !== "choosing" || !person.playing) return side;
+  if (!person.playing) return side;
   if (!person.chosen) return `${side} · deciding`;
   return `${side} · ${peeking.value ? "staying" : "has chosen"}`;
 }
@@ -207,7 +209,7 @@ const advanceLabel = computed(() => {
               :name="person.nickname"
               size="sm"
               layout="row"
-              :mood="moodOf(person.personId)"
+              :mood="middle.step === 'revealed' ? null : moodOf(person.personId)"
               :peek="peeking && person.chosen"
               v-bind="rowMarks(person.personId)"
             />

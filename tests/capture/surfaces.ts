@@ -896,6 +896,31 @@ const extra: Surface[] = [
     },
   },
   {
+    // The end of the night (#153): a Round has been played and the Lineup has none left, so
+    // the Host's page leads with End the Room, then "Recap so far". (62 is a Room that never
+    // played a Round, which still leads with the invite.)
+    id: "62b-end-of-night-host",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus, grace] = await join(room, ["Ada", "Linus", "Grace"]);
+      await startRound(room, { format: "spectrum" }, { prompts: ["Pineapple belongs on pizza"] });
+      ada.send({ type: "lock-in", position: 20 });
+      linus.send({ type: "lock-in", position: 80 });
+      grace.send({ type: "lock-in", position: 75 });
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "reveal",
+      );
+      await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+      for (const bot of [ada, linus, grace]) bot.send({ type: "set-mood", mood: "thinking" });
+      await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
+      await room.host.act({ type: "advance" }, (v) => v.stage === null);
+      await openRoom(page, room, "host");
+      await expect(page.getByRole("heading", { name: "No Rounds left to play" })).toBeVisible();
+      return room;
+    },
+  },
+  {
     // The speaking timer's last 10 seconds: the arc turns ink and drops its keyline (#100).
     // The shortest timer is 10 seconds, so the turn starts low; capture it before it runs out.
     id: "60b-floor-timer-low",

@@ -4,6 +4,7 @@
 // before ending the Prompt.
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { h } from "vue";
 import { registerAsker, type Question } from "../lib/ask";
 import { settle } from "../lib/testing/jsdom";
 import type { StageView } from "../room/room";
@@ -153,6 +154,20 @@ describe("the Surrounded Stage", () => {
     await end?.trigger("click");
     await settle();
     expect(wrapper.emitted("send")).toEqual([[{ type: "advance" }]]);
+  });
+
+  it("hands the Floor's strip the Exchange to clock, and nothing once the Chair is open", () => {
+    const floorSlot = (props: { exchange: { endsAt: number } | null }) =>
+      h("i", { class: "floor-slot", "data-ends": props.exchange?.endsAt ?? "none" });
+    const strip = (chair: boolean) =>
+      mount(SurroundedStage, {
+        props: { stage: stageWith(chair), isHost: false, personId: "p3" },
+        slots: { floor: floorSlot },
+      })
+        .get(".floor-slot")
+        .attributes("data-ends");
+    expect(strip(true)).toBe("90000");
+    expect(strip(false)).toBe("none");
   });
 
   it("puts End this Exchange first among the Host's controls", () => {

@@ -55,6 +55,36 @@
   max-width: 14ch;
 }
 
+/* Compact: the drawing carries each person, so what's left is their names, run together with
+   the commas drawn here (as in the Recap). Anyone in a "+N" keeps their electron's pill. */
+.dr-cluster--compact {
+  gap: 2px;
+}
+
+.dr-cluster--compact .dr-cluster__people {
+  align-items: center;
+  gap: 8px 6px;
+  padding-top: 0;
+}
+
+.dr-cluster__named {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  font: 600 14px/20px var(--font-body);
+}
+
+.dr-cluster__named:not(:last-child)::after {
+  content: ",";
+}
+
+.dr-cluster__name {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .dr-cluster__tick {
   flex: none;
   width: 14px;

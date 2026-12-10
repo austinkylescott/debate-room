@@ -7,6 +7,7 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { nextTick, ref, shallowRef } from "vue";
 import LineupEditor from "../components/LineupEditor.vue";
+import { registerAsker, type Question } from "../lib/ask";
 import type { Intent, Rejection, View } from "../room/room";
 
 const room = {
@@ -1061,5 +1062,77 @@ describe("the laptop's two zones", () => {
     const front = wrapper.get(".dr-front").element;
     expect(front.firstElementChild?.querySelector("form")).not.toBeNull();
     expect(front.lastElementChild).toBe(aside.element);
+  });
+});
+
+describe("the end of the night", () => {
+  const people = [
+    { id: "host", nickname: "Robin", isHost: true, isCoHost: false },
+    { id: "p1", nickname: "Ada", isHost: false, isCoHost: false },
+  ];
+  const ending = (over: Partial<View> = {}): View => ({
+    ...liveVisitorView,
+    you: { role: "host", personId: "host", nickname: "Robin" },
+    runsRoom: true,
+    waitingRoom: { people, spectators: [] },
+    lineup: [],
+    nextRoundId: null,
+    upNext: null,
+    roundsPlayed: 2,
+    floor: { holders: [], raisedHands: [], timerSeconds: null },
+    seesRecap: true,
+    ...over,
+  });
+  const open = async (view: View) => {
+    room.view.value = view;
+    room.recap.value = [{ at: 1, type: "prompt-ended" }] as never;
+    const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
+    await settle();
+    return wrapper;
+  };
+  const follows = (first: Element, second: Element) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it("leads the Host's page with End the Room, then Recap so far, ahead of the people", async () => {
+    const wrapper = await open(ending());
+    const end = button(wrapper, "End the Room").element;
+    const recap = button(wrapper, "Recap so far").element;
+    const firstControl = wrapper.get(".dr-zones").element.querySelector("button");
+    expect(firstControl).toBe(end);
+    expect(follows(end, recap)).toBe(true);
+    expect(follows(recap, wrapper.get(".waiting-room").element)).toBe(true);
+    expect(wrapper.findAll("h1, h2")[0]!.text()).toBe("No Rounds left to play");
+    expect(button(wrapper, "Invite your friends").attributes("aria-expanded")).toBe("false");
+  });
+
+  it("offers End the Room once, and asks before it ends", async () => {
+    const asked: Question[] = [];
+    const unregister = registerAsker(async (question) => {
+      asked.push(question);
+      return true;
+    });
+    const wrapper = await open(ending());
+    const ends = wrapper.findAll("button").filter((b) => b.text() === "End the Room");
+    expect(ends).toHaveLength(1);
+    await ends[0]!.trigger("click");
+    await settle();
+    expect(asked[0]?.title).toBe("End the Room for everyone?");
+    expect(room.send).toHaveBeenCalledWith({ type: "end-room" });
+    unregister();
+  });
+
+  it("still leads with the invite in a Room that never played a Round", async () => {
+    const wrapper = await open(ending({ roundsPlayed: 0 }));
+    expect(wrapper.findAll("h1, h2")[0]!.text()).toBe("Invite your friends");
+    expect(wrapper.get(".dr-up-next").text()).not.toContain("End the Room");
+  });
+
+  it("goes back to Room settings' own End the Room once a Round is planned", async () => {
+    const lineup = [{ id: "r3", setup: { format: "spectrum" as const }, prompts: [] }];
+    const wrapper = await open(
+      ending({ lineup, nextRoundId: "r3", upNext: { number: 3, format: "spectrum" } }),
+    );
+    expect(wrapper.get(".dr-up-next").text()).not.toContain("End the Room");
+    expect(wrapper.findAll("button").filter((b) => b.text() === "End the Room")).toHaveLength(1);
   });
 });
