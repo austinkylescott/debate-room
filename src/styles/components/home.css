@@ -101,6 +101,8 @@
   .shell:has(.dr-ready) {
     box-sizing: border-box;
     min-height: calc(100dvh - var(--app-bar-height));
+    /* The same above and below, so the card is centred where the shell pads its top more. */
+    padding-block: var(--space-4);
     justify-content: center;
   }
 }

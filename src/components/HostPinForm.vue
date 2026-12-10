@@ -4,10 +4,10 @@
 // the field is cleared and focused again (TextField does that for any refusal it shows).
 // Its help says where the PIN came from and what happens once the tries run out, so the
 // Room's own lockout rule (src/room/room.ts) is never a surprise.
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, useId, watch } from "vue";
 import { rejectedField } from "../lib/rejectedField";
 import { useCountdown } from "../lib/serverClock";
-import { PIN_LOCKOUT_RULE, type Rejection } from "../room/room";
+import { PIN_LOCKOUT_RULE, pinPausedMessage, type Rejection } from "../room/room";
 import BusyButton from "./BusyButton.vue";
 import PinField from "./PinField.vue";
 
@@ -33,10 +33,20 @@ const onPin = computed(() => rejectedField(props.rejection?.code) === "pin");
 // and the lockout's own next step (the Host link) leads. When the pause lifts, its message goes.
 const locked = computed(() => props.rejection?.code === "pin-locked");
 const secondsLeft = useCountdown(() => locked.value);
-const paused = computed(() => locked.value && secondsLeft(props.rejection?.retryAt ?? 0) > 0);
-const pinError = computed(() =>
-  onPin.value && (paused.value || !locked.value) ? props.rejection?.message : null,
-);
+/** Seconds of the pause still to run: endless if the Room didn't say when it lifts. */
+const pauseLeft = computed(() => {
+  if (!locked.value) return 0;
+  const until = props.rejection?.retryAt;
+  return until === undefined ? Infinity : secondsLeft(until);
+});
+const paused = computed(() => pauseLeft.value > 0);
+const pinError = computed(() => {
+  if (!onPin.value) return null;
+  if (!locked.value || pauseLeft.value === Infinity) return props.rejection?.message;
+  return paused.value ? pinPausedMessage(pauseLeft.value * 1000) : null;
+});
+/** The PIN's error, which says why a paused Continue is unavailable. */
+const whyId = useId();
 /** Sent, and waiting on the Room: it answers with a refusal or makes this device the Host. */
 const checking = ref(false);
 
@@ -64,12 +74,14 @@ function submit() {
       missing="Enter your Host PIN to continue."
       :error="pinError"
       :lasting="paused"
+      :error-id="whyId"
     />
     <p v-if="rejection && !onPin" class="error" role="alert">{{ rejection.message }}</p>
     <BusyButton
       :class="{ primary: !paused }"
       type="submit"
       :aria-disabled="paused || undefined"
+      :aria-describedby="paused ? whyId : undefined"
       :busy="checking"
       busy-label="Checking your PIN…"
     >

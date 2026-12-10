@@ -751,11 +751,12 @@ function claimHostWithPin(state: RoomState, pin: string, actor: Actor, now: numb
 }
 
 function pinLocked(until: number, now: number): Rejection {
-  return {
-    code: "pin-locked",
-    message: `PIN entry is paused for ${minutes(until - now, "more")}. Your Host link still gets you in.`,
-    retryAt: until,
-  };
+  return { code: "pin-locked", message: pinPausedMessage(until - now), retryAt: until };
+}
+
+/** What a locked Host PIN says: the Room's refusal, and the PIN form as it counts down. */
+export function pinPausedMessage(remainingMs: number): string {
+  return `PIN entry is paused for ${minutes(remainingMs, "more")}. Your Host link still gets you in.`;
 }
 
 /** The lockout rule in the host's voice, for the PIN form's help: it never drifts from the rule. */

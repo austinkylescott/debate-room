@@ -10,6 +10,7 @@ const props = withDefaults(
     error?: string | null;
     /** The error stands whatever is typed (a pause). */
     lasting?: boolean;
+    errorId?: string;
     /** What to say when it's sent empty: choosing a PIN and entering one differ. */
     missing?: string;
   }>(),
@@ -40,6 +41,7 @@ defineExpose({ focus: () => field.value?.focus() });
     :messages="messages"
     :error="error"
     :lasting="lasting"
+    :error-id="errorId"
     type="password"
     inputmode="numeric"
     autocomplete="off"

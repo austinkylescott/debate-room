@@ -146,8 +146,8 @@ describe("the welcome at the door", () => {
     room.view.value = { ...liveVisitorView, roundUnderWay: { number: 2, format: "middle-ground" } };
     const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
     await settle();
-    expect(wrapper.text()).toContain("Round 2 · Middle Ground is on.");
-    expect(wrapper.text()).toContain("take part from the next Prompt");
+    expect(wrapper.text()).toContain("Round 2 · Middle Ground is under way.");
+    expect(wrapper.text()).toContain("Watch now, take part next Prompt.");
   });
 
   it("previews your nickname as your electron, and keeps the drawing from screen readers", async () => {

@@ -159,6 +159,19 @@ describe("the Host PIN form", () => {
     expect(continueButton(wrapper).attributes("aria-busy")).toBeUndefined();
   });
 
+  it("tells a screen reader why Continue is paused", async () => {
+    const wrapper = open();
+    await lockOut(wrapper);
+    const why = continueButton(wrapper).attributes("aria-describedby");
+    expect(document.getElementById(why!)?.textContent).toBe(LOCKED);
+  });
+
+  it("says how long is left of the pause, not how long there was", async () => {
+    const wrapper = open();
+    await lockOut(wrapper, 3 * 60_000);
+    expect(wrapper.find(".field__error").text()).toContain("paused for 3 more minutes");
+  });
+
   it("keeps saying why while it's paused, whatever is typed", async () => {
     const wrapper = open();
     await lockOut(wrapper);

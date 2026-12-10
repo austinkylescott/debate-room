@@ -452,12 +452,12 @@ function claimHostWithPin(pin: string) {
                   Round {{ view.roundUnderWay.number }} ·
                   {{ FORMAT_NAMES[view.roundUnderWay.format] }}
                 </strong>
-                is on.
+                is under way.
                 <template v-if="roomFull"><!-- The wait below says what's next. --></template>
                 <template v-else-if="participantsFull"
                   >Join as a Spectator to watch it now.</template
                 >
-                <template v-else>Join, and take part from the next Prompt.</template>
+                <template v-else>Watch now, take part next Prompt.</template>
               </span>
               <span v-else>
                 No Round is under way right now.
