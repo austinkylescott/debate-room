@@ -4,6 +4,7 @@
 // and checks that each place the spark is painted is one of the uses DESIGN.md lists, so a new
 // orange thing has to be argued for there first.
 import { describe, expect, it } from "vite-plus/test";
+import tagCss from "./components/tag.css?raw";
 
 const sources = import.meta.glob<string>("../**/*.{css,vue}", {
   query: "?raw",
@@ -91,5 +92,12 @@ describe("the Spark Rule", () => {
       ".dr-notice--host",
     ])
       expect(painted).not.toContain(selector);
+  });
+});
+
+describe("the Live pill", () => {
+  it("paints its edge and its dot teal, not the spark", () => {
+    expect(tagCss).toMatch(/\.dr-tag--live \{[^}]*var\(--teal-edge\)/);
+    expect(tagCss).toMatch(/\.dr-tag--live::before \{[^}]*var\(--teal-edge\)/);
   });
 });

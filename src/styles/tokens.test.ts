@@ -6,7 +6,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import sidecar from "../../.impeccable/design.json";
 import designMd from "../../DESIGN.md?raw";
-import tagCss from "./components/tag.css?raw";
 import css from "./tokens.css?raw";
 
 /** One top-level group of DESIGN.md's frontmatter, as flat `key: value` pairs (nested keys joined by "."). */
@@ -164,12 +163,7 @@ describe("ink strokes (orbits, spines, the atom emblem)", () => {
   });
 });
 
-describe("the Live pill", () => {
-  it("paints its edge and its dot teal", () => {
-    expect(tagCss).toMatch(/\.dr-tag--live \{[^}]*var\(--teal-edge\)/);
-    expect(tagCss).toMatch(/\.dr-tag--live::before \{[^}]*var\(--teal-edge\)/);
-  });
-
+describe("the Live pill's teal edge", () => {
   it.each([
     ["dark", ""],
     ["light", "-light"],
