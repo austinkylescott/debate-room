@@ -19,6 +19,7 @@ import type { RoundSetup } from "../../src/room/lineup.ts";
 import { FLOOR_TIMER_MIN_SECONDS } from "../../src/room/floor.ts";
 import { MIN_EXCHANGE_SECONDS } from "../../src/room/lineup.ts";
 import { PIN_MAX_FAILURES } from "../../src/room/room.ts";
+import { CUSTOM_PROMPTS_KEY } from "../../src/lib/customPrompts.ts";
 
 export interface Surface {
   /** File-name slug, prefixed with its inventory number. */
@@ -186,8 +187,8 @@ async function startAfterDroppedRound(
   );
 }
 
-/** The Host planning one Spectrum Prompt, with the Prompt picker opened on Round 1. */
-async function openPromptPicker(page: Page, baseURL: string) {
+/** Creates a Room with one Spectrum Prompt planned, and opens the Host's Prompt picker on Round 1. */
+async function roomWithPromptPickerOpen(page: Page, baseURL: string) {
   const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
   await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
   await openRoom(page, room, "host");
@@ -393,7 +394,7 @@ const extra: Surface[] = [
     // Picking Prompts: one already Added, two picked, the add bar counting them.
     id: "15b-host-planning-prompts-picked",
     async open(page, baseURL) {
-      const room = await openPromptPicker(page, baseURL);
+      const room = await roomWithPromptPickerOpen(page, baseURL);
       await page.getByRole("checkbox", { name: "A hot dog is a sandwich" }).click();
       await page.getByRole("checkbox", { name: "Cereal is a soup" }).click();
       await expect(page.getByRole("button", { name: "Add 2 Prompts" })).toBeVisible();
@@ -405,7 +406,7 @@ const extra: Surface[] = [
     // The toast that says what was just added, and the Added marks it left behind.
     id: "15c-host-planning-prompts-added",
     async open(page, baseURL) {
-      const room = await openPromptPicker(page, baseURL);
+      const room = await roomWithPromptPickerOpen(page, baseURL);
       await page.getByRole("checkbox", { name: "A hot dog is a sandwich" }).click();
       await page.getByRole("checkbox", { name: "Cereal is a soup" }).click();
       await page.getByRole("button", { name: "Add 2 Prompts" }).click();
@@ -425,10 +426,13 @@ const extra: Surface[] = [
         "Meetings could mostly be a message",
         "Pineapple belongs on pizza",
       ];
-      await page.addInitScript((prompts) => {
-        localStorage.setItem("debate-room:custom-prompts", JSON.stringify(prompts));
-      }, saved);
-      const room = await openPromptPicker(page, baseURL);
+      await page.addInitScript(
+        ({ key, prompts }) => {
+          localStorage.setItem(key, JSON.stringify(prompts));
+        },
+        { key: CUSTOM_PROMPTS_KEY, prompts: saved },
+      );
+      const room = await roomWithPromptPickerOpen(page, baseURL);
       await page.getByRole("combobox", { name: "Prompts from" }).click();
       await expect(page.getByRole("listbox")).toBeVisible();
       // On a phone the list opens as a sheet: let it finish rising before pressing.
