@@ -2,7 +2,8 @@
 // reused in later Rooms. They only reach a Room when the Host adds them to it.
 import { ref } from "vue";
 
-const KEY = "debate-room:custom-prompts";
+/** Where saved Prompts live in localStorage. */
+export const CUSTOM_PROMPTS_KEY = "debate-room:custom-prompts";
 
 /** This browser's saved custom Prompts, newest first. */
 export const customPrompts = ref<string[]>(load());
@@ -21,7 +22,7 @@ export function forgetCustomPrompt(text: string) {
 
 function load(): string[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(localStorage.getItem(CUSTOM_PROMPTS_KEY) ?? "[]");
     return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === "string") : [];
   } catch {
     return [];
@@ -30,7 +31,7 @@ function load(): string[] {
 
 function store() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(customPrompts.value));
+    localStorage.setItem(CUSTOM_PROMPTS_KEY, JSON.stringify(customPrompts.value));
   } catch {
     // Without storage the Prompts still work in this Room; they just aren't kept.
   }
