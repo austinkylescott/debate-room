@@ -412,6 +412,37 @@ const extra: Surface[] = [
     },
   },
   {
+    // Writing your own, with Prompts saved in this browser (#154): each has a Forget link,
+    // beside Add, or beside Added for the one already in the Round.
+    id: "15d-host-planning-saved-prompts",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin", open: false });
+      await planRound(room, { format: "spectrum" }, ["Pineapple belongs on pizza"]);
+      // Saved as the app saves them: this browser's list, newest first.
+      const saved = [
+        "Group chats should have a mute-all button",
+        "Meetings could mostly be a message",
+        "Pineapple belongs on pizza",
+      ];
+      await page.addInitScript((prompts) => {
+        localStorage.setItem("debate-room:custom-prompts", JSON.stringify(prompts));
+      }, saved);
+      await openRoom(page, room, "host");
+      await page.getByRole("button", { name: "Pick Prompts" }).click();
+      await page.getByRole("combobox", { name: "Prompts from" }).click();
+      await expect(page.getByRole("listbox")).toBeVisible();
+      // On a phone the list opens as a sheet: let it finish rising before pressing.
+      await settled(page, ".dr-menu");
+      await page.getByRole("option", { name: "Write your own" }).click();
+      await expect(page.getByRole("listbox")).toHaveCount(0);
+      for (const text of saved) {
+        await expect(page.getByRole("button", { name: `Forget “${text}”` })).toBeVisible();
+      }
+      await page.mouse.move(0, 0);
+      return room;
+    },
+  },
+  {
     id: "17b-host-waiting-room-rename-empty",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
