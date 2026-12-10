@@ -110,12 +110,6 @@ const bowl = computed(() => {
   };
 });
 
-useDrawsRings(() =>
-  [...atoms.value.flatMap((atom) => atom.electrons), ...bowl.value.electrons].map(
-    (e) => e.person.personId,
-  ),
-);
-
 const hidden = computed(() => props.middle.step === "choosing" && !props.middle.choicesVisible);
 const summary = computed(() => {
   const [a, b] = props.middle.sides;
@@ -155,6 +149,18 @@ function onToggle(value: string[]) {
 /** Row marks for the names: a holder bundled into a "+N" electron is ringed there instead. */
 const rowMarks = useRowMarks(() => props.marks);
 
+/** Everyone with an electron of their own on the drawing (not bundled into a "+N"). */
+const drawn = computed(
+  () =>
+    new Set(
+      [...atoms.value.flatMap((atom) => atom.electrons), ...bowl.value.electrons].map(
+        (e) => e.person.personId,
+      ),
+    ),
+);
+
+useDrawsRings(() => drawn.value);
+
 /** The open cluster's people, for PeopleCluster. */
 const opened = computed(() => {
   const cluster = clusters.value.find((c) => c.id === open.value);
@@ -168,6 +174,7 @@ const opened = computed(() => {
       pole: person.side === null ? null : FILLS[person.side],
       peek: props.peeking && cluster.id === "middle",
       ticked: showsChosen(person),
+      drawn: drawn.value.has(person.personId),
     })),
   };
 });
@@ -348,7 +355,8 @@ const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
     <!-- Where the Prompt stands, straight under the drawing: the count, or the reveal's headline -->
     <slot name="status" :revealing="burst > 0" />
 
-    <!-- The open cluster's people, by name: the drawing's list -->
+    <!-- The open cluster's people, by name: the drawing's list. Once choices are out the drawing
+         carries each person, so the list is their names alone -->
     <PeopleCluster
       v-if="opened"
       class="dr-mg__names"
@@ -357,6 +365,7 @@ const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
       :people="opened.people"
       :moods="moods"
       :marks="rowMarks"
+      :compact="middle.step === 'revealed'"
     />
     <p class="dr-mg__hint">
       {{ hidden ? "Tap a Side to see who's on it" : "Tap a Side or the middle to see who's there"

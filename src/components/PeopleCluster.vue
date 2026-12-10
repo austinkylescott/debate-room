@@ -4,6 +4,8 @@
 // count, then each person as a small electron with their whole name (or an ellipsis), their
 // Mood and their Floor ring, wrapping. `marks` are row marks (lib/floorRings useRowMarks), so
 // a holder the drawing bundled into a "+N" electron is ringed here, and nobody twice.
+// `compact` is for a drawing that already carries each person (Middle Ground after the reveal):
+// someone it draws is their name alone, with no count; someone it bundled keeps their electron.
 import type { FloorMarks, Pole } from "../lib/electron";
 import type { Mood } from "../room/mood";
 import CheckGlyph from "./CheckGlyph.vue";
@@ -19,6 +21,8 @@ export interface ClusterPerson {
   peek?: boolean;
   /** Has chosen, before the reveal (never which way). */
   ticked?: boolean;
+  /** Drawn on the diagram as an electron of their own (not in a "+N"). */
+  drawn?: boolean;
 }
 
 defineProps<{
@@ -26,22 +30,30 @@ defineProps<{
   people: ClusterPerson[];
   moods: Record<string, Mood>;
   marks: (personId: string) => FloorMarks;
+  compact?: boolean;
 }>();
 </script>
 
 <template>
-  <div class="dr-cluster">
+  <div class="dr-cluster" :class="{ 'dr-cluster--compact': compact }">
     <p class="dr-cluster__title">
-      {{ title }} <span class="dr-cluster__count">{{ people.length }}</span>
+      {{ title }} <span v-if="!compact" class="dr-cluster__count">{{ people.length }}</span>
     </p>
     <ul v-if="people.length" class="dr-cluster__people">
       <li
         v-for="person in people"
         :key="person.personId"
-        class="dr-cluster__person"
-        :class="{ 'is-you': person.you }"
+        :class="
+          compact && person.drawn
+            ? 'dr-cluster__named'
+            : ['dr-cluster__person', { 'is-you': person.you }]
+        "
       >
+        <span v-if="compact && person.drawn" class="dr-cluster__name" :title="person.nickname">{{
+          person.nickname
+        }}</span>
         <Electron
+          v-else
           :name="person.nickname"
           size="sm"
           layout="row"

@@ -200,6 +200,18 @@
   white-space: nowrap;
 }
 
+/* The clock: the digits, what's being timed (an Exchange) and the low-time pill under them. */
+.dr-floor__clock {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+
+.dr-floor__clock-label {
+  color: var(--muted);
+  font: 600 13px/16px var(--font-body);
+}
+
 /* The Count: Righteous 40/40, tabular, in a fixed-width box so the digits don't jitter. */
 .dr-floor__count {
   min-width: 4ch;
@@ -292,6 +304,11 @@
 .dr-youre-in > button {
   display: flex;
   margin-top: var(--space-2);
+}
+
+/* At the end of the night, apart from End the Room above it. */
+.dr-up-next__more {
+  margin: var(--space-4) 0 0;
 }
 
 .dr-up-next__timer {

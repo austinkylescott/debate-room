@@ -3,7 +3,8 @@
 // and a card of its own outside a Round. A small kidney carries the atom: whoever has the
 // Floor is its nucleus with the 3px spark ring, the speaking timer's arc rings them, and the
 // raised hands ride the outer orbit as numbered electrons. Beside it, who has the Floor, the
-// time left at the Count size and who's next. Under it, the one thing you can do: raise or
+// time left at the Count size and who's next. During a Surrounded Exchange the clock (arc and
+// digits) is the Exchange's, a copy of the atom's. Under it, the one thing you can do: raise or
 // lower your hand, or for the Host, give it to the next hand in one tap. Giving the Floor to
 // anyone else happens on their row in the Waiting Room.
 import { computed, useId } from "vue";
@@ -39,6 +40,8 @@ const props = defineProps<{
   /** Surrounded: whoever is in the Chair. The atom draws and rings them, so the strip names
    *  and rings no second chip for them. */
   chairId?: string | null;
+  /** Surrounded: the Exchange under way, whose time the strip's clock shows. */
+  exchange?: { startedAt: number; endsAt: number } | null;
 }>();
 const emit = defineEmits<{ send: [intent: Intent] }>();
 
@@ -76,6 +79,14 @@ const speakerMood = computed(
 );
 
 const timer = useTimer(() => {
+  const e = props.exchange;
+  if (e) {
+    return {
+      endsAt: e.endsAt,
+      totalSeconds: (e.endsAt - e.startedAt) / 1000,
+      label: "Exchange time",
+    };
+  }
   const s = speaker.value;
   if (!s || s.endsAt === null) return null;
   return {
@@ -85,7 +96,7 @@ const timer = useTimer(() => {
     label: s.personId === props.youId ? "Your speaking time" : `${s.nickname}'s speaking time`,
   };
 });
-const timed = computed(() => speaker.value !== null && speaker.value.endsAt !== null);
+const timed = computed(() => Boolean(props.exchange) || (speaker.value?.endsAt ?? null) !== null);
 const ARC_LENGTH = 2 * Math.PI * A.timer;
 /** The arc and its tip turn about the nucleus. */
 const CENTRE = `${A.cx}px ${A.cy}px`;
@@ -236,19 +247,25 @@ function takeBack() {
             />
           </li>
         </ul>
-        <span
-          v-if="timed"
-          class="dr-floor__count"
-          :class="{ 'is-done': timer.done.value }"
-          role="timer"
-          :aria-label="timer.name.value"
-          >{{ timer.digits.value }}</span
-        >
+        <!-- The Exchange's clock is for the eyes only: the atom holds that one real timer -->
+        <div v-if="timed" class="dr-floor__clock" :aria-hidden="exchange ? 'true' : undefined">
+          <span
+            class="dr-floor__count"
+            :class="{ 'is-done': timer.done.value }"
+            :role="exchange ? undefined : 'timer'"
+            :aria-label="exchange ? undefined : timer.name.value"
+            >{{ timer.digits.value }}</span
+          >
+          <span v-if="exchange" class="dr-floor__clock-label">Exchange time</span>
+          <span v-if="timer.low.value" class="dr-wrap-up" aria-hidden="true">Wrap up</span>
+        </div>
         <p v-if="next" class="dr-floor__next" :title="next">{{ next }}</p>
         <p v-if="floor.raisedHands.length > 2" class="sr-only">
           Hands up, in order: {{ floor.raisedHands.map((h) => h.nickname).join(", ") }}.
         </p>
-        <span class="sr-only" aria-live="polite">{{ timer.announcement.value }}</span>
+        <span class="sr-only" aria-live="polite">{{
+          exchange ? "" : timer.announcement.value
+        }}</span>
       </div>
     </div>
 

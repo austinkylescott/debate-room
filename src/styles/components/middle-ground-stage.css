@@ -121,7 +121,6 @@ button.dr-mg__target[data-pressed] {
   margin: 0;
   color: var(--muted);
   font: 500 12px var(--font-body);
-  text-align: center;
 }
 
 .dr-mg__key {

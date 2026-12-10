@@ -4,6 +4,7 @@
 // before ending the Prompt.
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { h } from "vue";
 import { registerAsker, type Question } from "../lib/ask";
 import { settle } from "../lib/testing/jsdom";
 import type { StageView } from "../room/room";
@@ -153,6 +154,35 @@ describe("the Surrounded Stage", () => {
     await end?.trigger("click");
     await settle();
     expect(wrapper.emitted("send")).toEqual([[{ type: "advance" }]]);
+  });
+
+  it("hands the Floor's strip the Exchange to clock, and nothing once the Chair is open", () => {
+    const floorSlot = (props: { exchange: { endsAt: number } | null }) =>
+      h("i", { class: "floor-slot", "data-ends": props.exchange?.endsAt ?? "none" });
+    const strip = (chair: boolean) =>
+      mount(SurroundedStage, {
+        props: { stage: stageWith(chair), isHost: false, personId: "p3" },
+        slots: { floor: floorSlot },
+      })
+        .get(".floor-slot")
+        .attributes("data-ends");
+    expect(strip(true)).toBe("90000");
+    expect(strip(false)).toBe("none");
+  });
+
+  it("says Wrap up beside the bond in an Exchange's last 10 seconds", async () => {
+    const stage = (secondsLeft: number) => {
+      const view = stageWith(true);
+      view.surrounded.chair!.endsAt = Date.now() + secondsLeft * 1000;
+      view.surrounded.chair!.startedAt = Date.now() - 60_000;
+      return view;
+    };
+    const mountWith = (secondsLeft: number) =>
+      mount(SurroundedStage, {
+        props: { stage: stage(secondsLeft), isHost: false, personId: "p3" },
+      });
+    expect(mountWith(30).find(".dr-wrap-up").exists()).toBe(false);
+    expect(mountWith(8).get(".dr-wrap-up").text()).toBe("Wrap up");
   });
 
   it("puts End this Exchange first among the Host's controls", () => {

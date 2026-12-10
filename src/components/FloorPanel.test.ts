@@ -184,3 +184,53 @@ describe("the Host giving the Floor", () => {
     expect(await items("Ada")).toContain("Take the Floor back");
   });
 });
+
+describe("the Floor's clock", () => {
+  const strip = (
+    over: Partial<FloorView>,
+    exchange: { startedAt: number; endsAt: number } | null,
+  ) =>
+    mount(FloorPanel, {
+      props: { floor: floor(over), youId: "p3", isHost: false, onStage: true, exchange },
+    });
+  const timed = (secondsLeft: number) => ({
+    ...holder("p1", "Ada"),
+    endsAt: Date.now() + secondsLeft * 1000,
+    durationSeconds: 60,
+  });
+  const exchangeWith = (secondsLeft: number) => ({
+    startedAt: Date.now() - 60_000,
+    endsAt: Date.now() + secondsLeft * 1000,
+  });
+
+  it("shows the Exchange's clock during an Exchange, as a repeat of the atom's timer", async () => {
+    const wrapper = strip({ holders: [holder("p1", "Linus")] }, exchangeWith(30));
+    await settle();
+    expect(wrapper.get(".dr-floor__count").text()).toBe("0:30");
+    expect(wrapper.get(".dr-floor__clock-label").text()).toBe("Exchange time");
+    expect(wrapper.find(".dr-floor__arc").exists()).toBe(true);
+    // The atom holds the one real timer: this copy is for the eyes only.
+    expect(wrapper.find('[role="timer"]').exists()).toBe(false);
+    expect(wrapper.get(".dr-floor__clock").attributes("aria-hidden")).toBe("true");
+    wrapper.unmount();
+  });
+
+  it("keeps the speaker's own timer outside an Exchange", async () => {
+    const wrapper = strip({ holders: [timed(30)] }, null);
+    await settle();
+    expect(wrapper.get(".dr-floor__count").attributes("role")).toBe("timer");
+    expect(wrapper.find(".dr-floor__clock-label").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("says Wrap up in the last 10 seconds, and not before", async () => {
+    const quiet = strip({ holders: [timed(30)] }, null);
+    const low = strip({ holders: [timed(8)] }, null);
+    const exchange = strip({ holders: [] }, exchangeWith(8));
+    await settle();
+    expect(quiet.find(".dr-wrap-up").exists()).toBe(false);
+    expect(low.get(".dr-wrap-up").text()).toBe("Wrap up");
+    expect(exchange.get(".dr-wrap-up").text()).toBe("Wrap up");
+    for (const wrapper of [quiet, low, exchange]) wrapper.unmount();
+  });
+});

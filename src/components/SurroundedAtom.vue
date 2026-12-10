@@ -3,7 +3,8 @@
 // the ring its orbit, and the Chair the dot on the ring, joined to it by an ink bond (an
 // open, dashed seat when it's empty). The drawing carries the Exchange: the Center's and the
 // Chair's names and roles, the Exchange timer draining along the bond (mustard on an ink
-// keyline, ink in the last 10 seconds, never the spark) with its digits beside it, and a
+// keyline, ink in the last 10 seconds, never the spark) with its digits beside it (and, in
+// those 10 seconds, a still "Wrap up" pill across the bond from them), and a
 // ball-starburst badge counting the votes to remove the Challenger. The Challengers wait on
 // the dashed outer shell, whose top stays clear for the Chair's name. Each person appears
 // here once, carrying their own Floor ring; the drawing is summed up for screen readers in
@@ -49,6 +50,8 @@ const LABELS = {
   centerName: CENTER.y + NUCLEUS + 18,
   centerRole: CENTER.y + NUCLEUS + 40,
   clock: { x: CENTER.x + 12, y: (BOND.from + BOND.to) / 2 },
+  /** The low-time pill mirrors the digits across the bond: its right edge. */
+  wrapUp: CENTER.x - 12,
 };
 
 const { unit, vars, isYou } = useDiagram(VIEW.width, () => props.youId);
@@ -256,6 +259,16 @@ const summary = computed(() => {
       :aria-label="timer.name.value"
       :style="{ left: pct(LABELS.clock.x, VIEW.width), top: pct(LABELS.clock.y, VIEW.height) }"
       >{{ timer.digits.value }}</span
+    >
+    <span
+      v-if="chair && timer.low.value"
+      class="dr-atoms__wrap-up dr-wrap-up"
+      aria-hidden="true"
+      :style="{
+        right: pct(VIEW.width - LABELS.wrapUp, VIEW.width),
+        top: pct(LABELS.clock.y, VIEW.height),
+      }"
+      >Wrap up</span
     >
     <span class="sr-only" aria-live="polite">{{ timer.announcement.value }}</span>
   </div>
