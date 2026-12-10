@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // The Host's invite: the QR code on its light plate (it brings its own quiet zone, so it scans
 // in either theme), the Room code set in two groups so it can be read aloud over the call,
-// the whole invite link (never cut off), and Copy, plus Share where the platform has a share
-// sheet. Copying is said to screen readers through UI SDK's announcer.
+// the invite link on one line (a long address gives way with an ellipsis, the Room code's end
+// never does), and Copy, plus Share where the platform has a share sheet. Copying is said to
+// screen readers through UI SDK's announcer.
 // Styled by styles/components/invite-card.css.
 import { announce } from "@ui-sdk/core";
 import QRCode from "qrcode";
 import { computed, onBeforeUnmount, ref, watchEffect } from "vue";
+import { roomPath } from "../lib/route";
 
 const props = defineProps<{ roomId: string; url: string }>();
 const qrDataUrl = ref<string | null>(null);
@@ -17,6 +19,9 @@ watchEffect(async () => {
 
 /** The Room code in groups of five, easier to read out than ten letters in a row. */
 const codeGroups = computed(() => props.roomId.match(/.{1,5}/g) ?? [props.roomId]);
+/** The link in two parts, so only the address before the Room's path can be cut. */
+const linkTail = computed(() => roomPath(props.roomId));
+const linkHead = computed(() => props.url.slice(0, -linkTail.value.length));
 /** The code as a screen reader should say it: one character at a time. */
 const spelled = computed(() => `Room code ${props.roomId.split("").join(" ")}`);
 
@@ -36,6 +41,12 @@ async function copy() {
     copied.value = false;
     announce("Couldn't copy the link. Select it and copy it yourself.");
   }
+}
+
+/** A selection made by hand copies the link as one line: its two parts would paste as two. */
+function copyWhole(event: ClipboardEvent) {
+  event.clipboardData?.setData("text/plain", props.url);
+  event.preventDefault();
 }
 
 async function share() {
@@ -65,7 +76,10 @@ async function share() {
         <span class="sr-only">{{ spelled }}</span>
       </p>
       <p class="dr-invite__label">Invite link</p>
-      <p class="dr-invite__link">{{ url }}</p>
+      <p class="dr-invite__link" :title="url" @copy="copyWhole">
+        <span class="dr-invite__head">{{ linkHead }}</span>
+        <span class="dr-invite__tail">{{ linkTail }}</span>
+      </p>
       <p class="dr-invite__actions">
         <button type="button" @click="copy">Copy link</button>
         <!-- The announcer says it; this is for the eyes only, so it isn't heard twice. -->

@@ -7,6 +7,7 @@
 // facts under an action heading ("Start Round 2", "Middle Ground · 1 Prompt · you're not
 // Playing"). When the Lineup has no Round left, it says so and points to the Lineup.
 import { computed, ref } from "vue";
+import { usePrefersReducedMotion } from "../lib/reducedMotion";
 import { useMoveState, useRestoreFocus } from "../lib/surviveMove";
 import { FORMAT_NAMES, type Round } from "../room/lineup";
 import type { Intent, View } from "../room/room";
@@ -27,6 +28,18 @@ const emit = defineEmits<{ send: [intent: Intent] }>();
 // anew when the window crosses 1024px: focus is put back where it was.
 const root = ref<HTMLElement | null>(null);
 useRestoreFocus(root, useMoveState().upNext);
+
+const heading = ref<HTMLElement | null>(null);
+const reducedMotion = usePrefersReducedMotion();
+/** Brings the card into view and gives its heading focus: the jump from the top of a phone. */
+function jumpTo() {
+  root.value?.scrollIntoView?.({
+    block: "start",
+    behavior: reducedMotion.value ? "auto" : "smooth",
+  });
+  heading.value?.focus({ preventScroll: true });
+}
+defineExpose({ jumpTo });
 
 /** Whether the Host is the Center of the next Round, and so has to be Playing it. */
 const isCenter = computed(() => {
@@ -59,7 +72,9 @@ const formatAndPrompts = computed(() =>
   <section ref="root" class="dr-card dr-up-next">
     <template v-if="next">
       <template v-if="firstRound">
-        <component :is="headingLevel">Up next: Round {{ next.number }}</component>
+        <component :is="headingLevel" ref="heading" tabindex="-1">
+          Up next: Round {{ next.number }}
+        </component>
         <p>{{ formatAndPrompts }}</p>
         <p class="dr-up-next__who">{{ whoIsIn }}</p>
       </template>

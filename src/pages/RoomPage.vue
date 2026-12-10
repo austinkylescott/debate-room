@@ -2,6 +2,7 @@
 import { announce } from "@ui-sdk/core";
 import { RadioGroup } from "@ui-sdk/vue/radio";
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
+import ArrowGlyph from "../components/ArrowGlyph.vue";
 import BusyButton from "../components/BusyButton.vue";
 import ChoiceCheckbox from "../components/ChoiceCheckbox.vue";
 import ChoiceRadio from "../components/ChoiceRadio.vue";
@@ -110,6 +111,21 @@ const firstRoundAhead = computed(
 );
 /** From 1024px the Room is two zones side by side (room-zones.css, DESIGN.md Layout). */
 const laptop = useMediaQuery("(min-width: 1024px)");
+/**
+ * Before Round 1 on a phone, Start the Round sits under the whole roster (the order of #133),
+ * so once 2 people are in, the top of the Host's page links down to it. A laptop has it on
+ * the first screen already.
+ */
+const upNextId = useId();
+const upNextCard = ref<InstanceType<typeof HostUpNext> | null>(null);
+const jumpToStart = computed(
+  () =>
+    !laptop.value &&
+    firstRoundAhead.value &&
+    view.value?.you.role === "host" &&
+    Boolean(view.value.nextRoundId) &&
+    (view.value.waitingRoom?.people.length ?? 0) >= 2,
+);
 /**
  * On a laptop, a Participant or Spectator between Rounds (not a Co-Host, who has Up next):
  * the Waiting Room's green room is the show, so it takes the wide Stage zone.
@@ -725,7 +741,18 @@ function claimHostWithPin(pin: string) {
       <div class="dr-zones__side">
         <!-- Host, Live, before the first Round: the page is ordered for getting people in. -->
         <section v-if="view.you.role === 'host' && firstRoundAhead" class="dr-card">
-          <p><span class="dr-tag dr-tag--live">Live</span></p>
+          <p class="dr-invite-top">
+            <span class="dr-tag dr-tag--live">Live</span>
+            <a
+              v-if="jumpToStart"
+              class="dr-pill"
+              :href="`#${upNextId}`"
+              @click.prevent="upNextCard?.jumpTo()"
+            >
+              Jump to Start the Round
+              <ArrowGlyph direction="down" />
+            </a>
+          </p>
           <component :is="laptop ? 'h2' : 'h1'">Invite your friends</component>
           <InviteCard :room-id="roomId" :url="inviteUrl(roomId)" />
         </section>
@@ -744,6 +771,8 @@ function claimHostWithPin(pin: string) {
         <FloorPanel v-if="floorBetweenRounds && !laptop" v-bind="floorProps" @send="send" />
         <HostUpNext
           v-if="view.you.role === 'host' && firstRoundAhead && !laptop"
+          :id="upNextId"
+          ref="upNextCard"
           v-model:playing="hostPlaying"
           :view="view"
           :next="nextRound"
