@@ -162,6 +162,8 @@ describe("Host PIN recovery", () => {
     expect(result.rejection?.message).toBe(
       "PIN entry is paused for 10 more minutes. Your Host link still gets you in.",
     );
+    // When it lifts, so the PIN form can open Continue again then.
+    expect(result.rejection?.retryAt).toBe(10_000 + 10 * 60_000);
     expect(viewFor(result.state, newPhone).you.role).toBe("visitor");
   });
 

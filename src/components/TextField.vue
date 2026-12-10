@@ -31,6 +31,10 @@ const props = defineProps<{
   messages?: FieldMessages;
   /** A refusal from the Room or the server: shown until the value is edited. */
   error?: string | null;
+  /** Editing can't fix this refusal (a pause), so it stays while the value changes. */
+  lasting?: boolean;
+  /** An id for the refusal's words, for a control beside the field to point to. */
+  errorId?: string;
 }>();
 const model = defineModel<string>({ default: "" });
 
@@ -43,9 +47,10 @@ const inputEl = () => {
 const shownError = ref<string | null>(props.error ?? null);
 watch(
   () => props.error,
-  async (error) => {
+  async (error, previous) => {
     shownError.value = error ?? null;
-    if (!error) return;
+    // A standing refusal that only rewords itself (a countdown) leaves focus where it is.
+    if (!error || (props.lasting && previous)) return;
     // A refused value: focus goes back to the field it's about, ready to fix, and moving
     // there reads the error. Already there (sent with Enter), it's said instead.
     await nextTick();
@@ -57,7 +62,7 @@ watch(
 
 function onValue(value: string) {
   model.value = value;
-  shownError.value = null;
+  if (!props.lasting) shownError.value = null;
 }
 
 const VALIDITY_KEYS: ValidityKey[] = [
@@ -98,7 +103,9 @@ defineExpose({ focus: () => inputEl()?.focus() });
       <slot />
     </div>
     <!-- No role="alert": focus lands on the field with a problem, which reads its error. -->
-    <FieldError v-if="shownError" match class="field__error">{{ shownError }}</FieldError>
+    <FieldError v-if="shownError" match class="field__error">
+      <span :id="errorId">{{ shownError }}</span>
+    </FieldError>
     <FieldError v-else v-slot="{ state }" class="field__error">
       {{ messageFor(state.message) }}
     </FieldError>

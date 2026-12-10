@@ -147,7 +147,7 @@ describe("the welcome at the door", () => {
     const wrapper = mount(RoomPage, { props: { roomId: "abc123" }, attachTo: document.body });
     await settle();
     expect(wrapper.text()).toContain("Round 2 · Middle Ground is under way.");
-    expect(wrapper.text()).toContain("take part from the next Prompt");
+    expect(wrapper.text()).toContain("Watch now, take part next Prompt.");
   });
 
   it("previews your nickname as your electron, and keeps the drawing from screen readers", async () => {
@@ -284,10 +284,13 @@ describe("taking back Host control", () => {
 });
 
 describe("the Host's way back in", () => {
-  it("sits at the foot of a Live Room's card, after Join, as a quiet link", () => {
+  it("sits at the foot of a Live Room's card, after Join, as a secondary button", () => {
     const wrapper = visit();
     const host = button(wrapper, "I'm the Host");
-    expect(host.classes()).toContain("link");
+    // The classless button is DESIGN.md's secondary pill: more than a link, never the spark.
+    expect(host.classes()).not.toContain("link");
+    expect(host.classes()).not.toContain("primary");
+    expect(button(wrapper, /^Join$/).classes()).toContain("primary");
     const card = wrapper.get("section.card");
     const controls = card.findAll("button");
     expect(controls.at(-1)!.element).toBe(host.element);

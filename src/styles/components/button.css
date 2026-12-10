@@ -7,7 +7,9 @@
  *   .danger     destructive: spicy outline, never filled
  *   .link       quiet: underlined text on the text edge, still a 44px target
  *   .link.danger  destructive and quiet: underlined spicy text, no pill
- * States use native hooks: :disabled, [aria-busy="true"] for loading.
+ * States use native hooks: :disabled, [aria-busy="true"] for loading, and on a plain button
+ * [aria-disabled="true"] for disabled but still focusable (UI SDK's parts carry data-slot and
+ * style their own).
  * State selectors sit in :where() so a component's own file (mood.css) can restyle its buttons.
  *
  * a.dr-pill is a next step that goes somewhere (components/HomeLink.vue): a real link that
@@ -129,20 +131,21 @@ button.link.danger {
   font-size: 1rem;
 }
 
-button:where(:hover:not(:disabled)),
+button:where(:hover:not(:disabled, [aria-disabled="true"]:not([data-slot]))),
 a.dr-pill:where(:hover) {
   transform: translateY(-1px);
   background: var(--btn-hover-bg);
   box-shadow: 0 5px 0 var(--btn-sh);
 }
 
-button:where(:active:not(:disabled)),
+button:where(:active:not(:disabled, [aria-disabled="true"]:not([data-slot]))),
 a.dr-pill:where(:active) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--btn-sh);
 }
 
-button:disabled:where(:not([aria-busy="true"])) {
+button:disabled:where(:not([aria-busy="true"])),
+button[aria-disabled="true"]:where(:not([data-slot], [aria-busy="true"])) {
   --btn-bg: var(--raised);
   --btn-fg: var(--muted);
   --btn-bd: var(--muted);

@@ -69,7 +69,7 @@ useDocumentTitle(() => {
 
 const nickname = ref("");
 const hostFormOpen = ref(false);
-/** The "I'm the Host" link the PIN form swaps in for: focus goes back to it on Back. */
+/** The "I'm the Host" button the PIN form swaps in for: focus goes back to it on Back. */
 const hostTrigger = ref<HTMLButtonElement | null>(null);
 /** Asked to join, and waiting on the Room to let this device in or refuse it. */
 const joining = ref(false);
@@ -457,9 +457,7 @@ function claimHostWithPin(pin: string) {
                 <template v-else-if="participantsFull"
                   >Join as a Spectator to watch it now.</template
                 >
-                <template v-else>
-                  Watch it now, or join as a Participant and take part from the next Prompt.
-                </template>
+                <template v-else>Watch now, take part next Prompt.</template>
               </span>
               <span v-else>
                 No Round is under way right now.
@@ -528,9 +526,7 @@ function claimHostWithPin(pin: string) {
 
         <p v-if="!hostFormOpen" class="dr-card__foot">
           <span class="muted">Created this Room?</span>
-          <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
-            I'm the Host
-          </button>
+          <button ref="hostTrigger" type="button" @click="hostFormOpen = true">I'm the Host</button>
         </p>
       </section>
       <Notice v-if="rejection && !rejectionInline" tone="error" role="alert">

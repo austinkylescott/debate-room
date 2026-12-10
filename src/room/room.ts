@@ -149,6 +149,8 @@ export type RejectionCode =
 export interface Rejection {
   code: RejectionCode;
   message: string;
+  /** For a pause (a locked Host PIN): when it lifts, on the Room's clock. */
+  retryAt?: number;
 }
 
 /**
@@ -729,16 +731,14 @@ function claimHost(state: RoomState, hostSecret: string, actor: Actor): ApplyRes
 // still works during a lockout, so the real Host is never stuck.
 function claimHostWithPin(state: RoomState, pin: string, actor: Actor, now: number): ApplyResult {
   if (isHost(state, actor)) return unchanged(state);
-  if (now < state.pinLockedUntil) return rejected(state, pinLocked(state.pinLockedUntil - now));
+  if (now < state.pinLockedUntil) return rejected(state, pinLocked(state.pinLockedUntil, now));
   if (pin === state.hostPin) {
     return grantHost({ ...state, pinFailures: 0 }, actor);
   }
   const pinFailures = state.pinFailures + 1;
   if (pinFailures >= PIN_MAX_FAILURES) {
-    return rejected(
-      { ...state, pinFailures: 0, pinLockedUntil: now + PIN_LOCKOUT_MS },
-      pinLocked(PIN_LOCKOUT_MS),
-    );
+    const pinLockedUntil = now + PIN_LOCKOUT_MS;
+    return rejected({ ...state, pinFailures: 0, pinLockedUntil }, pinLocked(pinLockedUntil, now));
   }
   const triesLeft = PIN_MAX_FAILURES - pinFailures;
   return rejected(
@@ -750,11 +750,13 @@ function claimHostWithPin(state: RoomState, pin: string, actor: Actor, now: numb
   );
 }
 
-function pinLocked(remainingMs: number): Rejection {
-  return {
-    code: "pin-locked",
-    message: `PIN entry is paused for ${minutes(remainingMs, "more")}. Your Host link still gets you in.`,
-  };
+function pinLocked(until: number, now: number): Rejection {
+  return { code: "pin-locked", message: pinPausedMessage(until - now), retryAt: until };
+}
+
+/** What a locked Host PIN says: the Room's refusal, and the PIN form as it counts down. */
+export function pinPausedMessage(remainingMs: number): string {
+  return `PIN entry is paused for ${minutes(remainingMs, "more")}. Your Host link still gets you in.`;
 }
 
 /** The lockout rule in the host's voice, for the PIN form's help: it never drifts from the rule. */

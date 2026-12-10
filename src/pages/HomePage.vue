@@ -95,11 +95,11 @@ async function createRoom() {
       <dl class="dr-home__terms">
         <div class="dr-home__term">
           <dt>Host</dt>
-          <dd>You. You run the night and start each Round.</dd>
+          <dd>You run the night and each Round.</dd>
         </div>
         <div class="dr-home__term dr-home__term--room">
           <dt>Room</dt>
-          <dd>Where everyone gathers, by one link.</dd>
+          <dd>Where one link gathers everyone.</dd>
         </div>
         <div class="dr-home__term">
           <dt>Next</dt>
