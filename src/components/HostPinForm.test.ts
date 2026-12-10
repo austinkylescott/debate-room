@@ -122,24 +122,76 @@ describe("the Host PIN form", () => {
     );
   });
 
-  it("steps Continue down from the spark while PIN entry is paused, since it can't succeed", async () => {
-    const wrapper = open();
-    await settle();
-    expect(continueButton(wrapper).classes()).toContain("primary");
+  const LOCKED = "PIN entry is paused for 10 more minutes. Your Host link still gets you in.";
+
+  /** Sends a PIN, and the Room answers that entry is locked, lifting after `liftsIn` ms. */
+  async function lockOut(wrapper: ReturnType<typeof open>, liftsIn = 10 * 60_000) {
     await wrapper.get("input").setValue("9999");
     (wrapper.get("form").element as HTMLFormElement).requestSubmit();
     await answer(wrapper, {
       code: "pin-locked",
-      message: "PIN entry is paused for 10 more minutes. Your Host link still gets you in.",
+      message: LOCKED,
+      retryAt: Date.now() + liftsIn,
     });
-    await settle();
-    expect(continueButton(wrapper).classes()).not.toContain("primary");
-    expect(continueButton(wrapper).attributes("disabled")).toBeUndefined();
+    await nextTick();
+  }
+
+  const send = async (wrapper: ReturnType<typeof open>) => {
+    (wrapper.get("form").element as HTMLFormElement).requestSubmit();
+    await nextTick();
+  };
+
+  it("pauses Continue while PIN entry is locked: off the spark, unavailable, sending nothing", async () => {
+    const wrapper = open();
+    await nextTick();
+    expect(continueButton(wrapper).classes()).toContain("primary");
+    await lockOut(wrapper);
+
+    const button = continueButton(wrapper);
+    expect(button.classes()).not.toContain("primary");
+    // Unavailable but still reachable, so a screen reader hears that it is.
+    expect(button.attributes("aria-disabled")).toBe("true");
+    expect(button.attributes("disabled")).toBeUndefined();
     expect(wrapper.find(".field__error").text()).toContain("Your Host link still gets you in.");
 
-    await answer(wrapper, WRONG);
-    await settle();
+    await send(wrapper);
+    expect(wrapper.emitted("submit")).toEqual([["9999"]]);
+    expect(continueButton(wrapper).attributes("aria-busy")).toBeUndefined();
+  });
+
+  it("tells a screen reader why Continue is paused", async () => {
+    const wrapper = open();
+    await lockOut(wrapper);
+    const why = continueButton(wrapper).attributes("aria-describedby");
+    expect(document.getElementById(why!)?.textContent).toBe(LOCKED);
+  });
+
+  it("says how long is left of the pause, not how long there was", async () => {
+    const wrapper = open();
+    await lockOut(wrapper, 3 * 60_000);
+    expect(wrapper.find(".field__error").text()).toContain("paused for 3 more minutes");
+  });
+
+  it("keeps saying why while it's paused, whatever is typed", async () => {
+    const wrapper = open();
+    await lockOut(wrapper);
+    await wrapper.get("input").setValue("1234");
+    expect(wrapper.find(".field__error").text()).toContain(LOCKED);
+  });
+
+  it("opens Continue again when the lock lifts, and drops the pause's message", async () => {
+    const wrapper = open();
+    await lockOut(wrapper, 200);
+    expect(continueButton(wrapper).attributes("aria-disabled")).toBe("true");
+
+    // Real time: the countdown reads the Room's clock, and redraws every quarter second.
+    await new Promise((r) => setTimeout(r, 600));
+    expect(continueButton(wrapper).attributes("aria-disabled")).toBeUndefined();
     expect(continueButton(wrapper).classes()).toContain("primary");
+    expect(wrapper.text()).not.toContain(LOCKED);
+    await wrapper.get("input").setValue("4821");
+    await send(wrapper);
+    expect(wrapper.emitted("submit")).toEqual([["9999"], ["4821"]]);
   });
 
   it("keeps Back a quiet link, so Continue is the one weighty action", () => {

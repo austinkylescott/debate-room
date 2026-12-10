@@ -280,3 +280,50 @@ describe("the Host's list", () => {
     ]);
   });
 });
+
+describe("after the reveal, the names carry only what the drawing doesn't", () => {
+  const mountRevealed = async (view = revealed(), isHost = false) => {
+    const wrapper = mount(MiddleGroundStage, {
+      props: { stage: view, isHost, personId: isHost ? "host" : "p0" },
+    });
+    await settle();
+    return wrapper;
+  };
+
+  it("names the open cluster's people, with no second set of electrons and no count", async () => {
+    const wrapper = await mountRevealed();
+    const names = wrapper.get(".dr-mg__names");
+    expect(names.get(".dr-cluster__title").text()).toBe("The middle");
+    expect(names.findAll(".dr-cluster__name").map((n) => n.text())).toEqual(["Ada", "Linus"]);
+    expect(names.find(".dr-electron").exists()).toBe(false);
+    expect(names.find(".dr-cluster__count").exists()).toBe(false);
+  });
+
+  it("keeps the electron of someone the drawing bundled into a +N, with their Mood", async () => {
+    const crowd = Array.from({ length: 30 }, (_, i) => person(i, { chosen: true, inMiddle: true }));
+    const view = revealed();
+    view.middleGround.people = crowd;
+    view.moods = Object.fromEntries(crowd.map((p) => [p.personId, "amused" as const]));
+    const wrapper = await mountRevealed(view);
+    const names = wrapper.get(".dr-mg__names");
+    const bundled = names.findAll(".dr-electron");
+    expect(bundled.length).toBeGreaterThan(0);
+    expect(names.findAll(".dr-cluster__name").length + bundled.length).toBe(30);
+    expect(bundled[0]!.text()).toContain("😂");
+  });
+
+  it("leaves the Host's list its Side and Move, without repeating the middle or the Mood", async () => {
+    const view = revealed();
+    view.moods = { p0: "amused" };
+    const wrapper = await mountRevealed(view, true);
+    expect(wrapper.findAll(".dr-mg-roster__place").map((p) => p.text())).toEqual([
+      "Cat people",
+      "Dog people",
+      "Cat people",
+      "Dog people",
+    ]);
+    const first = wrapper.get(".dr-mg-roster li");
+    expect(first.text()).not.toContain("😂");
+    expect(first.get("button").attributes("aria-label")).toBe("Move Ada to Dog people");
+  });
+});

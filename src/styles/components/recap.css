@@ -77,6 +77,11 @@
   max-width: 100%;
 }
 
+/* The Mood badge hangs 5px under the disc: the name sits clear below it. */
+.dr-end-card__person > .dr-electron {
+  gap: var(--space-2);
+}
+
 /* You: the small compass star on your electron's upper-right rim, as on every diagram. */
 .dr-end-card__you.dr-you-mark {
   position: absolute;

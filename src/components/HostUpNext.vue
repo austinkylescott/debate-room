@@ -5,7 +5,8 @@
 // Round 1", "4 in · 1 watching · you're not Playing"). After that it leads the page above
 // the green room, which already says what's up next and who's in, so it carries only the new
 // facts under an action heading ("Start Round 2", "Middle Ground · 1 Prompt · you're not
-// Playing"). When the Lineup has no Round left, it says so and points to the Lineup.
+// Playing"). When the Lineup has no Round left, it says so and points to the Lineup; once a
+// Round has been played that is the end of the night, and it leads with End the Room.
 import { computed, ref } from "vue";
 import { usePrefersReducedMotion } from "../lib/reducedMotion";
 import { useMoveState, useRestoreFocus } from "../lib/surviveMove";
@@ -24,7 +25,7 @@ const props = defineProps<{
   headingId?: string;
 }>();
 const playing = defineModel<boolean>("playing", { required: true });
-const emit = defineEmits<{ send: [intent: Intent] }>();
+const emit = defineEmits<{ send: [intent: Intent]; endRoom: [] }>();
 
 // Before Round 1 this card sits in another zone on a laptop than on a phone, so it is mounted
 // anew when the window crosses 1024px: focus is put back where it was.
@@ -106,7 +107,12 @@ const formatAndPrompts = computed(() =>
     </template>
     <template v-else>
       <component :is="headingLevel">No Rounds left to play</component>
-      <p class="muted">Add a Round in the Lineup below to keep going.</p>
+      <template v-if="!firstRound">
+        <p>That was the last Round. End the Room to close the night; the Recap stays.</p>
+        <button type="button" class="danger" @click="emit('endRoom')">End the Room</button>
+        <p class="muted dr-up-next__more">Not done yet? Add a Round in the Lineup below.</p>
+      </template>
+      <p v-else class="muted">Add a Round in the Lineup below to keep going.</p>
       <SpeakingTimerField
         v-if="view.floor"
         class="dr-up-next__timer"

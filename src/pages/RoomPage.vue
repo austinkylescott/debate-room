@@ -70,7 +70,7 @@ useDocumentTitle(() => {
 
 const nickname = ref("");
 const hostFormOpen = ref(false);
-/** The "I'm the Host" link the PIN form swaps in for: focus goes back to it on Back. */
+/** The "I'm the Host" button the PIN form swaps in for: focus goes back to it on Back. */
 const hostTrigger = ref<HTMLButtonElement | null>(null);
 /** Asked to join, and waiting on the Room to let this device in or refuse it. */
 const joining = ref(false);
@@ -109,6 +109,21 @@ const inRoom = computed(() => {
 const firstRoundAhead = computed(
   () => view.value?.phase === "live" && !view.value.stage && view.value.roundsPlayed === 0,
 );
+/**
+ * The end of the night, on the Host's page: a Round has been played and the Lineup has none
+ * left, so End the Room leads, then the Recap. (Before any Round, getting people in leads.)
+ */
+const nightOver = computed(() => {
+  const v = view.value;
+  return Boolean(
+    v &&
+    v.you.role === "host" &&
+    v.phase === "live" &&
+    !v.stage &&
+    !v.nextRoundId &&
+    v.roundsPlayed,
+  );
+});
 /** From 1024px the Room is two zones side by side (room-zones.css, DESIGN.md Layout). */
 const laptop = useMediaQuery("(min-width: 1024px)");
 /**
@@ -150,13 +165,17 @@ const workInStage = computed(() => laptop.value && Boolean(view.value?.runsRoom)
  * id per zone, so the Teleport's target changes, and it moves, whenever the zone does.
  */
 const anchorBase = useId();
-const zoneAnchorId = (block: "lineup" | "settings" | "recap") =>
-  `${anchorBase}-${block}-${workInStage.value ? "stage" : "side"}`;
+const zoneAnchorId = (block: "lineup" | "settings" | "recap") => {
+  // At the end of the night the Recap follows End the Room, at any width.
+  if (block === "recap" && nightOver.value) return `${anchorBase}-recap-lead`;
+  return `${anchorBase}-${block}-${workInStage.value ? "stage" : "side"}`;
+};
 // A browser drops focus from an element moved in the DOM: put it back once the move is done.
+const anchorKey = () => `${zoneAnchorId("lineup")} ${zoneAnchorId("recap")}`;
 let focusBeforeMove: Element | null = null;
-watch(workInStage, () => (focusBeforeMove = document.activeElement), { flush: "pre" });
+watch(anchorKey, () => (focusBeforeMove = document.activeElement), { flush: "pre" });
 watch(
-  workInStage,
+  anchorKey,
   () => {
     const was = focusBeforeMove;
     focusBeforeMove = null;
@@ -473,9 +492,7 @@ function claimHostWithPin(pin: string) {
                 <template v-else-if="participantsFull"
                   >Join as a Spectator to watch it now.</template
                 >
-                <template v-else>
-                  Watch it now, or join as a Participant and take part from the next Prompt.
-                </template>
+                <template v-else>Watch now, take part next Prompt.</template>
               </span>
               <span v-else>
                 No Round is under way right now.
@@ -544,9 +561,7 @@ function claimHostWithPin(pin: string) {
 
         <p v-if="!hostFormOpen" class="dr-card__foot">
           <span class="muted">Created this Room?</span>
-          <button ref="hostTrigger" type="button" class="link" @click="hostFormOpen = true">
-            I'm the Host
-          </button>
+          <button ref="hostTrigger" type="button" @click="hostFormOpen = true">I'm the Host</button>
         </p>
       </section>
       <Notice v-if="rejection && !rejectionInline" tone="error" role="alert">
@@ -617,11 +632,12 @@ function claimHostWithPin(pin: string) {
               :floor="view.floor"
               @send="send"
             >
-              <template #floor="{ chairId }">
+              <template #floor="{ chairId, exchange }">
                 <FloorPanel
                   v-if="view.floor"
                   v-bind="floorProps"
                   :chair-id="chairId"
+                  :exchange="exchange"
                   @send="send"
                 />
               </template>
@@ -634,6 +650,12 @@ function claimHostWithPin(pin: string) {
               :person-id="personId"
               :heading-level="firstRoundAhead && !laptop ? 'h2' : 'h1'"
               @send="send"
+              @end-room="endRoom"
+            />
+            <div
+              v-if="nightOver && recapSoFar"
+              :id="zoneAnchorId('recap')"
+              class="dr-zones__anchor"
             />
           </template>
         </template>
@@ -675,8 +697,14 @@ function claimHostWithPin(pin: string) {
             :is-spectator="view.you.role === 'spectator'"
             @send="send"
           >
-            <template #floor="{ chairId }">
-              <FloorPanel v-if="view.floor" v-bind="floorProps" :chair-id="chairId" @send="send" />
+            <template #floor="{ chairId, exchange }">
+              <FloorPanel
+                v-if="view.floor"
+                v-bind="floorProps"
+                :chair-id="chairId"
+                :exchange="exchange"
+                @send="send"
+              />
             </template>
           </SurroundedStage>
           <section v-else-if="view.coHost && view.phase === 'live'" class="dr-card dr-up-next">
@@ -734,7 +762,11 @@ function claimHostWithPin(pin: string) {
             class="dr-zones__anchor"
             :class="{ 'dr-zones__anchor--leans': view.phase === 'planning' }"
           />
-          <div v-if="recapSoFar" :id="zoneAnchorId('recap')" class="dr-zones__anchor" />
+          <div
+            v-if="recapSoFar && !nightOver"
+            :id="zoneAnchorId('recap')"
+            class="dr-zones__anchor"
+          />
         </template>
       </div>
 
@@ -818,7 +850,7 @@ function claimHostWithPin(pin: string) {
         </Notice>
         <!-- The live Recap, for everyone in the Room (after how the night goes, which it follows) -->
         <div
-          v-if="recapSoFar && !workInStage"
+          v-if="recapSoFar && !workInStage && !nightOver"
           :id="zoneAnchorId('recap')"
           class="dr-zones__anchor"
         />
@@ -851,7 +883,7 @@ function claimHostWithPin(pin: string) {
           :capacity="view.capacity"
           :spectator-capacity="view.spectatorCapacity"
           :error="fieldError('limit')"
-          :live="false"
+          :offer-end="false"
           @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
         />
         <Disclosure v-else label="Room settings" keep-mounted>
@@ -859,7 +891,7 @@ function claimHostWithPin(pin: string) {
             :capacity="view.capacity"
             :spectator-capacity="view.spectatorCapacity"
             :error="fieldError('limit')"
-            live
+            :offer-end="!nightOver"
             @set-limit="(limit) => send({ type: 'set-participant-limit', limit })"
             @end-room="endRoom"
           />
