@@ -88,12 +88,14 @@ const folds = computed(() => props.view.you.role === "host" && props.view.stage 
       <span class="count">{{ counts }}</span>
     </component>
     <template v-if="view.you.role === 'spectator'">
-      <p v-if="!stageSaysSpectator" class="dr-watching">You're watching as a Spectator.</p>
+      <p v-if="!stageSaysSpectator" class="dr-waiting-room__watching">
+        You're watching as a Spectator.
+      </p>
       <template v-if="!view.stage">
         <button
           v-if="!participantsFull"
           type="button"
-          class="dr-watching__switch"
+          class="dr-waiting-room__switch"
           @click="emit('send', { type: 'become-participant' })"
         >
           Switch to Participant

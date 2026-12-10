@@ -94,9 +94,3 @@
   justify-content: space-between;
   gap: var(--space-2);
 }
-
-/* Where the jump lands: the heading of Up next takes the app's focus ring (base.css). */
-.dr-up-next :is(h1, h2):focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}

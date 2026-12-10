@@ -4,6 +4,7 @@
 // phone, and an invite link whose Room code stays whole. The views are the Room's own, made
 // by its rules, so each Stage shows what it really would.
 import "../lib/testing/jsdom";
+import { onALaptop } from "../lib/testing/window";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { nextTick, ref, shallowRef } from "vue";
@@ -122,19 +123,6 @@ async function open(state: RoomState, viewer: Actor) {
   return wrapper;
 }
 
-/** A window 1024px wide or more, as far as the page's media queries can tell. */
-const onALaptop = () =>
-  vi.stubGlobal(
-    "matchMedia",
-    (query: string) =>
-      ({
-        matches: query.includes("min-width: 1024px"),
-        media: query,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  );
-
 /** Each line on the page that tells you you're a Spectator. */
 const spectatorLines = (wrapper: Awaited<ReturnType<typeof open>>) =>
   wrapper
@@ -149,7 +137,7 @@ describe("what a Spectator is told", () => {
     const wrapper = await open(state, margaret);
     expect(spectatorLines(wrapper)).toEqual(["You're watching as a Spectator."]);
     const card = wrapper.get(".dr-waiting-room").element;
-    const status = card.querySelector(".dr-watching")!;
+    const status = card.querySelector(".dr-waiting-room__watching")!;
     const atom = card.querySelector(".dr-green-room")!;
     expect(status.compareDocumentPosition(atom) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(wrapper.find(".dr-floor").exists()).toBe(true);
