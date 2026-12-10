@@ -245,7 +245,7 @@ describe("reaching Start the Round on a phone", () => {
     await settle();
     const heading = document.activeElement!;
     expect(heading.textContent?.trim()).toBe("Up next: Round 1");
-    expect(link.attributes("href")).toBe(`#${heading.closest("section")!.id}`);
+    expect(link.attributes("href")).toBe(`#${heading.id}`);
   });
 
   it("offers none while the Host is the only one in, even with a Spectator watching", async () => {
@@ -253,7 +253,7 @@ describe("reaching Start the Round on a phone", () => {
     expect(jumpLink(await open(state, host))).toBeUndefined();
   });
 
-  it("offers none with no Round to start, or on a laptop, where Start is on the first screen", async () => {
+  it("offers none with no Round to start, or on a laptop, where Start is already in view", async () => {
     expect(jumpLink(await open(peopled(emptyRoom()), host))).toBeUndefined();
     onALaptop();
     expect(jumpLink(await open(planned(peopled(emptyRoom())), host))).toBeUndefined();

@@ -20,6 +20,8 @@ const props = defineProps<{
   next: { round: Round; number: number } | null;
   personId: string;
   headingLevel: "h1" | "h2";
+  /** The heading's id, for the link that jumps to it (before Round 1, on a phone). */
+  headingId?: string;
 }>();
 const playing = defineModel<boolean>("playing", { required: true });
 const emit = defineEmits<{ send: [intent: Intent] }>();
@@ -72,7 +74,7 @@ const formatAndPrompts = computed(() =>
   <section ref="root" class="dr-card dr-up-next">
     <template v-if="next">
       <template v-if="firstRound">
-        <component :is="headingLevel" ref="heading" tabindex="-1">
+        <component :is="headingLevel" :id="headingId" ref="heading" tabindex="-1">
           Up next: Round {{ next.number }}
         </component>
         <p>{{ formatAndPrompts }}</p>

@@ -771,8 +771,8 @@ function claimHostWithPin(pin: string) {
         <FloorPanel v-if="floorBetweenRounds && !laptop" v-bind="floorProps" @send="send" />
         <HostUpNext
           v-if="view.you.role === 'host' && firstRoundAhead && !laptop"
-          :id="upNextId"
           ref="upNextCard"
+          :heading-id="upNextId"
           v-model:playing="hostPlaying"
           :view="view"
           :next="nextRound"
