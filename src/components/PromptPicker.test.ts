@@ -68,7 +68,7 @@ describe("writing your own", () => {
   });
 
   it("keeps a saved Prompt's hyphenated word whole, so a line never breaks at the hyphen", async () => {
-    customPrompts.value = ["Group chats should have a mute-all button"];
+    customPrompts.value = ["Every call needs a mute-all button"];
     const wrapper = picker();
     await writeYourOwn(wrapper);
     const text = document.querySelector(".dr-saved__text")!;
@@ -76,7 +76,7 @@ describe("writing your own", () => {
       "mute-all",
     ]);
     expect(text.textContent?.replace(/\s+/g, " ").trim()).toBe(
-      "Group chats should have a mute-all button",
+      "Every call needs a mute-all button",
     );
   });
 
