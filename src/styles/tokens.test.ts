@@ -163,6 +163,16 @@ describe("ink strokes (orbits, spines, the atom emblem)", () => {
   });
 });
 
+describe("the Live pill's teal edge", () => {
+  it.each([
+    ["dark", ""],
+    ["light", "-light"],
+  ])("holds 3:1 on its raised fill in the %s theme", (_, suffix) => {
+    const edge = colors.get(`teal-edge${suffix}`) ?? "";
+    expect(contrast(edge, colors.get(`raised${suffix}`) ?? "")).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe("shared tokens", () => {
   it.each([...frontmatter("spacing"), ...frontmatter("rounded")])(
     "sets --%s to %s",

@@ -15,6 +15,7 @@ colors:
   on-mustard: "#1a0f08"
   teal: "#3fb8a9"
   on-teal: "#10181c"
+  teal-edge: "#3fb8a9"
   avocado: "#a3c255"
   on-avocado: "#10181c"
   pink: "#ef86b4"
@@ -41,6 +42,7 @@ colors:
   on-mustard-light: "#1a0f08"
   teal-light: "#2f8f8a"
   on-teal-light: "#10181c"
+  teal-edge-light: "#2e8b86"
   avocado-light: "#8c9a2e"
   on-avocado-light: "#10181c"
   pink-light: "#e2739f"
@@ -179,6 +181,7 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 ### Secondary
 
 - **Atomic Teal** (teal): the spark's cool partner, and one of the five shape fills. Text on it uses on-teal.
+- **Teal Edge** (teal-edge): Atomic Teal as a thin mark on a raised fill, the Live pill's edge and dot. In dark it is the same value as teal; in light it is a step darker, since teal is under 3:1 on toasted cream.
 - **Mustard** (mustard): selection, success and highlights, and one of the five shape fills. Text on it uses on-mustard.
 
 ### Tertiary
@@ -203,9 +206,9 @@ A warm 60s–70s palette on a night-sky teal ground: one hot spark, a cool partn
 3. **Your position on the Spectrum while placing it is your move.** Locked in, the thumb is muted; after the reveal, when moving is optional, it is ink inside its ground ring and ink outline (never mustard, the Agree pole).
 4. **The Mood Check-in's stripe while it waits on you.** Once you've answered, or if you aren't Playing, the stripe is on-teal, quiet on its teal board.
 5. **Whoever has the Floor:** a 3px ring, drawn once per person. The Floor's nucleus leads: it rings the speaker, so the Stage's diagrams and seats draw the speaker without one and ring only the holders the nucleus doesn't show. Every drawing reports whom it rings (`src/lib/floorRings.ts`), and rows and lists elsewhere on the page drop the ring for exactly those people; a holder no diagram or seat draws (a Host who isn't Playing, anyone between Rounds, or someone bundled into a "+N" electron) is ringed on the Floor's strip, beside the speaker. On Surrounded the atom draws each person once, the Center and the Chair included, with their ring (there are no seat boxes). Names still say "has the Floor" wherever the ring is dropped.
-6. **The Live and Revealed pills**, as an edge and a glyph only: a raised pill with ink text, a 1.5px Ember (primary-text) edge and an Ember dot or sparkle, so the status never outranks your move.
+6. **The Revealed pill**, as an edge and a glyph only: a raised pill with ink text, a 1.5px Ember (primary-text) edge and an Ember sparkle, so the status never outranks your move.
 
-Everything else is ink, mustard or teal: a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection and success are mustard or ink, while locked-in and changed-their-mind are ink outlines. Gold means one thing on a screen: the Agree pole on the Spectrum, the Host pill and the Floor's kidney, so a status pill is never gold. If two things on a screen are orange, each has to be on this list.
+Everything else is ink, mustard or teal: the Live pill's edge and dot are teal (teal-edge), a host notice has a teal dashed edge (3:1 or more on every ground), the Surrounded bond is ink, the Timer's arc is mustard on an ink keyline, and selection and success are mustard or ink, while locked-in and changed-their-mind are ink outlines. Gold means one thing on a screen: the Agree pole on the Spectrum, the Host pill and the Floor's kidney, so a status pill is never gold. If two things on a screen are orange, each has to be on this list.
 
 **The Never-Red Rule.** Disagreeing is part of the fun, not an alarm: disagree is always the cool teal-blue. Errors and destructive actions use spicy, as an outline, never a fill, and never orange. In light, spicy is a deep pink-rose (hue 330, not crimson), so nothing reads as red in either theme. A field's own error is spicy too (a heavier edge, the message and a ▲), so the pink is the error's, and a screen carries at most one pink: where a field can show an error, the destructive trigger beside it (Cancel the Room, a saved Prompt's Forget) is an ink link, and its confirm dialog carries the weight. While the field has focus, the focus ring leads and the heavier edge steps back to ink, so the two never stack as a double ring.
 
@@ -312,7 +315,7 @@ Behaviour and accessibility come from UI SDK (`@ui-sdk/vue`) for every interacti
 
 ### Chips (Tags)
 
-- **Style:** a 28px pill on raised with ink label text and a 1.5px muted edge (the edge holds 3:1 on every ground; the fill drops on a raised ground), or the Chill or Spicy text colour with its shape glyph. The Host tag is mustard with an espresso edge, the Co-Host a mustard ring with a muted inner line, since mustard alone is under 3:1 on cream. Live and Revealed are raised pills with an Ember edge and glyph (the Spark Rule). The Spectrum Stage's "Locked in" and "Changed their mind" are transparent pills with ink text and a 1.5px ink edge ("Deciding" and "Furthest apart" muted text on a muted edge), never gold. A Stage opens with its Format and place in the Round ("Spectrum · Prompt 1 of 2") as one small sentence-case line, not a kicker, and screen readers hear it whole.
+- **Style:** a 28px pill on raised with ink label text and a 1.5px muted edge (the edge holds 3:1 on every ground; the fill drops on a raised ground), or the Chill or Spicy text colour with its shape glyph. The Host tag is mustard with an espresso edge, the Co-Host a mustard ring with a muted inner line, since mustard alone is under 3:1 on cream. Live is a raised pill with a teal (teal-edge) edge and dot; Revealed is the same pill with an Ember edge and sparkle (the Spark Rule). The Spectrum Stage's "Locked in" and "Changed their mind" are transparent pills with ink text and a 1.5px ink edge ("Deciding" and "Furthest apart" muted text on a muted edge), never gold. A Stage opens with its Format and place in the Round ("Spectrum · Prompt 1 of 2") as one small sentence-case line, not a kicker, and screen readers hear it whole.
 - **Status shapes** (the diamond, teardrop and sparkle leading a notice or toast) are ink-outlined like every atomic shape, so they hold 3:1 on cream.
 
 ### Cards / Containers

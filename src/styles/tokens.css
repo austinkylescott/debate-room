@@ -15,6 +15,7 @@
   --on-mustard: #1a0f08;
   --teal: #3fb8a9;
   --on-teal: #10181c;
+  --teal-edge: #3fb8a9;
   --avocado: #a3c255;
   --on-avocado: #10181c;
   --pink: #ef86b4;
@@ -46,6 +47,7 @@
     --on-mustard: #1a0f08;
     --teal: #2f8f8a;
     --on-teal: #10181c;
+    --teal-edge: #2e8b86;
     --avocado: #8c9a2e;
     --on-avocado: #10181c;
     --pink: #e2739f;
@@ -77,6 +79,7 @@
   --on-mustard: #1a0f08;
   --teal: #2f8f8a;
   --on-teal: #10181c;
+  --teal-edge: #2e8b86;
   --avocado: #8c9a2e;
   --on-avocado: #10181c;
   --pink: #e2739f;

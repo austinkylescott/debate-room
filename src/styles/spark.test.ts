@@ -4,6 +4,7 @@
 // and checks that each place the spark is painted is one of the uses DESIGN.md lists, so a new
 // orange thing has to be argued for there first.
 import { describe, expect, it } from "vite-plus/test";
+import tagCss from "./components/tag.css?raw";
 
 const sources = import.meta.glob<string>("../**/*.{css,vue}", {
   query: "?raw",
@@ -21,8 +22,7 @@ const SANCTIONED: Record<string, string> = {
   ".dr-orbit__notch.is-crossed .dr-orbit__burst": "the notch your own move just crossed",
   ".dr-electron.is-speaking .dr-electron__dot": "whoever has the Floor, on a row or seat",
   ".dr-atom-electron__speaking": "whoever has the Floor, on a diagram",
-  ".dr-tag--live,\n.dr-tag--revealed": "the Live and Revealed pills' edge",
-  ".dr-tag--live::before": "the Live pill's dot",
+  ".dr-tag--revealed": "the Revealed pill's edge",
   ".dr-tag--revealed .dr-tag__glyph": "the Revealed pill's sparkle",
   ".dr-glyph.is-primary": "a shape that means your move (shapeFill's yourMove)",
 };
@@ -92,5 +92,12 @@ describe("the Spark Rule", () => {
       ".dr-notice--host",
     ])
       expect(painted).not.toContain(selector);
+  });
+});
+
+describe("the Live pill", () => {
+  it("paints its edge and its dot teal, not the spark", () => {
+    expect(tagCss).toMatch(/\.dr-tag--live \{[^}]*var\(--teal-edge\)/);
+    expect(tagCss).toMatch(/\.dr-tag--live::before \{[^}]*var\(--teal-edge\)/);
   });
 });
