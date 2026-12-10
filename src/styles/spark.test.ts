@@ -21,8 +21,7 @@ const SANCTIONED: Record<string, string> = {
   ".dr-orbit__notch.is-crossed .dr-orbit__burst": "the notch your own move just crossed",
   ".dr-electron.is-speaking .dr-electron__dot": "whoever has the Floor, on a row or seat",
   ".dr-atom-electron__speaking": "whoever has the Floor, on a diagram",
-  ".dr-tag--live,\n.dr-tag--revealed": "the Live and Revealed pills' edge",
-  ".dr-tag--live::before": "the Live pill's dot",
+  ".dr-tag--revealed": "the Revealed pill's edge",
   ".dr-tag--revealed .dr-tag__glyph": "the Revealed pill's sparkle",
   ".dr-glyph.is-primary": "a shape that means your move (shapeFill's yourMove)",
 };

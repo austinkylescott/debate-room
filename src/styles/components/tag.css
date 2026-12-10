@@ -9,8 +9,9 @@
  *   .dr-tag--cohost      mustard outline
  *   .dr-tag--spectator   muted outline, muted text: Spectator, Sitting out
  *   .dr-tag--outline     muted outline, ink text: You
- *   .dr-tag--live        ● Live: a raised pill with an Ember edge and dot (the Spark Rule's status pills)
- *   .dr-tag--revealed    ✦ Revealed: the same, with an Ember sparkle (wrap it in .dr-tag__glyph)
+ *   .dr-tag--live        ● Live: a raised pill with a teal edge and dot
+ *   .dr-tag--revealed    ✦ Revealed: a raised pill with an Ember edge and sparkle, the Spark Rule's
+ *                        status pill (wrap the sparkle in .dr-tag__glyph)
  *
  * Long text truncates on one line: wrap it in .dr-tag__text and put the full text in `title`.
  *
@@ -102,14 +103,18 @@
   box-shadow: var(--edge);
 }
 
-/* The status pills keep the spark to an edge and a glyph, so they never outrank your move. */
-.dr-tag--live,
-.dr-tag--revealed {
-  box-shadow: inset 0 0 0 1.5px var(--primary-text);
+/* The status pills keep their colour to an edge and a glyph, so they never outrank your move. */
+.dr-tag--live {
+  box-shadow: inset 0 0 0 1.5px var(--teal-edge);
 }
 
 .dr-tag--live::before {
-  background: var(--primary-text);
+  background: var(--teal-edge);
+}
+
+/* Revealed is the spark moment. */
+.dr-tag--revealed {
+  box-shadow: inset 0 0 0 1.5px var(--primary-text);
 }
 
 .dr-tag--revealed .dr-tag__glyph {

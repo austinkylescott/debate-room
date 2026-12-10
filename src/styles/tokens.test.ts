@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import sidecar from "../../.impeccable/design.json";
 import designMd from "../../DESIGN.md?raw";
+import tagCss from "./components/tag.css?raw";
 import css from "./tokens.css?raw";
 
 /** One top-level group of DESIGN.md's frontmatter, as flat `key: value` pairs (nested keys joined by "."). */
@@ -160,6 +161,23 @@ describe("ink strokes (orbits, spines, the atom emblem)", () => {
     for (const layer of ["ground", "surface", "raised"]) {
       expect(contrast(ink, colors.get(`${layer}${suffix}`) ?? "")).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe("the Live pill", () => {
+  it("paints its edge and its dot teal", () => {
+    expect(tagCss).toMatch(
+      /\.dr-tag--live \{\s*box-shadow: inset 0 0 0 1\.5px var\(--teal-edge\);/,
+    );
+    expect(tagCss).toMatch(/\.dr-tag--live::before \{\s*background: var\(--teal-edge\);/);
+  });
+
+  it.each([
+    ["dark", ""],
+    ["light", "-light"],
+  ])("holds 3:1 on its raised fill in the %s theme", (_, suffix) => {
+    const edge = colors.get(`teal-edge${suffix}`) ?? "";
+    expect(contrast(edge, colors.get(`raised${suffix}`) ?? "")).toBeGreaterThanOrEqual(3);
   });
 });
 
