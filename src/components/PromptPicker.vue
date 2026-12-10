@@ -44,8 +44,9 @@ const draftSurprise = ref(false);
 const pack = computed(() => PACKS.find((p) => p.id === source.value));
 const tidy = (text: string) => text.trim().replace(/\s+/g, " ");
 const isAdded = (text: string) => props.added.includes(tidy(text));
-// A line may break after a hyphen, so hyphenated words (the odd parts) are held whole.
-const hyphenParts = (text: string) => text.split(/(\S*-\S*)/);
+// A line may break after a hyphen, so hyphenated words are marked to be held whole.
+const hyphenParts = (text: string) =>
+  text.split(/(\S+-\S+)/).map((part, i) => ({ text: part, whole: i % 2 === 1 }));
 /** Writing in a Prompt the Round already has: refused on the field (which clears as they type). */
 const writtenError = ref<string | null>(null);
 
@@ -218,8 +219,8 @@ async function addWritten() {
           <li v-for="text in customPrompts" :key="text" class="dr-saved">
             <span class="dr-saved__text">
               <template v-for="(part, i) in hyphenParts(text)" :key="i">
-                <span v-if="i % 2" class="dr-saved__word">{{ part }}</span>
-                <template v-else>{{ part }}</template>
+                <span v-if="part.whole" class="dr-saved__word">{{ part.text }}</span>
+                <template v-else>{{ part.text }}</template>
               </template>
             </span>
             <span v-if="isAdded(text)" class="dr-tag dr-tag--added">
