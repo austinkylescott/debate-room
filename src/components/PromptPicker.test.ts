@@ -67,6 +67,19 @@ describe("writing your own", () => {
     expect(forget.classList.contains("danger")).toBe(false);
   });
 
+  it("keeps a saved Prompt's hyphenated word whole, so a line never breaks at the hyphen", async () => {
+    customPrompts.value = ["Group chats should have a mute-all button"];
+    const wrapper = picker();
+    await writeYourOwn(wrapper);
+    const text = document.querySelector(".saved > span")!;
+    expect([...text.querySelectorAll(".saved__word")].map((w) => w.textContent)).toEqual([
+      "mute-all",
+    ]);
+    expect(text.textContent?.replace(/\s+/g, " ").trim()).toBe(
+      "Group chats should have a mute-all button",
+    );
+  });
+
   it("marks a saved Prompt already in the Round as Added, and can still forget it", async () => {
     customPrompts.value = ["Cereal is a soup", "Naps are a hobby"];
     const wrapper = picker(["Cereal is a soup"]);

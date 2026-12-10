@@ -44,6 +44,8 @@ const draftSurprise = ref(false);
 const pack = computed(() => PACKS.find((p) => p.id === source.value));
 const tidy = (text: string) => text.trim().replace(/\s+/g, " ");
 const isAdded = (text: string) => props.added.includes(tidy(text));
+// A line may break after a hyphen, so hyphenated words (the odd parts) are held whole.
+const hyphenParts = (text: string) => text.split(/(\S*-\S*)/);
 /** Writing in a Prompt the Round already has: refused on the field (which clears as they type). */
 const writtenError = ref<string | null>(null);
 
@@ -214,7 +216,12 @@ async function addWritten() {
         <p class="muted small">Saved in this browser for your future Rooms</p>
         <ul class="choices">
           <li v-for="text in customPrompts" :key="text" class="saved">
-            <span>{{ text }}</span>
+            <span>
+              <template v-for="(part, i) in hyphenParts(text)" :key="i">
+                <span v-if="i % 2" class="saved__word">{{ part }}</span>
+                <template v-else>{{ part }}</template>
+              </template>
+            </span>
             <span v-if="isAdded(text)" class="dr-tag dr-tag--added">
               <CheckGlyph />
               Added

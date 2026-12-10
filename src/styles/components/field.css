@@ -324,3 +324,20 @@ textarea {
   flex: 1;
   overflow-wrap: anywhere;
 }
+
+/* Wraps as one word; breaks inside only if it's longer than the whole line. */
+.saved__word {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* On a phone the Prompt takes the whole row, with Add and Forget on the line below. */
+@media (max-width: 480px) {
+  .choices .saved {
+    padding-block: 12px 4px;
+  }
+
+  .choices .saved > span:first-child {
+    flex-basis: 100%;
+  }
+}
