@@ -120,11 +120,7 @@ const nextLabel = computed(() =>
       :prompt-number="stage.promptNumber"
     />
     <!-- The Floor, right under the Prompt, so who has it is on the first screen -->
-    <slot
-      name="floor"
-      :chair-id="chair?.challenger.personId ?? null"
-      :exchange="chair ? { startedAt: chair.startedAt, endsAt: chair.endsAt } : null"
-    />
+    <slot name="floor" :chair-id="chair?.challenger.personId ?? null" :exchange="chair" />
 
     <template v-if="!over">
       <!-- The atom carries the Exchange: the Center, the Chair, the timer and the votes -->

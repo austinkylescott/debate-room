@@ -228,9 +228,9 @@ describe("the Floor's clock", () => {
     const low = strip({ holders: [timed(8)] }, null);
     const exchange = strip({ holders: [] }, exchangeWith(8));
     await settle();
-    expect(quiet.find(".dr-wrap-up").exists()).toBe(false);
-    expect(low.get(".dr-wrap-up").text()).toBe("Wrap up");
-    expect(exchange.get(".dr-wrap-up").text()).toBe("Wrap up");
+    expect(quiet.find(".dr-floor__wrap-up").exists()).toBe(false);
+    expect(low.get(".dr-floor__wrap-up").text()).toBe("Wrap up");
+    expect(exchange.get(".dr-floor__wrap-up").text()).toBe("Wrap up");
     for (const wrapper of [quiet, low, exchange]) wrapper.unmount();
   });
 });

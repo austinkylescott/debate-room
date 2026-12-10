@@ -170,21 +170,6 @@ describe("the Surrounded Stage", () => {
     expect(strip(false)).toBe("none");
   });
 
-  it("says Wrap up beside the bond in an Exchange's last 10 seconds", async () => {
-    const stage = (secondsLeft: number) => {
-      const view = stageWith(true);
-      view.surrounded.chair!.endsAt = Date.now() + secondsLeft * 1000;
-      view.surrounded.chair!.startedAt = Date.now() - 60_000;
-      return view;
-    };
-    const mountWith = (secondsLeft: number) =>
-      mount(SurroundedStage, {
-        props: { stage: stage(secondsLeft), isHost: false, personId: "p3" },
-      });
-    expect(mountWith(30).find(".dr-wrap-up").exists()).toBe(false);
-    expect(mountWith(8).get(".dr-wrap-up").text()).toBe("Wrap up");
-  });
-
   it("puts End this Exchange first among the Host's controls", () => {
     const wrapper = mount(SurroundedStage, {
       props: { stage: stageWith(true), isHost: true, personId: "host" },

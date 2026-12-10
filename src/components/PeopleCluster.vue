@@ -25,13 +25,16 @@ export interface ClusterPerson {
   drawn?: boolean;
 }
 
-defineProps<{
+const props = defineProps<{
   title: string;
   people: ClusterPerson[];
   moods: Record<string, Mood>;
   marks: (personId: string) => FloorMarks;
   compact?: boolean;
 }>();
+
+/** Whether someone is listed by name alone: the drawing already carries them. */
+const nameOnly = (person: ClusterPerson) => Boolean(props.compact && person.drawn);
 </script>
 
 <template>
@@ -44,12 +47,10 @@ defineProps<{
         v-for="person in people"
         :key="person.personId"
         :class="
-          compact && person.drawn
-            ? 'dr-cluster__named'
-            : ['dr-cluster__person', { 'is-you': person.you }]
+          nameOnly(person) ? 'dr-cluster__named' : ['dr-cluster__person', { 'is-you': person.you }]
         "
       >
-        <span v-if="compact && person.drawn" class="dr-cluster__name" :title="person.nickname">{{
+        <span v-if="nameOnly(person)" class="dr-cluster__name" :title="person.nickname">{{
           person.nickname
         }}</span>
         <Electron

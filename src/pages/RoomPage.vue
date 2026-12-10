@@ -155,11 +155,11 @@ const zoneAnchorId = (block: "lineup" | "settings" | "recap") => {
   return `${anchorBase}-${block}-${workInStage.value ? "stage" : "side"}`;
 };
 // A browser drops focus from an element moved in the DOM: put it back once the move is done.
-const anchors = () => `${zoneAnchorId("lineup")} ${zoneAnchorId("recap")}`;
+const anchorKey = () => `${zoneAnchorId("lineup")} ${zoneAnchorId("recap")}`;
 let focusBeforeMove: Element | null = null;
-watch(anchors, () => (focusBeforeMove = document.activeElement), { flush: "pre" });
+watch(anchorKey, () => (focusBeforeMove = document.activeElement), { flush: "pre" });
 watch(
-  anchors,
+  anchorKey,
   () => {
     const was = focusBeforeMove;
     focusBeforeMove = null;

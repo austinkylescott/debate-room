@@ -103,12 +103,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The low-time pill (timer.css), across the bond from the digits, level with them. */
-.dr-atoms__wrap-up {
-  position: absolute;
-  transform: translateY(-50%);
-}
-
 /* An empty Chair: an open seat, drawn as a dashed dot on the inner orbit. */
 .dr-atoms__seat {
   fill: var(--surface);

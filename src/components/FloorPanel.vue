@@ -257,7 +257,7 @@ function takeBack() {
             >{{ timer.digits.value }}</span
           >
           <span v-if="exchange" class="dr-floor__clock-label">Exchange time</span>
-          <span v-if="timer.low.value" class="dr-wrap-up" aria-hidden="true">Wrap up</span>
+          <span v-if="timer.low.value" class="dr-floor__wrap-up" aria-hidden="true">Wrap up</span>
         </div>
         <p v-if="next" class="dr-floor__next" :title="next">{{ next }}</p>
         <p v-if="floor.raisedHands.length > 2" class="sr-only">
