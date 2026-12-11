@@ -54,7 +54,7 @@ for (const surface of SURFACES) {
         try {
           await settle(page);
           const name = `${OUT}/${surface.id}--${viewport.width}--${theme}`;
-          await shoot(page, `${name}.${EXT}`, true);
+          await shoot(page, `${name}.${EXT}`, !surface.screenOnly);
           if (OPTIONS.tile) await shoot(page, `${name}--top.${EXT}`, false);
         } finally {
           room?.close();

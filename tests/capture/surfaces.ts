@@ -2,7 +2,7 @@
 // Room harness and opened as the person whose view it is. Used by
 // surfaces.capture.ts (screenshots) and hold.ts (a live page to scan).
 // See tests/capture/README.md.
-import { expect, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
 import { openRoom } from "../gauntlet/harness/browser.ts";
 import {
   createRoom,
@@ -26,6 +26,11 @@ export interface Surface {
   /** File-name slug, prefixed with its inventory number. */
   id: string;
   open(page: Page, baseURL: string): Promise<TestRoom | null>;
+  /**
+   * Screenshot the screen rather than the full page: an open popup is placed in the viewport,
+   * and a full-page shot moves or drops it.
+   */
+  screenOnly?: boolean;
 }
 
 /** The harness's own screens, under inventory ids. */
@@ -195,6 +200,66 @@ async function roomWithPromptPickerOpen(page: Page, baseURL: string) {
   await openRoom(page, room, "host");
   await page.getByRole("button", { name: "Pick Prompts" }).click();
   return room;
+}
+
+/** A revealed Middle Ground with three people on each Side and two in the bowl. */
+async function revealedMiddleGround(baseURL: string) {
+  const room = await createRoom(baseURL, { hostNickname: "Robin" });
+  const people = await join(room, [
+    "Ada",
+    "Linus",
+    "Grace",
+    "Theo",
+    "Kiki",
+    "Dev",
+    "Sam",
+    "Margaret",
+  ]);
+  await startRound(room, { format: "middle-ground" });
+  for (const [i, bot] of people.entries()) {
+    const side = i < 4 ? 0 : 1;
+    await bot.act({ type: "pick-side", side }, (v) =>
+      Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.side === side),
+    );
+  }
+  for (const [i, bot] of people.slice(0, -1).entries()) {
+    await bot.act({ type: "choose-middle", stepIn: i === 1 || i === 4 }, (v) =>
+      Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.inMiddle !== null),
+    );
+  }
+  await room.host.act({ type: "reveal-positions" }, (v) =>
+    Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.step === "revealed"),
+  );
+  return room;
+}
+
+/** A revealed Spectrum with four people spread across it, and Theo holding the Floor. */
+async function revealedSpectrum(baseURL: string) {
+  const room = await createRoom(baseURL, { hostNickname: "Robin" });
+  const people = await join(room, ["Ada", "Linus", "Grace Hopper", "Theo"]);
+  await startRound(room, { format: "spectrum" }, { prompts: ["Pineapple belongs on pizza"] });
+  people.forEach((bot, i) => bot.send({ type: "lock-in", position: [10, 30, 70, 90][i] }));
+  await room.host.until(
+    (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+    "reveal",
+  );
+  const theo = people[3].personId;
+  await room.host.act({ type: "give-floor", personId: theo }, (v) =>
+    Boolean(v.floor?.holders.some((h) => h.personId === theo)),
+  );
+  return room;
+}
+
+/** Taps an electron's target and waits for its actions to be fully in. */
+async function openActions(page: Page, target: string | RegExp | Locator) {
+  const button =
+    typeof target === "string" || target instanceof RegExp
+      ? page.getByRole("button", { name: target, exact: typeof target === "string" })
+      : target;
+  await button.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await button.click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await settled(page, ".dr-orbit-menu");
 }
 
 const extra: Surface[] = [
@@ -888,35 +953,57 @@ const extra: Surface[] = [
     // the bowl, each one tappable.
     id: "44-middle-ground-revealed-host",
     async open(page, baseURL) {
+      const room = await revealedMiddleGround(baseURL);
+      await openRoom(page, room, "host");
+      return room;
+    },
+  },
+  {
+    // The orbit menu on a Middle Ground atom (#88): a sheet on a phone, an orbit wider.
+    id: "45-middle-ground-orbit-menu",
+    screenOnly: true,
+    async open(page, baseURL) {
+      const room = await revealedMiddleGround(baseURL);
+      await openRoom(page, room, "host");
+      await openActions(page, "Ada, actions");
+      return room;
+    },
+  },
+  {
+    // The orbit menu on one Spectrum electron (#88), while Theo holds the Floor.
+    id: "35d-spectrum-orbit-menu",
+    screenOnly: true,
+    async open(page, baseURL) {
+      const room = await revealedSpectrum(baseURL);
+      await openRoom(page, room, "host");
+      await openActions(page, "Ada, actions");
+      return room;
+    },
+  },
+  {
+    // A crowd on the Spectrum opens as a list (#88): fifteen long nicknames on one notch.
+    id: "35e-spectrum-orbit-menu-crowd",
+    screenOnly: true,
+    async open(page, baseURL) {
+      const { room } = await crowdOnOneNotch(baseURL);
+      await openRoom(page, room, "host");
+      await openActions(page, page.locator(".dr-targets__target.is-crowd").first());
+      return room;
+    },
+  },
+  {
+    // The orbit menu on a Challenger in Surrounded (#88): the Center holds the Floor, so it adds.
+    id: "58-surrounded-orbit-menu",
+    screenOnly: true,
+    async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
-      const people = await join(room, [
-        "Ada",
-        "Linus",
-        "Grace",
-        "Theo",
-        "Kiki",
-        "Dev",
-        "Sam",
-        "Margaret",
-      ]);
-      await startRound(room, { format: "middle-ground" });
-      for (const [i, bot] of people.entries()) {
-        const side = i < 4 ? 0 : 1;
-        await bot.act({ type: "pick-side", side }, (v) =>
-          Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.side === side),
-        );
-      }
-      for (const [i, bot] of people.slice(0, -1).entries()) {
-        await bot.act({ type: "choose-middle", stepIn: i === 1 || i === 4 }, (v) =>
-          Boolean(
-            v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.inMiddle !== null,
-          ),
-        );
-      }
-      await room.host.act({ type: "reveal-positions" }, (v) =>
-        Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.step === "revealed"),
+      const [ada, linus] = await join(room, ["Ada", "Linus", "Grace", "Theo"]);
+      await startRound(room, { format: "surrounded", centerId: linus.personId });
+      await ada.act({ type: "take-chair" }, (v) =>
+        Boolean(v.stage?.format === "surrounded" && v.stage.surrounded.chair),
       );
       await openRoom(page, room, "host");
+      await openActions(page, "Grace, actions");
       return room;
     },
   },
