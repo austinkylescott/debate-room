@@ -12,6 +12,7 @@ import {
   middleSteps,
   moodLine,
   moodOf,
+  type MoodTally,
   notchLabel,
   notRevealed,
   promptMoods,
@@ -119,5 +120,5 @@ function promptLines(prompt: RecapPrompt): string[] {
   return lines;
 }
 
-const tallyText = (moods: ReturnType<typeof promptMoods>) =>
+const tallyText = (moods: MoodTally) =>
   moods.map((m) => `${moodOf(m.mood).emoji} ${m.count}`).join(" · ");

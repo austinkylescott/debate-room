@@ -6,6 +6,7 @@
 import { computed } from "vue";
 import { moodLine, moodOf, promptMoods, spectatorTally } from "../lib/recapCopy";
 import type { RecapPrompt } from "../room/recap";
+import MoodTallyPills from "./MoodTallyPills.vue";
 import YouMark from "./YouMark.vue";
 
 const props = defineProps<{ prompt: RecapPrompt; youId?: string }>();
@@ -21,12 +22,7 @@ const yours = (personId: string) => !!props.youId && personId === props.youId;
   <div v-if="tally.length > 0 || noMood > 0 || spectators.length > 0" class="dr-recap-moods">
     <p v-if="tally.length > 0 || noMood > 0" class="dr-recap-moods__tally">
       <span class="dr-recap-moods__key">{{ moods.checkIn ? "Check-in" : "Moods" }}</span>
-      <span v-for="entry in tally" :key="entry.mood" class="dr-recap-moods__mood">
-        <span role="img" :aria-label="moodOf(entry.mood).label">{{
-          moodOf(entry.mood).emoji
-        }}</span>
-        {{ entry.count }}
-      </span>
+      <MoodTallyPills :tally="tally" />
       <span v-if="noMood > 0" class="dr-recap-moods__mood muted">no Mood {{ noMood }}</span>
     </p>
     <ul v-if="moods.timelines.length > 0" class="dr-recap__lines dr-recap-moods__timelines">
@@ -52,12 +48,7 @@ const yours = (personId: string) => !!props.youId && personId === props.youId;
     </ul>
     <p v-if="spectators.length > 0" class="dr-recap-moods__tally dr-recap-moods__spectators">
       <span class="dr-recap-moods__key">Spectators</span>
-      <span v-for="entry in spectators" :key="entry.mood" class="dr-recap-moods__mood">
-        <span role="img" :aria-label="moodOf(entry.mood).label">{{
-          moodOf(entry.mood).emoji
-        }}</span>
-        {{ entry.count }}
-      </span>
+      <MoodTallyPills :tally="spectators" />
     </p>
   </div>
 </template>

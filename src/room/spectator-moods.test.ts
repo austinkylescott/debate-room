@@ -212,6 +212,21 @@ describe("a Spectator's Mood in the Recap", () => {
     expect(endCard(b!).cast.find((p) => p.nickname === "Casey")?.mood).toBeNull();
   });
 
+  it("leaves a Playing person's Mood timeline as it was", () => {
+    const night = run(
+      midPrompt(),
+      [setMood("amused"), alex],
+      [setMood("angry"), casey],
+      [setMood("thinking"), alex],
+      [setMood("love"), casey],
+    );
+    const alexOnly = [["Alex", ["amused", "thinking"]]];
+    const timelines = (n: Night) =>
+      prompts(n)[0]!.moods.timelines.map((t) => [t.nickname, t.changes.map((c) => c.mood)]);
+    expect(timelines(night)).toEqual(alexOnly);
+    expect(timelines(run(night, [reveal, host], [advance, host]))).toEqual(alexOnly);
+  });
+
   it("is left out of a Prompt no Spectator set one on", () => {
     const night = run(midPrompt(), [reveal, host], [advance, host]);
     expect(spectatorEvents(night)).toEqual([]);

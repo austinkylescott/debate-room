@@ -289,7 +289,7 @@
 }
 
 .dr-recap-moods__spectators .dr-recap-moods__mood {
-  border: 1px dashed var(--muted);
+  border: 1.5px dashed var(--ink);
   background: transparent;
   box-shadow: none;
 }
