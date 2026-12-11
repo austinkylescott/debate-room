@@ -360,9 +360,13 @@ A Host's or Co-Host's way from a person on the Stage to the Floor and their acti
 
 - **Floor first:** one main action, in the Floor's words: **Give the Floor** (nobody has it), **Add to the Floor** (someone else has it) or **Take it back** (they have it). It is a pill in the Floor's **avocado** with on-avocado text and a 2px ink edge, never the spark: running the Floor isn't "your move". **More…** (a surface pill with the same edge) opens the person's usual actions: Rename, Co-Host and, after a dashed rule, Remove in spicy, with the same confirmations as the Waiting Room. Nothing destructive is one tap from the Stage.
 - **The phone (under 420px):** the menu's bottom sheet, titled with the name, the Floor pill full width at 52px and More… under it.
-- **Wider, one person:** a real orbit. A 2px dashed ink ring opens round the electron (at least 50px radius), their name sits on top of it like an open orbit's name pill, and the two pills sit on the ring on the side facing the middle of the drawing, with the lift; the one under the pointer or the arrows rises 1px. No card behind them, and they never reach up to the Prompt.
-- **A crowd:** an ordinary menu card (a sheet on a phone) headed "3 people here", each a row with their electron and, for a holder, "Has the Floor". Choosing a name shows their actions in the same place, with **Back**.
-- **Keyboard:** arrows move between actions, → opens More… and ← goes back, Escape closes, and focus returns to the electron. Rename opens beside the electron once the menu has closed.
+- **Wider, one person:** a real orbit. A 2px dashed ink ring opens round the electron (at least 50px radius), their name sits on top of it like an open orbit's name pill, and the two pills sit on the ring with the lift; the one under the pointer or the arrows rises 1px. No card behind them.
+- **The pills take the free side:** away from what the electron goes round (its notch, atom, bowl or Surrounded's shell), under it when it sits below that or the sides have no room on the Stage's card, and otherwise toward the middle. The ring stays on its electron; by the screen's edge it's the pills that move to stay on screen.
+- **Center and Chair:** the one **Take it back** pill, on a ring that hugs the electron, with no name pill: the drawing already names them (the name stays for screen readers).
+- **A crowd:** an ordinary menu card (a sheet on a phone) headed "3 people here", each a row with their electron and, for a holder, "Has the Floor". It opens beside the cluster it lists and runs down from it, no taller than 320px before it scrolls.
+- **A level down:** a person in a crowd, and More…, are submenus. Wider than a phone they fly out the way the pills went; in the sheet the level takes the list's place, and the row that opened it stays on top reading **Back**.
+- **The Prompt stays in view:** on a laptop nothing in the menu reaches the Prompt's amoeba; the drawings sit well below it and a crowd's card runs downward.
+- **Keyboard:** arrows move between actions, → opens a level, ← or Escape leaves it, Escape from the first level closes, and focus returns to the electron. Rename opens beside the electron once the menu has closed.
 
 ### The Lineup (rundown)
 

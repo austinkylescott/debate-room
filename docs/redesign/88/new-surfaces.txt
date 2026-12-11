@@ -2,3 +2,6 @@
 35e-spectrum-orbit-menu-crowd
 45-middle-ground-orbit-menu
 58-surrounded-orbit-menu
+35f-spectrum-orbit-menu-person
+35g-spectrum-orbit-menu-more
+59-surrounded-orbit-menu-take-back

@@ -177,7 +177,8 @@ button.dr-targets__target:focus-visible {
 }
 
 /* One Back at a time: More…'s, once a crowd's person has opened it. */
-.dr-orbit-menu__person[data-open]:has(+ .dr-menu [data-slot="menu-trigger"][data-open]) {
+.dr-orbit-menu[data-presentation="sheet"]
+  .dr-orbit-menu__person[data-open]:has(+ .dr-menu [data-slot="menu-trigger"][data-open]) {
   display: none;
 }
 
