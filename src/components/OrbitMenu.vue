@@ -81,7 +81,8 @@ const orbit = computed(
 const side = computed(() => (target.value && target.value.x > props.middle ? "left" : "right"));
 /** Half the name's room beside the ring, so the popup can centre the ring on the electron. */
 const HALF = 72;
-const ring = computed(() => Math.max(44, (target.value?.radius ?? 14) * props.scale + 22));
+// At least 50, so the Floor pill and its 6px lift stay clear of More… below it.
+const ring = computed(() => Math.max(50, (target.value?.radius ?? 14) * props.scale + 22));
 const placement = computed(() => {
   if (!orbit.value || !target.value) {
     return { side: "bottom" as const, align: "center" as const, sideOffset: 8 };

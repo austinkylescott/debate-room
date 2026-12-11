@@ -189,6 +189,11 @@ button.dr-targets__target:focus-visible {
   pointer-events: auto;
 }
 
+/* The pill under the pointer or the arrows rises, as a button does: the Floor's keeps its fill. */
+.dr-menu.dr-orbit-menu--orbit :is(.dr-orbit-menu__floor, .dr-orbit-menu__more)[data-highlighted] {
+  translate: 0 -1px;
+}
+
 .dr-menu.dr-orbit-menu--orbit .dr-orbit-menu__floor {
   top: calc(50% - var(--ring) * 0.407 - 22px);
   left: calc(var(--at) + var(--ring) * 0.914 - 18px);
