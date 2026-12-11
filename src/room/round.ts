@@ -98,6 +98,11 @@ interface RoundBase {
   promptIndex: number;
   /** The current Prompt's Moods. */
   moods: PromptMoods;
+  /**
+   * The Mood each Spectator set on the current Prompt, by person id. Kept apart from `moods`:
+   * no one else sees it, and the Recap gets it only when the Prompt ends.
+   */
+  spectatorMoods: Record<string, Mood>;
 }
 
 type SpectrumRound = RoundBase & { format: "spectrum"; spectrum: SpectrumPrompt };
@@ -279,6 +284,8 @@ export type RoundEvent =
       /** Each person asked, with their answer, or null for "no Mood". */
       moods: Record<string, Mood | null>;
     }
+  /** The Mood each Spectator who set one had when the Prompt ended, by person id. */
+  | { type: "spectator-moods"; roundId: string; promptId: string; moods: Record<string, Mood> }
   | { type: "round-ended"; roundId: string };
 
 /** A changed Round (null once it's over and the Room is back in the Waiting Room). */
@@ -308,6 +315,8 @@ interface StageBase {
   moods: Record<string, Mood>;
   /** The Mood Check-in once the Prompt has ended: open, then closed with its tally. */
   checkIn: CheckInView | null;
+  /** For a Spectator, their own Mood on this Prompt. Null for everyone else. */
+  spectator: { mood: Mood | null } | null;
 }
 
 /** The first Round in the Lineup that hasn't been played yet. */
@@ -336,6 +345,7 @@ export function startRound(
     sittingOut,
     promptIndex: 0,
     moods: startPromptMoods(),
+    spectatorMoods: {},
   };
   const playing = playingIds(base, people);
   // The Center defends every Prompt, so they have to be Playing the Round.
@@ -433,6 +443,22 @@ export function playRound(
   }
 }
 
+/**
+ * A Spectator's Mood on the current Prompt, theirs to change until the Prompt ends. It
+ * doesn't touch the Moods of people Playing or the Check-in, and the Recap hears of it
+ * only when the Prompt ends, so it never shows live.
+ */
+export function setSpectatorMood(
+  current: CurrentRound,
+  personId: string,
+  mood: Mood,
+): RoundOutcome {
+  if (!isMood(mood)) return BAD_MOOD;
+  if (currentPromptState(current).step === "summary") return MOODS_FINAL;
+  const spectatorMoods = { ...current.spectatorMoods, [personId]: mood };
+  return { round: { ...current, spectatorMoods }, events: [] };
+}
+
 /** A Host control in a Surrounded Round. */
 export function controlSurrounded(
   current: CurrentRound,
@@ -528,7 +554,7 @@ export function advanceRound(
         return { round: null, events: [{ type: "round-ended", roundId: current.roundId }] };
       }
       const nextPlaying = playingIds(current, people);
-      const next = { promptIndex, moods: startPromptMoods() };
+      const next = { promptIndex, moods: startPromptMoods(), spectatorMoods: {} };
       const nextRound: CurrentRound =
         current.format === "spectrum"
           ? { ...current, ...next, spectrum: startSpectrumPrompt(nextPlaying) }
@@ -586,7 +612,9 @@ export function abandonRound(current: CurrentRound): RoundOutcome {
     return { round: null, events: [...endCurrentPrompt(current).events, roundEnded] };
   }
   const closed = checkInOpen(current.moods) ? checkInClosed(current, "room-ended").events : [];
-  return { round: null, events: [...closed, roundEnded] };
+  // A Prompt that has already ended recorded its Spectators' Moods then.
+  const spectators = step === "summary" ? [] : spectatorMoodEvents(current);
+  return { round: null, events: [...closed, ...spectators, roundEnded] };
 }
 
 /**
@@ -638,7 +666,7 @@ export function stopSittingOut(current: CurrentRound, personId: string): Current
  */
 export function stageView(
   current: CurrentRound,
-  viewer: { personId: string; runsRoom: boolean },
+  viewer: { personId: string; runsRoom: boolean; spectator: boolean },
   people: RoundPeople,
 ): StageView {
   const viewerId = viewer.personId;
@@ -661,6 +689,7 @@ export function stageView(
     playing,
     moods: current.moods.current,
     checkIn,
+    spectator: viewer.spectator ? { mood: current.spectatorMoods[viewerId] ?? null } : null,
   };
   if (current.format === "spectrum") {
     const spectrum = viewSpectrum(
@@ -728,12 +757,10 @@ function chooseInMiddleGround(
  * a Mood is the answer to it; once it closes, the Prompt's Moods are final.
  */
 function setMood(current: CurrentRound, personId: string, mood: Mood): RoundOutcome {
-  if (!isMood(mood)) return refuse("mood-invalid", "That isn't one of the Moods.");
+  if (!isMood(mood)) return BAD_MOOD;
   const { step, playing } = currentPromptState(current);
   const promptOver = step === "summary";
-  if (promptOver && !checkInOpen(current.moods)) {
-    return refuse("prompt-over", "This Prompt is over, so its Moods are final.");
-  }
+  if (promptOver && !checkInOpen(current.moods)) return MOODS_FINAL;
   const allowed = promptOver ? askedInCheckIn(current.moods, personId) : playing.includes(personId);
   if (!allowed) {
     return refuse("not-playing", "Only people Playing this Prompt can set a Mood.");
@@ -799,8 +826,22 @@ interface RoundChange {
   events: RoundEvent[];
 }
 
-/** Ends a revealed Prompt: its Format's state freezes for the summary card. */
+/** What the Recap gets of the Spectators' Moods as a Prompt ends: nothing if none was set. */
+function spectatorMoodEvents(current: CurrentRound): RoundEvent[] {
+  const moods = current.spectatorMoods;
+  if (Object.keys(moods).length === 0) return [];
+  const { roundId } = current;
+  return [{ type: "spectator-moods", roundId, promptId: currentPrompt(current).id, moods }];
+}
+
+/** Ends a revealed Prompt and records its Spectators' Moods. */
 function endCurrentPrompt(current: CurrentRound): RoundChange {
+  const ended = endFormatPrompt(current);
+  return { round: ended.round, events: [...ended.events, ...spectatorMoodEvents(current)] };
+}
+
+/** Ends a revealed Prompt: its Format's state freezes for the summary card. */
+function endFormatPrompt(current: CurrentRound): RoundChange {
   const { roundId } = current;
   const promptId = currentPrompt(current).id;
   if (current.format === "spectrum") {
@@ -990,6 +1031,14 @@ function playingIds(
 function refuse(code: RoundRejectionCode, message: string): RoundOutcome {
   return { rejection: { code, message } };
 }
+
+const BAD_MOOD: RoundOutcome = {
+  rejection: { code: "mood-invalid", message: "That isn't one of the Moods." },
+};
+
+const MOODS_FINAL: RoundOutcome = {
+  rejection: { code: "prompt-over", message: "This Prompt is over, so its Moods are final." },
+};
 
 const WRONG_FORMAT: RoundOutcome = {
   rejection: { code: "wrong-format", message: "That's not part of this Round's Format." },

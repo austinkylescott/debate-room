@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useId } from "vue";
 import { CHECK_IN_MS, type Mood, MOODS } from "../room/mood";
 import type { Intent, StageView } from "../room/room";
 import MoodPicker from "./MoodPicker.vue";
@@ -28,6 +28,11 @@ const promptOver = computed(() => {
 const canPick = computed(
   () => props.stage.playing && (!promptOver.value || checkIn.value?.status === "open"),
 );
+
+/** A Spectator's own Mood, kept for the Recap: no one else sees it, and not on the Stage. */
+const spectator = computed(() => props.stage.spectator);
+const spectatorMood = computed(() => MOODS.find((m) => m.id === spectator.value?.mood));
+const noteId = useId();
 
 const tally = computed(() => (checkIn.value?.status === "closed" ? checkIn.value.tally : null));
 const tallyMax = computed(() =>
@@ -74,6 +79,17 @@ function pick(mood: Mood) {
 
   <!-- Your Mood, during the Prompt -->
   <MoodPicker v-else-if="canPick" :mood="yours" @pick="pick" />
+
+  <!-- A Spectator's Mood, until the Prompt ends -->
+  <div v-if="spectator && !promptOver" class="dr-spectator-mood">
+    <p :id="noteId" class="muted">
+      React with a Mood. Nobody sees it live: it goes in the Recap when this Prompt ends.
+    </p>
+    <MoodPicker :mood="spectator.mood" :aria-describedby="noteId" @pick="pick" />
+  </div>
+  <p v-else-if="spectatorMood" class="muted dr-spectator-kept">
+    Your Mood for that Prompt, {{ spectatorMood.emoji }} {{ spectatorMood.label }}, is in the Recap.
+  </p>
 
   <!-- The Check-in tally, on the summary card -->
   <template v-if="tally">

@@ -53,6 +53,7 @@ function stage(middle: Partial<MiddleGroundView>): Extract<StageView, { format: 
     playing: true,
     moods: {},
     checkIn: null,
+    spectator: null,
     middleGround: {
       sides: ["Cat people", "Dog people"],
       step: "choosing",
