@@ -21,7 +21,7 @@ Taking part in the current **Round**. The **Host** and **Co-Hosts** choose this 
 _Avoid_: Active, in the game
 
 **Spectator**:
-A person in a **Room** who watches the **Stage** and may react, but never takes part in **Rounds**. A Spectator may switch to **Participant** between Rounds if there is room.
+A person in a **Room** who watches the **Stage** and may react with a **Mood**, but never takes part in **Rounds**. A Spectator may switch to **Participant** between Rounds if there is room.
 _Avoid_: Audience, viewer, observer
 
 **Center**:
@@ -88,7 +88,8 @@ The running log of what happened in a **Room** (who had the **Floor**, positions
 _Avoid_: Transcript, history, log
 
 **Mood**:
-How a **Playing** **Participant** currently feels during a **Prompt**, chosen from a fixed set of emoji (Happy, Love, Amused, Surprised, Thinking, Sad, Angry). Everyone sees Moods live. A Participant has one Mood at a time and can change it whenever.
+How a **Playing** **Participant** currently feels during a **Prompt**, chosen from a fixed set of emoji (Happy, Love, Amused, Surprised, Thinking, Sad, Angry). Everyone sees a Playing Participant's Mood live. A Participant has one Mood at a time and can change it whenever.
+A **Spectator** can set one during a Prompt too. Theirs never shows on the **Stage** or live: it appears only in the **Recap**, apart from the Participants' Moods, once the Prompt ends, and is final from then. Spectators aren't part of the **Mood Check-in**.
 _Avoid_: Reaction, sentiment, emote
 
 **Mood Check-in**:

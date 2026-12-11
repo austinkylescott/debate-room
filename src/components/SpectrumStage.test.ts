@@ -90,6 +90,7 @@ async function stageFor(
     playing,
     moods: {},
     checkIn: null,
+    spectator: null,
   };
   const sent: unknown[] = [];
   const Room = defineComponent({

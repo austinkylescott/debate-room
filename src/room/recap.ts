@@ -12,6 +12,7 @@ import {
   type PromptMoodInsights,
   promptMoodInsights,
 } from "./recap-moods";
+import type { Mood } from "./mood";
 import { HOST_PERSON_ID, type JoinRole, type RecapEvent } from "./room";
 import type { RevealCause } from "./round";
 import { type Distribution, distribution, nearestNotch } from "./spectrum";
@@ -87,6 +88,11 @@ export interface RecapPrompt {
    */
   moodEvents: MoodRecapEvent[];
   moods: PromptMoodInsights;
+  /**
+   * The Mood each Spectator had when the Prompt ended, apart from `moods`, which is only
+   * about people Playing. Empty while the Prompt is being played.
+   */
+  spectatorMoods: { personId: string; nickname: string; mood: Mood }[];
   /**
    * Who changed their mind on the Prompt, in the order they first appear: on the Spectrum,
    * anyone who ended nearest a different notch from where they locked in; in Middle Ground,
@@ -238,6 +244,7 @@ export function summarizeRecap(events: RecapEvent[], now: number): RecapSummary 
             round.format === "middle-ground" ? { revealed: null, steps: [], summary: null } : null,
           surrounded: round.format === "surrounded" ? { exchanges: [], summary: null } : null,
           moodEvents: [],
+          spectatorMoods: [],
         });
         positionOf = new Map();
         break;
@@ -246,6 +253,16 @@ export function summarizeRecap(events: RecapEvent[], now: number): RecapSummary 
       case "mood-check-in-closed":
         currentPrompt()?.moodEvents.push(event);
         break;
+      case "spectator-moods": {
+        const prompt = currentPrompt();
+        if (!prompt) break;
+        prompt.spectatorMoods = Object.entries(event.moods).map(([personId, mood]) => ({
+          personId,
+          nickname: nickname(personId),
+          mood,
+        }));
+        break;
+      }
       case "positions-revealed": {
         const spectrum = currentPrompt()?.spectrum;
         if (!spectrum) break;

@@ -42,6 +42,7 @@ function prompt(
     middleGround: null,
     surrounded: null,
     moodEvents: moods,
+    spectatorMoods: [],
     moods: {
       timelines: changes.map((e) => ({
         personId: e.personId,

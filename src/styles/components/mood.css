@@ -3,6 +3,7 @@
  *
  *   .dr-moods         the row: a UI SDK ToggleGroup, seven on one line at 358px
  *   .dr-mood          each Mood: a 44px round toggle, [aria-pressed=true] when it's yours
+ *   .dr-spectator-mood  a Spectator's row, under the line saying it's for the Recap
  *   .dr-mood-inline   a Mood next to a name in running text
  *   .mood-check-in    the Check-in card: question, countdown, picker, "Keep [Mood]"
  *
@@ -65,6 +66,32 @@ button.dr-mood[aria-disabled="true"] {
 .dr-card--raised button.dr-mood:not([aria-pressed="true"]) {
   --btn-bg: var(--surface);
   --btn-hover-bg: var(--surface);
+}
+
+.dr-spectator-mood {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.dr-spectator-mood > p {
+  margin: 0;
+}
+
+/* Under the Stage's "You're a Spectator" line, the two read as one note. */
+p.muted:has(+ .dr-spectator-mood, + .dr-spectator-kept) {
+  margin-bottom: var(--space-1);
+}
+
+/* After the Prompt, the line that replaces the row keeps clear of the Check-in card above
+   it and the summary below. */
+.dr-spectator-kept {
+  margin: 0 0 var(--space-4);
+}
+
+.mood-check-in + .dr-spectator-kept {
+  margin-top: var(--space-3);
 }
 
 .dr-mood-inline {

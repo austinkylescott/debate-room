@@ -268,17 +268,6 @@ describe("what a Spectator can't do", () => {
     expect(result.rejection?.code).toBe("setup-invalid");
   });
 
-  it("refuses a Spectator's Mood, during the Prompt and in the Mood Check-in", () => {
-    const state = midPrompt();
-    const duringPrompt = attempt(state, { type: "set-mood", mood: "happy" }, casey);
-    expect(duringPrompt.rejection?.code).toBe("spectators-watch");
-    expect(stageOf(duringPrompt.state, alex).moods).toEqual({});
-    const checkingIn = run(state, [reveal, host], [advance, host]);
-    expect(stageOf(checkingIn, casey).checkIn?.status).toBe("open");
-    const inCheckIn = attempt(checkingIn, { type: "set-mood", mood: "happy" }, casey);
-    expect(inCheckIn.rejection?.code).toBe("spectators-watch");
-  });
-
   it("doesn't wait for a Spectator to answer the Mood Check-in", () => {
     const answered = run(midPrompt(), ...finishPrompt);
     const checkIn = stageOf(answered, casey).checkIn;

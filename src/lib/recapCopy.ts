@@ -155,11 +155,14 @@ function exchangeEnded(endedBy: ExchangeEnd | null, yieldedBy: Yielder | null): 
 
 export const moodOf = (mood: Mood) => MOODS.find((m) => m.id === mood)!;
 
+/** How many picked each Mood, listing only the Moods someone picked, most first. */
+export type MoodTally = { mood: Mood; count: number }[];
+
 /**
  * The Moods people picked on a Prompt, most first (Mood order breaks a tie): the Check-in
  * tally once it has closed, else every Mood change so far. Moods nobody picked are left out.
  */
-export function promptMoods(prompt: RecapPrompt): { mood: Mood; count: number }[] {
+export function promptMoods(prompt: RecapPrompt): MoodTally {
   const counts = new Map<Mood, number>();
   if (prompt.moods.checkIn) {
     for (const m of MOODS) counts.set(m.id, prompt.moods.checkIn.tally.moods[m.id]);
@@ -168,6 +171,17 @@ export function promptMoods(prompt: RecapPrompt): { mood: Mood; count: number }[
       for (const change of timeline.changes)
         counts.set(change.mood, (counts.get(change.mood) ?? 0) + 1);
   }
+  return ranked(counts);
+}
+
+/** The Spectators' Moods on a Prompt, tallied apart from `promptMoods`, most first. */
+export function spectatorTally(prompt: RecapPrompt): MoodTally {
+  const counts = new Map<Mood, number>();
+  for (const { mood } of prompt.spectatorMoods) counts.set(mood, (counts.get(mood) ?? 0) + 1);
+  return ranked(counts);
+}
+
+function ranked(counts: Map<Mood, number>): MoodTally {
   return MOODS.map((m) => ({ mood: m.id, count: counts.get(m.id) ?? 0 }))
     .filter((entry) => entry.count > 0)
     .sort((a, b) => b.count - a.count);
