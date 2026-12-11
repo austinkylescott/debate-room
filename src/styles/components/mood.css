@@ -80,13 +80,18 @@ button.dr-mood[aria-disabled="true"] {
 }
 
 /* Under the Stage's "You're a Spectator" line, the two read as one note. */
-p.muted:has(+ .dr-spectator-mood) {
+p.muted:has(+ .dr-spectator-mood, + .dr-spectator-kept) {
   margin-bottom: var(--space-1);
 }
 
-/* After the Prompt, the line that replaces the row keeps clear of the Check-in card. */
+/* After the Prompt, the line that replaces the row keeps clear of the Check-in card above
+   it and the summary below. */
 .dr-spectator-kept {
-  margin: var(--space-3) 0 0;
+  margin: 0 0 var(--space-4);
+}
+
+.mood-check-in + .dr-spectator-kept {
+  margin-top: var(--space-3);
 }
 
 .dr-mood-inline {
