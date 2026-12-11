@@ -474,6 +474,8 @@ describe("on a phone", () => {
   it("shows a chosen person from a crowd in the same sheet, with Back", async () => {
     await open(spectrumRevealed([0, 0, 0]), host);
     await tap("Ada, Linus and Grace");
+    // A sheet doesn't take a press the instant it opens.
+    await new Promise((r) => setTimeout(r, 100));
     await choose(labels()[1]!);
     expect(labels()).toEqual(["Give the Floor", "More…"]);
     expect(menus().at(-1)!.dataset.presentation).toBe("sheet");
