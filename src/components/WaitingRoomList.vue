@@ -2,14 +2,15 @@
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@ui-sdk/vue/menu";
 import { ref, watch } from "vue";
 import { afterMenuCloses } from "../lib/afterMenuCloses";
-import { ask } from "../lib/ask";
 import { useMenuPresentation } from "../lib/mediaQuery";
+import { asStored, confirmRemove, RENAME_MESSAGES } from "../lib/personActions";
 import { useEditRow } from "../lib/useEditRow";
 import { useMoveState } from "../lib/surviveMove";
 import { NICKNAME_MAX_LENGTH, type WaitingRoomPerson } from "../room/room";
 import BusyButton from "./BusyButton.vue";
 import Electron from "./Electron.vue";
 import MoreGlyph from "./MoreGlyph.vue";
+import PersonMenuItems from "./PersonMenuItems.vue";
 import TextField from "./TextField.vue";
 
 const props = defineProps<{
@@ -55,7 +56,6 @@ const {
   "renameField",
   move,
 );
-const renameMessages = { invalid: "Give them a nickname so people know who they are." };
 const presentation = useMenuPresentation();
 
 // The menu's trigger is gone once the row turns into the form: focus goes to the field.
@@ -66,7 +66,6 @@ function startRename(person: WaitingRoomPerson) {
 
 /** The nickname sent, as the Room will store it; the row stays open until it lands or is refused. */
 const saving = move.saving;
-const asStored = (nickname: string) => nickname.trim().replace(/\s+/g, " ");
 
 function saveRename(person: WaitingRoomPerson) {
   if (saving.value !== null) return;
@@ -104,13 +103,8 @@ watch(
   },
 );
 
-async function confirmRemove(person: WaitingRoomPerson) {
-  const yes = await ask({
-    title: `Remove ${person.nickname}?`,
-    description: "They leave the Room and can't join it again.",
-    confirmLabel: "Remove from Room",
-  });
-  if (yes) emit("remove", person.id);
+async function remove(person: WaitingRoomPerson) {
+  if (await confirmRemove(person.nickname)) emit("remove", person.id);
 }
 
 // Renaming and removing open once the menu has handed focus back.
@@ -118,20 +112,12 @@ const menu = afterMenuCloses();
 
 function act(person: WaitingRoomPerson, action: unknown) {
   if (action === "rename") menu.later(() => void startRename(person));
-  else if (action === "remove") menu.later(() => void confirmRemove(person));
+  else if (action === "remove") menu.later(() => void remove(person));
   else if (action === "grant") emit("grant", person.id);
   else if (action === "revoke") emit("revoke", person.id);
   else if (action === "give-floor") emit("giveFloor", person.id);
   else if (action === "take-floor") emit("takeFloor", person.id);
 }
-
-/** Make or revoke Co-Host: the Host only, and never for the Host or a Spectator. */
-const canCoHost = (person: WaitingRoomPerson) =>
-  Boolean(props.isHost && props.canBeCoHosts && !person.isHost);
-
-/** Only the Host removes a Co-Host; nobody removes the Host. */
-const canRemove = (person: WaitingRoomPerson) =>
-  !person.isHost && (!person.isCoHost || props.isHost);
 </script>
 
 <template>
@@ -153,7 +139,7 @@ const canRemove = (person: WaitingRoomPerson) =>
           v-model="draft"
           :label="`New nickname for ${person.nickname}`"
           hide-label
-          :messages="renameMessages"
+          :messages="RENAME_MESSAGES"
           :error="refused ? renameError : null"
           :maxlength="NICKNAME_MAX_LENGTH"
           pattern=".*\S.*"
@@ -208,19 +194,7 @@ const canRemove = (person: WaitingRoomPerson) =>
               <MenuItem v-else class="dr-menu__item" value="give-floor">Give the Floor</MenuItem>
               <MenuSeparator class="dr-menu__sep" />
             </template>
-            <MenuItem class="dr-menu__item" value="rename">Rename…</MenuItem>
-            <template v-if="canCoHost(person)">
-              <MenuItem v-if="person.isCoHost" class="dr-menu__item" value="revoke">
-                Revoke Co-Host
-              </MenuItem>
-              <MenuItem v-else class="dr-menu__item" value="grant">Make Co-Host</MenuItem>
-            </template>
-            <template v-if="canRemove(person)">
-              <MenuSeparator class="dr-menu__sep" />
-              <MenuItem class="dr-menu__item dr-menu__item--danger" value="remove">
-                Remove from Room
-              </MenuItem>
-            </template>
+            <PersonMenuItems :person="person" :is-host="isHost" :can-be-co-hosts="canBeCoHosts" />
           </MenuContent>
         </Menu>
       </template>

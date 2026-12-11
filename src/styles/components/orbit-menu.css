@@ -1,0 +1,358 @@
+/*
+ * The orbit menu (StageTargets.vue, OrbitMenu.vue, RenamePopover.vue, #88; DESIGN.md "The Orbit
+ * Menu"): a Host's or Co-Host's way from an electron on the Stage to the Floor and that person's
+ * actions. The menu is menu.css's; this adds the invisible targets, the Floor pill (the Floor's
+ * avocado, never the spark) and, wider than a phone, the orbit round a lone electron.
+ */
+
+.dr-targets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Menus render in place, and would otherwise inherit that and let the mouse through. */
+.dr-targets > * {
+  pointer-events: auto;
+}
+
+/* Invisible over its electron: at least 44px, a circle for one person, a capsule for a crowd. */
+button.dr-targets__target {
+  --btn-bg: transparent;
+  --btn-bd: transparent;
+  --btn-hover-bg: transparent;
+
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -50%);
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+button.dr-targets__target:hover:not(:disabled),
+button.dr-targets__target:active:not(:disabled) {
+  transform: translate(-50%, -50%);
+  box-shadow: none;
+}
+
+/* Clear of the electron under it. */
+button.dr-targets__target:focus-visible {
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  /* A pointer finds them by the dashed ring they open with. */
+  button.dr-targets__target:hover:not([data-open], :focus-visible) {
+    outline: 1.5px dashed var(--ink);
+    outline-offset: 0;
+  }
+}
+
+/* ---------- The menu's own items ---------- */
+
+.dr-orbit-menu .dr-menu__group {
+  margin: 0;
+}
+
+/* The two pills sit apart; a crowd's names and the person's actions run on as any menu's do. */
+.dr-orbit-menu .dr-orbit-menu__more {
+  margin-top: 8px;
+}
+
+.dr-orbit-menu .dr-menu__title {
+  padding-bottom: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dr-orbit-menu .dr-menu__group > .dr-menu__title {
+  margin-bottom: 6px;
+}
+
+/* The main action: the Floor's own avocado, with the ink edge that carries it on cream. */
+.dr-orbit-menu .dr-orbit-menu__floor {
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--avocado);
+  color: var(--on-avocado);
+  font: 700 16px/1.25 var(--font-body);
+  white-space: nowrap;
+}
+
+.dr-orbit-menu .dr-orbit-menu__more {
+  justify-content: center;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.dr-orbit-menu .dr-orbit-menu__more[data-highlighted] {
+  background: var(--raised);
+}
+
+/* A focus ring round a pill, outside it: inside, mustard would be lost on the avocado. */
+.dr-orbit-menu[data-modality="keyboard"]
+  :is(.dr-orbit-menu__floor, .dr-orbit-menu__more)[data-highlighted],
+.dr-orbit-menu :is(.dr-orbit-menu__floor, .dr-orbit-menu__more):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dr-orbit-menu__row {
+  display: contents;
+}
+
+.dr-orbit-menu__person .dr-electron {
+  flex: 1;
+  min-width: 0;
+}
+
+.dr-orbit-menu__has {
+  flex: none;
+  color: var(--muted);
+  font: 600 12px/1.2 var(--font-body);
+}
+
+/* A big crowd's list scrolls rather than reach up the page toward the Prompt. */
+.dr-menu.dr-orbit-menu--crowd[data-presentation="popover"] {
+  max-height: min(var(--available-height, 320px), 320px);
+}
+
+/* ---------- Back, in a sheet ---------- */
+
+.dr-orbit-menu__back {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-orbit-menu__back .dr-arrow {
+  rotate: -90deg;
+}
+
+/* A submenu takes the level's place in a sheet, with its opened row left on top: that row
+   reads, and works, as Back. */
+.dr-orbit-menu[data-presentation="sheet"] [data-slot="menu-trigger"][data-open] {
+  justify-content: flex-start;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: 500 15px/1.25 var(--font-body);
+}
+
+/* The level inside a sheet is part of it, not a card on top. */
+.dr-menu.dr-orbit-menu__sub[data-presentation="sheet"] {
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dr-orbit-menu[data-presentation="sheet"] .dr-menu__item[data-open]:not(:focus-visible) {
+  outline: none;
+}
+
+.dr-orbit-menu[data-presentation="sheet"] [data-open] > .dr-orbit-menu__back {
+  display: inline-flex;
+}
+
+.dr-orbit-menu[data-presentation="sheet"] [data-open] > .dr-orbit-menu__row {
+  display: none;
+}
+
+/* One Back at a time: More…'s, once a crowd's person has opened it. */
+.dr-orbit-menu[data-presentation="sheet"]
+  .dr-orbit-menu__person[data-open]:has(+ .dr-menu [data-slot="menu-trigger"][data-open]) {
+  display: none;
+}
+
+/* ---------- The orbit: a lone electron's actions, wider than a phone ---------- */
+
+/* A see-through box round the electron, whose centre is at --cx, --cy: only the pills take the
+   pointer. `--ring` is the dashed ring's radius. */
+.dr-menu.dr-orbit-menu--orbit {
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  /* The popover element's own border, which a see-through box mustn't keep. */
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* UI SDK shifts a popup to keep it on screen, which would carry the ring off its electron:
+   the box is centred on the electron instead, wherever that takes it, and `--nudge-x/y` bring
+   the pills back on screen. !important beats its inline placement, in pixels or anchored.
+   This leans on how UI SDK places popups: re-check it on every UI SDK upgrade. */
+.dr-targets__anchor {
+  position: absolute;
+  inset: 0;
+}
+
+@supports (anchor-name: --a) {
+  .dr-targets__target.is-anchor > .dr-targets__anchor {
+    anchor-name: --dr-orbit;
+  }
+
+  .dr-menu.dr-orbit-menu--orbit {
+    position-anchor: --dr-orbit !important;
+    inset: calc(anchor(center) - var(--cy)) auto auto calc(anchor(center) - var(--cx)) !important;
+    margin: 0 !important;
+    position-try-fallbacks: none !important;
+  }
+}
+
+.dr-menu.dr-orbit-menu--orbit::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--cy) - var(--ring));
+  left: calc(var(--cx) - var(--ring));
+  box-sizing: border-box;
+  width: calc(2 * var(--ring));
+  height: calc(2 * var(--ring));
+  border: 2px dashed var(--ink);
+  border-radius: 50%;
+}
+
+.dr-menu.dr-orbit-menu--orbit > .dr-menu__group {
+  display: contents;
+}
+
+/* The name, on the ring's top, like the open orbit's name pills. */
+.dr-menu.dr-orbit-menu--orbit > .dr-menu__group > .dr-menu__title {
+  position: absolute;
+  top: calc(var(--cy) - var(--ring));
+  left: var(--cx);
+  box-sizing: border-box;
+  max-width: 140px;
+  margin: 0;
+  padding: 1px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font: 600 13px/20px var(--font-body);
+  transform: translate(-50%, -50%);
+}
+
+.dr-menu.dr-orbit-menu--orbit > .dr-menu__group > :is(.dr-orbit-menu__floor, .dr-orbit-menu__more) {
+  position: absolute;
+  min-height: 44px;
+  margin: 0;
+  font-size: 15px;
+  box-shadow: var(--lift);
+  pointer-events: auto;
+  translate: var(--nudge-x) var(--nudge-y);
+}
+
+/* The pill under the pointer or the arrows rises, as a button does: the Floor's keeps its fill. */
+.dr-menu.dr-orbit-menu--orbit
+  > .dr-menu__group
+  > :is(.dr-orbit-menu__floor, .dr-orbit-menu__more)[data-highlighted] {
+  translate: var(--nudge-x) calc(var(--nudge-y) - 1px);
+}
+
+/* Beside: the pills sit on the ring, 24° above and 44° below that side. */
+.dr-menu.dr-orbit-menu--right > .dr-menu__group > .dr-orbit-menu__floor {
+  top: calc(var(--cy) - var(--ring) * 0.407 - 22px);
+  left: calc(var(--cx) + var(--ring) * 0.914 - 18px);
+}
+
+.dr-menu.dr-orbit-menu--right > .dr-menu__group > .dr-orbit-menu__more {
+  top: calc(var(--cy) + var(--ring) * 0.695 - 22px);
+  left: calc(var(--cx) + var(--ring) * 0.719 - 18px);
+}
+
+.dr-menu.dr-orbit-menu--left > .dr-menu__group > .dr-orbit-menu__floor {
+  top: calc(var(--cy) - var(--ring) * 0.407 - 22px);
+  right: calc(100% - var(--cx) + var(--ring) * 0.914 - 18px);
+}
+
+.dr-menu.dr-orbit-menu--left > .dr-menu__group > .dr-orbit-menu__more {
+  top: calc(var(--cy) + var(--ring) * 0.695 - 22px);
+  right: calc(100% - var(--cx) + var(--ring) * 0.719 - 18px);
+}
+
+/* Below: stacked under the ring. */
+.dr-menu.dr-orbit-menu--bottom
+  > .dr-menu__group
+  > :is(.dr-orbit-menu__floor, .dr-orbit-menu__more) {
+  right: 0;
+  left: 0;
+  width: max-content;
+  margin-inline: auto;
+}
+
+.dr-menu.dr-orbit-menu--bottom > .dr-menu__group > .dr-orbit-menu__floor {
+  top: calc(var(--cy) + var(--ring) - 14px);
+}
+
+.dr-menu.dr-orbit-menu--bottom > .dr-menu__group > .dr-orbit-menu__more {
+  top: calc(var(--cy) + var(--ring) + 38px);
+}
+
+/* Only the Floor to take back: one pill, level with the electron when it's beside it. The
+   drawing already names its Center and Chair, so the name is for screen readers only. */
+.dr-menu.dr-orbit-menu--orbit.dr-orbit-menu--one > .dr-menu__group > .dr-menu__title {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+.dr-menu.dr-orbit-menu--one.dr-orbit-menu--right > .dr-menu__group > .dr-orbit-menu__floor {
+  top: calc(var(--cy) - 22px);
+  left: calc(var(--cx) + var(--ring) - 6px);
+}
+
+.dr-menu.dr-orbit-menu--one.dr-orbit-menu--left > .dr-menu__group > .dr-orbit-menu__floor {
+  top: calc(var(--cy) - 22px);
+  right: calc(100% - var(--cx) + var(--ring) - 6px);
+}
+
+.dr-orbit-menu__sub {
+  pointer-events: auto;
+}
+
+/* ---------- Rename, beside the electron ---------- */
+
+.dr-menu.dr-rename {
+  width: min(320px, calc(100vw - 32px));
+  padding: var(--space-3);
+}
+
+.dr-menu.dr-rename[data-presentation="sheet"] {
+  width: 100%;
+}
+
+.dr-rename__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dr-rename__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

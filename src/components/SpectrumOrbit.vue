@@ -32,11 +32,12 @@ import {
   markAway,
 } from "../lib/orbit";
 import { useDrawsRings, useRowMarks } from "../lib/floorRings";
-import { useDiagram } from "../lib/useDiagram";
+import { pct, useDiagram } from "../lib/useDiagram";
 import type { Mood } from "../room/mood";
 import { nearestNotch, SPECTRUM_NOTCHES } from "../room/spectrum";
 import PeopleCluster from "./PeopleCluster.vue";
 import AtomElectron from "./AtomElectron.vue";
+import StageTargets from "./StageTargets.vue";
 
 const props = defineProps<{
   people: { personId: string; nickname: string; position: number }[];
@@ -81,7 +82,7 @@ const BURST = Array.from({ length: 8 }, (_, i) => {
 const BUTTON_MAX = 96;
 
 // Text sized apart from the drawing, so it never renders below 12px (design/diagramText.ts).
-const { vars, unit } = useDiagram(BOX.width, () => props.youId);
+const { vars, unit, scale } = useDiagram(BOX.width, () => props.youId);
 
 const yourNotch = computed(() =>
   props.youId !== null && props.yourPosition !== null ? nearestNotch(props.yourPosition) : null,
@@ -181,11 +182,29 @@ const summary = computed(() =>
 );
 const listed = computed(() => orbits.value.find((orbit) => orbit.fallback) ?? null);
 
+/** Where the Host's orbit menu can be tapped: each electron, and everyone behind a "+N". */
+const seats = computed(() =>
+  orbits.value.flatMap((orbit) => {
+    const group = `notch-${orbit.index}`;
+    const hub = orbit.point;
+    const at = orbit.electrons.map((e) => ({
+      group,
+      hub,
+      x: e.x,
+      y: e.y,
+      radius: ELECTRON_RADIUS,
+      people: [e.person],
+    }));
+    if (!orbit.extra) return at;
+    const rest = orbit.people.slice(orbit.electrons.length);
+    return [...at, { group, hub, ...orbit.extra, radius: ELECTRON_RADIUS, people: rest }];
+  }),
+);
+
 // The orbits ring the people they seat; a holder bundled into a "+N" keeps the ring in the list.
 useDrawsRings(() => orbits.value.flatMap((orbit) => orbit.electrons.map((e) => e.person.personId)));
 const rowMarks = useRowMarks(() => props.marks);
 
-const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
 const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree" : "surface");
 </script>
 
@@ -355,6 +374,9 @@ const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree
           }"
         />
       </ToggleGroup>
+
+      <!-- Only once positions are out, so the menu can't give one away -->
+      <StageTargets v-if="revealed" :seats="seats" :box="BOX" :scale="scale" />
     </div>
 
     <!-- Your position, right under the orbit it moves you on -->

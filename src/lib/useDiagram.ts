@@ -14,6 +14,9 @@ import {
 import { diagramTextVars, textUnit } from "../design/diagramText";
 import { useMeasured } from "./useMeasured";
 
+/** A drawing coordinate as a percentage of `of`, to lay HTML over the drawing. */
+export const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
+
 const DIAGRAM_UNIT: InjectionKey<ComputedRef<number>> = Symbol("diagram text unit");
 
 export function useDiagram(viewWidth: number, youId: () => string | null | undefined) {
@@ -25,6 +28,8 @@ export function useDiagram(viewWidth: number, youId: () => string | null | undef
   provide(DIAGRAM_UNIT, unit);
 
   return {
+    /** CSS px one drawing unit renders at; its width at 390 until measured. */
+    scale: computed(() => (width.value > 0 ? width.value / viewWidth : 1 / unit.value)),
     /** Drawing units per CSS px of text: scale a mark that holds text by this. */
     unit,
     /** Custom properties for the diagram's root: --dr-text-unit and --dr-text-<kind>. */

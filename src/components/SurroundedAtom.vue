@@ -14,12 +14,13 @@ import { BADGE_MIN_SIZE } from "../design/shapes";
 import type { FloorMarks } from "../lib/electron";
 import { useDrawsRings } from "../lib/floorRings";
 import { pillName } from "../lib/orbit";
-import { useDiagram } from "../lib/useDiagram";
+import { pct, useDiagram } from "../lib/useDiagram";
 import { useTimer } from "../lib/useTimer";
 import type { Mood } from "../room/mood";
 import type { SurroundedView } from "../room/surrounded";
 import AtomElectron from "./AtomElectron.vue";
 import ShapeGlyph from "./ShapeGlyph.vue";
+import StageTargets from "./StageTargets.vue";
 
 const props = defineProps<{
   surrounded: SurroundedView;
@@ -51,8 +52,7 @@ const LABELS = {
   clock: { x: CENTER.x + 12, y: (BOND.from + BOND.to) / 2 },
 };
 
-const { unit, vars, isYou } = useDiagram(VIEW.width, () => props.youId);
-const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
+const { unit, scale, vars, isYou } = useDiagram(VIEW.width, () => props.youId);
 
 const chair = computed(() => props.surrounded.chair);
 const waiting = computed(() =>
@@ -72,7 +72,40 @@ const shell = computed(() => {
   return {
     electrons: seating.seats.map((seat, i) => ({ ...seat, person: waiting.value[i] })),
     extra: seating.extra ? { ...seating.extra, overflow: seating.overflow } : null,
+    rest: waiting.value.slice(seating.seats.length),
   };
+});
+
+/**
+ * Where the Host's orbit menu can be tapped. The Center and the Chair only give the Floor
+ * back: an Exchange's own rules decide who speaks.
+ */
+const seats = computed(() => {
+  const held = (group: string, x: number, y: number, radius: number) => ({
+    group,
+    x,
+    y,
+    radius,
+    hub: CENTER,
+  });
+  const { center } = props.surrounded;
+  const { electrons, extra, rest } = shell.value;
+  return [
+    ...(center
+      ? [{ ...held("center", CENTER.x, CENTER.y, NUCLEUS), people: [center], floorOnly: true }]
+      : []),
+    ...(chair.value
+      ? [
+          {
+            ...held("chair", CHAIR.x, CHAIR.y, R),
+            people: [chair.value.challenger],
+            floorOnly: true,
+          },
+        ]
+      : []),
+    ...electrons.map((e) => ({ ...held("shell", e.x, e.y, R), people: [e.person] })),
+    ...(extra ? [{ ...held("shell", extra.x, extra.y, R), people: rest }] : []),
+  ];
 });
 
 // Everyone drawn here carries their own Floor ring, the Center and the Chair included.
@@ -258,5 +291,6 @@ const summary = computed(() => {
       >{{ timer.digits.value }}</span
     >
     <span class="sr-only" aria-live="polite">{{ timer.announcement.value }}</span>
+    <StageTargets :seats="seats" :box="VIEW" :scale="scale" />
   </div>
 </template>

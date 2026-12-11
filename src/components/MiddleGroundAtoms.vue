@@ -13,12 +13,13 @@ import { SHAPES } from "../design/shapes";
 import { awayFrom, bowlRows, seatsInRows, seatsOnOrbit } from "../lib/atoms";
 import type { FloorMarks } from "../lib/electron";
 import { useDrawsRings, useRowMarks } from "../lib/floorRings";
-import { useDiagram } from "../lib/useDiagram";
+import { pct, useDiagram } from "../lib/useDiagram";
 import type { MiddleGroundPersonView, MiddleGroundView } from "../room/middle-ground";
 import type { Mood } from "../room/mood";
 import AtomElectron from "./AtomElectron.vue";
 import CheckGlyph from "./CheckGlyph.vue";
 import PeopleCluster from "./PeopleCluster.vue";
+import StageTargets from "./StageTargets.vue";
 
 const props = defineProps<{
   middle: MiddleGroundView;
@@ -72,7 +73,7 @@ const BURST = Array.from({ length: 12 }, (_, i) => {
 });
 const FILLS = ["disagree", "agree"] as const;
 
-const { vars, isYou } = useDiagram(VIEW.width, () => props.youId);
+const { vars, scale, isYou } = useDiagram(VIEW.width, () => props.youId);
 
 const placed = computed(() => props.middle.people.filter((p) => p.side !== null));
 const onSide = (side: 0 | 1) => placed.value.filter((p) => p.side === side && p.inMiddle !== true);
@@ -96,6 +97,7 @@ const atoms = computed(() =>
       fill: FILLS[side],
       electrons: seating.seats.map((seat, i) => ({ ...seat, person: people[i] })),
       extra: seating.extra ? { ...seating.extra, overflow: seating.overflow } : null,
+      rest: people.slice(seating.seats.length),
     };
   }),
 );
@@ -107,7 +109,21 @@ const bowl = computed(() => {
   return {
     electrons: seating.seats.map((seat, i) => ({ ...seat, person: people[i] })),
     extra: seating.extra ? { ...seating.extra, overflow: seating.overflow } : null,
+    rest: people.slice(seating.seats.length),
   };
+});
+
+/** Where the Host's orbit menu can be tapped: each electron, and everyone behind a "+N". */
+const seats = computed(() => {
+  const clustered = [
+    ...atoms.value.map((atom) => ({ group: `side-${atom.side}`, hub: atom.center, ...atom })),
+    { group: "middle", hub: { x: BOWL.x, y: BOWL.y + BOWL.radius / 2 }, ...bowl.value },
+  ];
+  return clustered.flatMap(({ group, hub, electrons, extra, rest }) => {
+    const seat = (at: { x: number; y: number }) => ({ group, hub, x: at.x, y: at.y, radius: R });
+    const at = electrons.map((e) => ({ ...seat(e), people: [e.person] }));
+    return extra ? [...at, { ...seat(extra), people: rest }] : at;
+  });
 });
 
 const hidden = computed(() => props.middle.step === "choosing" && !props.middle.choicesVisible);
@@ -214,8 +230,6 @@ watch(
   },
 );
 onUnmounted(() => clearTimeout(burstTimer));
-
-const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
 </script>
 
 <template>
@@ -350,6 +364,9 @@ const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
           }"
         />
       </ToggleGroup>
+
+      <!-- Only once choices are out, so the menu can't give one away -->
+      <StageTargets v-if="middle.step === 'revealed'" :seats="seats" :box="VIEW" :scale="scale" />
     </div>
 
     <!-- Where the Prompt stands, straight under the drawing: the count, or the reveal's headline -->
