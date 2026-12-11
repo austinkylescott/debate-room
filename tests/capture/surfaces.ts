@@ -884,6 +884,43 @@ const extra: Surface[] = [
     },
   },
   {
+    // The Host's view of a revealed Middle Ground (#88): three people on each Side and two in
+    // the bowl, each one tappable.
+    id: "44-middle-ground-revealed-host",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const people = await join(room, [
+        "Ada",
+        "Linus",
+        "Grace",
+        "Theo",
+        "Kiki",
+        "Dev",
+        "Sam",
+        "Margaret",
+      ]);
+      await startRound(room, { format: "middle-ground" });
+      for (const [i, bot] of people.entries()) {
+        const side = i < 4 ? 0 : 1;
+        await bot.act({ type: "pick-side", side }, (v) =>
+          Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.side === side),
+        );
+      }
+      for (const [i, bot] of people.slice(0, -1).entries()) {
+        await bot.act({ type: "choose-middle", stepIn: i === 1 || i === 4 }, (v) =>
+          Boolean(
+            v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.inMiddle !== null,
+          ),
+        );
+      }
+      await room.host.act({ type: "reveal-positions" }, (v) =>
+        Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.step === "revealed"),
+      );
+      await openRoom(page, room, "host");
+      return room;
+    },
+  },
+  {
     id: "43-middle-ground-spectator",
     async open(page, baseURL) {
       const room = await createRoom(baseURL, { hostNickname: "Robin" });
