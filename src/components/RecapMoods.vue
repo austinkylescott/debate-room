@@ -2,23 +2,24 @@
 // One Prompt's Moods in the Recap, inline: only the Moods people picked, most first (the
 // Check-in tally once it has closed), who felt what in order, and any Mood that came right
 // before someone changed where they stood (which tells that move: RecapPanel leaves it out).
-// Your own lines carry the you star.
+// Your own lines carry the you star. Spectators' Moods are tallied on a line of their own.
 import { computed } from "vue";
-import { moodLine, moodOf, promptMoods } from "../lib/recapCopy";
+import { moodLine, moodOf, promptMoods, spectatorTally } from "../lib/recapCopy";
 import type { RecapPrompt } from "../room/recap";
 import YouMark from "./YouMark.vue";
 
 const props = defineProps<{ prompt: RecapPrompt; youId?: string }>();
 
 const tally = computed(() => promptMoods(props.prompt));
+const spectators = computed(() => spectatorTally(props.prompt));
 const moods = computed(() => props.prompt.moods);
 const noMood = computed(() => moods.value.checkIn?.tally.noMood ?? 0);
 const yours = (personId: string) => !!props.youId && personId === props.youId;
 </script>
 
 <template>
-  <div v-if="tally.length > 0 || noMood > 0" class="dr-recap-moods">
-    <p class="dr-recap-moods__tally">
+  <div v-if="tally.length > 0 || noMood > 0 || spectators.length > 0" class="dr-recap-moods">
+    <p v-if="tally.length > 0 || noMood > 0" class="dr-recap-moods__tally">
       <span class="dr-recap-moods__key">{{ moods.checkIn ? "Check-in" : "Moods" }}</span>
       <span v-for="entry in tally" :key="entry.mood" class="dr-recap-moods__mood">
         <span role="img" :aria-label="moodOf(entry.mood).label">{{
@@ -49,5 +50,14 @@ const yours = (personId: string) => !!props.youId && personId === props.youId;
         <YouMark v-if="yours(link.personId)" />{{ link.nickname }} {{ moodLine(link) }}
       </li>
     </ul>
+    <p v-if="spectators.length > 0" class="dr-recap-moods__tally dr-recap-moods__spectators">
+      <span class="dr-recap-moods__key">Spectators</span>
+      <span v-for="entry in spectators" :key="entry.mood" class="dr-recap-moods__mood">
+        <span role="img" :aria-label="moodOf(entry.mood).label">{{
+          moodOf(entry.mood).emoji
+        }}</span>
+        {{ entry.count }}
+      </span>
+    </p>
   </div>
 </template>

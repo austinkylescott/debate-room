@@ -17,6 +17,7 @@ import {
   promptMoods,
   revealed,
   sideMove,
+  spectatorTally,
   spectrumMoves,
   standoutReason,
 } from "./recapCopy";
@@ -112,8 +113,11 @@ function promptLines(prompt: RecapPrompt): string[] {
 
   for (const link of prompt.moods.links) say(`${link.nickname} ${moodLine(link)}`);
   const moods = promptMoods(prompt);
-  if (moods.length > 0) {
-    say(`Moods: ${moods.map((m) => `${moodOf(m.mood).emoji} ${m.count}`).join(" · ")}`);
-  }
+  if (moods.length > 0) say(`Moods: ${tallyText(moods)}`);
+  const spectators = spectatorTally(prompt);
+  if (spectators.length > 0) say(`Spectators' Moods: ${tallyText(spectators)}`);
   return lines;
 }
+
+const tallyText = (moods: ReturnType<typeof promptMoods>) =>
+  moods.map((m) => `${moodOf(m.mood).emoji} ${m.count}`).join(" · ");

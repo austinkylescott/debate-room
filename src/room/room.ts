@@ -58,6 +58,7 @@ import {
   type RoundOutcome,
   type RoundPeople,
   type RoundRejectionCode,
+  setSpectatorMood,
   stageView,
   startRound,
   type StageView,
@@ -554,7 +555,11 @@ export function viewFor(state: RoomState, viewer: Actor): View {
         : null,
     stage:
       inRoom && state.round
-        ? stageView(state.round, { personId: you.personId, runsRoom }, roundPeople(state))
+        ? stageView(
+            state.round,
+            { personId: you.personId, runsRoom, spectator: you.role === "spectator" },
+            roundPeople(state),
+          )
         : null,
     nextRoundId: runsRoom ? (nextRound(state.lineup, state.playedRoundIds)?.id ?? null) : null,
     upNext: inRoom && state.phase === "live" && !state.round ? upNext(state) : null,
@@ -699,6 +704,7 @@ export function upgradeState(stored: RoomState, now: number): RoomState {
       ? {
           ...stored.round,
           moods: stored.round.moods ?? startPromptMoods(),
+          spectatorMoods: stored.round.spectatorMoods ?? {},
           sittingOut: stored.round.sittingOut ?? [],
         }
       : null,
@@ -1127,9 +1133,15 @@ function playCurrentRound(
 ): ApplyResult {
   const you = identify(state, actor);
   if (!("personId" in you)) return rejected(state, NOT_IN_ROOM);
-  // Spectators watch: they never place themselves, take the chair, vote or set a Mood.
-  if (you.role === "spectator") return rejected(state, SPECTATORS_WATCH);
+  // Spectators watch: they never place themselves, take the chair or vote. They can set a
+  // Mood, which the Round keeps apart from the Moods of people Playing.
+  if (you.role === "spectator" && intent.type !== "set-mood") {
+    return rejected(state, SPECTATORS_WATCH);
+  }
   if (!state.round) return rejected(state, NO_ROUND);
+  if (you.role === "spectator" && intent.type === "set-mood") {
+    return withRound(state, setSpectatorMood(state.round, you.personId, intent.mood), now);
+  }
   return withRound(
     state,
     playRound(state.round, intent, you.personId, roundPeople(state), now),

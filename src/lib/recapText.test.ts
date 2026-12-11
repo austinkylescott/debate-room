@@ -94,3 +94,21 @@ describe("the saved Recap", () => {
     ]);
   });
 });
+
+describe("Spectators' Moods in the saved Recap", () => {
+  it("gets a line of its own, apart from the Moods of people Playing", () => {
+    const watched: RecapEvent[] = [
+      ...night.slice(0, -2),
+      {
+        at: 40,
+        type: "spectator-moods",
+        roundId: "r1",
+        promptId: "p1",
+        moods: { c: "sad", d: "angry", e: "sad" },
+      },
+      ...night.slice(-2),
+    ];
+    const text = recapText(summarizeRecap(watched, 60), "December 3, 2026");
+    expect(text).toContain("    Moods: 😂 2 · ❤️ 1\n    Spectators' Moods: 😢 2 · 😠 1");
+  });
+});

@@ -168,6 +168,17 @@ export function promptMoods(prompt: RecapPrompt): { mood: Mood; count: number }[
       for (const change of timeline.changes)
         counts.set(change.mood, (counts.get(change.mood) ?? 0) + 1);
   }
+  return ranked(counts);
+}
+
+/** The Spectators' Moods on a Prompt, tallied apart from `promptMoods`, most first. */
+export function spectatorTally(prompt: RecapPrompt): { mood: Mood; count: number }[] {
+  const counts = new Map<Mood, number>();
+  for (const { mood } of prompt.spectatorMoods) counts.set(mood, (counts.get(mood) ?? 0) + 1);
+  return ranked(counts);
+}
+
+function ranked(counts: Map<Mood, number>): { mood: Mood; count: number }[] {
   return MOODS.map((m) => ({ mood: m.id, count: counts.get(m.id) ?? 0 }))
     .filter((entry) => entry.count > 0)
     .sort((a, b) => b.count - a.count);

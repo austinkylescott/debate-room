@@ -282,6 +282,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Spectators' Moods, under those of people Playing: dashed outlines, as on their electrons. */
+.dr-recap-moods__tally + .dr-recap-moods__spectators,
+.dr-recap-moods__spectators:not(:first-child) {
+  margin-top: var(--space-2);
+}
+
+.dr-recap-moods__spectators .dr-recap-moods__mood {
+  border: 1px dashed var(--muted);
+  background: transparent;
+  box-shadow: none;
+}
+
 .dr-recap-moods__change {
   display: inline-flex;
   align-items: baseline;

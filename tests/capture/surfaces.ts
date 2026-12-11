@@ -679,6 +679,37 @@ const extra: Surface[] = [
     },
   },
   {
+    // The Recap after a Prompt that two Spectators set a Mood on (#143): their own
+    // "Spectators" line, apart from the Moods of the people Playing.
+    id: "73-ended-recap-spectator-moods",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus"]);
+      const [margaret, theo] = await join(room, ["Margaret", "Theo"], "spectator");
+      await startRound(room, { format: "spectrum" }, { prompts: ["Pineapple belongs on pizza"] });
+      for (const [bot, mood] of [
+        [margaret, "surprised"],
+        [theo, "amused"],
+      ] as const) {
+        await bot.act({ type: "set-mood", mood }, (v) => v.stage?.spectator?.mood === mood);
+      }
+      ada.send({ type: "lock-in", position: 20 });
+      linus.send({ type: "lock-in", position: 80 });
+      await room.host.until(
+        (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+        "reveal",
+      );
+      await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+      ada.send({ type: "set-mood", mood: "amused" });
+      linus.send({ type: "set-mood", mood: "thinking" });
+      await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
+      await room.host.act({ type: "end-room" }, (v) => v.phase === "ended");
+      await openAs(page, room, margaret.token);
+      await expect(page.getByText("Spectators", { exact: true })).toBeVisible();
+      return room;
+    },
+  },
+  {
     id: "24-waiting-room-co-host",
     async open(page, baseURL) {
       const { room, ada } = await coHostRoom(baseURL);
@@ -768,6 +799,27 @@ const extra: Surface[] = [
       );
       void linus;
       await openRoom(page, room, margaret);
+      return room;
+    },
+  },
+  {
+    // A Spectator who has picked a Mood (#143): the row under the line saying it's for the
+    // Recap, with theirs pressed.
+    id: "36b-spectrum-spectator-mood-picked",
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      await join(room, ["Ada", "Linus"]);
+      const [margaret] = await join(room, ["Margaret"], "spectator");
+      await startRound(room, { format: "spectrum" });
+      await margaret.act(
+        { type: "set-mood", mood: "thinking" },
+        (v) => v.stage?.spectator?.mood === "thinking",
+      );
+      await openRoom(page, room, margaret);
+      await expect(page.getByRole("button", { name: "Thinking" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
       return room;
     },
   },
