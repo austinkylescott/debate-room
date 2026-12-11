@@ -72,10 +72,16 @@ button.dr-mood[aria-disabled="true"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .dr-spectator-mood > p {
   margin: 0;
+}
+
+/* After the Prompt, the line that replaces the row keeps clear of the Check-in card. */
+.dr-spectator-kept {
+  margin: var(--space-3) 0 0;
 }
 
 .dr-mood-inline {

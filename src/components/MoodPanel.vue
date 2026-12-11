@@ -87,7 +87,7 @@ function pick(mood: Mood) {
     </p>
     <MoodPicker :mood="spectator.mood" :aria-describedby="noteId" @pick="pick" />
   </div>
-  <p v-else-if="spectatorMood" class="muted">
+  <p v-else-if="spectatorMood" class="muted dr-spectator-kept">
     Your Mood for that Prompt, {{ spectatorMood.emoji }} {{ spectatorMood.label }}, is in the Recap.
   </p>
 
