@@ -14,6 +14,9 @@ import {
 import { diagramTextVars, textUnit } from "../design/diagramText";
 import { useMeasured } from "./useMeasured";
 
+/** A drawing coordinate as a percentage of `of`, to lay HTML over the drawing. */
+export const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
+
 const DIAGRAM_UNIT: InjectionKey<ComputedRef<number>> = Symbol("diagram text unit");
 
 export function useDiagram(viewWidth: number, youId: () => string | null | undefined) {

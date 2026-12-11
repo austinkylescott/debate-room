@@ -3,7 +3,8 @@
 import { ask } from "./ask";
 import type { WaitingRoomPerson } from "../room/room";
 
-/** Make or revoke Co-Host: the Host only, and never for the Host. Spectators can't be Co-Hosts. */
+/** Make or revoke Co-Host: the Host only, never for the Host. Spectators can't be one: whoever
+ * lists them leaves these items out (PersonMenuItems' `canBeCoHosts`). */
 export const canCoHost = (person: WaitingRoomPerson, isHost: boolean) => isHost && !person.isHost;
 
 /** Only the Host removes a Co-Host; nobody removes the Host. */

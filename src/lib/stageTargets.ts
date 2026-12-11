@@ -23,6 +23,13 @@ export interface TargetSeat {
   people: TargetPerson[];
   /** Surrounded's Center and Chair: only the Floor can be taken back from them. */
   floorOnly?: boolean;
+  /** What it goes round (a nucleus, a notch), which its menu would rather not cover. */
+  hub?: Point;
+}
+
+export interface Point {
+  x: number;
+  y: number;
 }
 
 export interface Target {
@@ -36,6 +43,8 @@ export interface Target {
   radius: number;
   people: TargetPerson[];
   floorOnly: boolean;
+  /** The orbit's own centre; the target's where there is none. */
+  hub: Point;
 }
 
 /** `scale` is how many CSS px one drawing unit renders at. */
@@ -77,8 +86,29 @@ export function stageTargets(seats: readonly TargetSeat[], scale: number): Targe
       radius: Math.max(...crowd.map((s) => s.radius)),
       people,
       floorOnly: crowd.every((s) => s.floorOnly),
+      hub: crowd[0]!.hub ?? { x: crowd[0]!.x, y: crowd[0]!.y },
     };
   });
+}
+
+/** Which side of a target its menu opens on. */
+export type Face = "left" | "right" | "bottom";
+
+/**
+ * The side to try first for a lone electron is away from what it goes round, and for a crowd
+ * away from the drawing's middle, so its card is beside the cluster rather than over it. Then
+ * below, then toward the middle: the first that `fits`.
+ */
+export function menuFace(target: Target, middle: number, fits: (face: Face) => boolean): Face {
+  const inward = target.x > middle ? "left" : "right";
+  const dx = target.x - target.hub.x;
+  const dy = target.y - target.hub.y;
+  let outward: Face = inward;
+  if (target.people.length > 1) outward = target.x < middle ? "left" : "right";
+  else if (dy > Math.abs(dx)) outward = "bottom";
+  else if (Math.abs(dx) >= 1) outward = dx < 0 ? "left" : "right";
+  const order: Face[] = [outward, "bottom", inward];
+  return order.find(fits) ?? inward;
 }
 
 const LIST = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { actionsName, stageTargets, TARGET_SIZE, type TargetSeat } from "./stageTargets";
+import { actionsName, menuFace, stageTargets, TARGET_SIZE, type TargetSeat } from "./stageTargets";
 
 const person = (id: string) => ({ personId: id, nickname: id.toUpperCase() });
 const seat = (id: string, x: number, y: number, more: Partial<TargetSeat> = {}): TargetSeat => ({
@@ -62,5 +62,36 @@ describe("the Stage's tap targets", () => {
     expect(actionsName([person("ada")])).toBe("ADA, actions");
     expect(actionsName([person("ada"), person("linus")])).toBe("ADA and LINUS, actions");
     expect(actionsName([person("a"), person("b"), person("c")])).toBe("A, B and C, actions");
+  });
+});
+
+describe("which side of a target its menu opens on", () => {
+  const MIDDLE = 200;
+  const at = (x: number, y: number, hub: { x: number; y: number }, scale = 1) =>
+    stageTargets([seat("a", x, y, { hub })], scale)[0]!;
+  const always = () => true;
+
+  it("goes away from what a lone electron goes round", () => {
+    expect(menuFace(at(50, 100, { x: 90, y: 100 }), MIDDLE, always)).toBe("left");
+    expect(menuFace(at(130, 100, { x: 90, y: 100 }), MIDDLE, always)).toBe("right");
+    expect(menuFace(at(95, 140, { x: 90, y: 100 }), MIDDLE, always)).toBe("bottom");
+  });
+
+  it("goes toward the middle with nothing to go away from", () => {
+    expect(menuFace(at(90, 100, { x: 90, y: 100 }), MIDDLE, always)).toBe("right");
+    expect(menuFace(at(300, 100, { x: 300, y: 100 }), MIDDLE, always)).toBe("left");
+  });
+
+  it("falls back to below, then toward the middle, when there's no room", () => {
+    const edge = at(20, 100, { x: 60, y: 100 });
+    expect(menuFace(edge, MIDDLE, (face) => face !== "left")).toBe("bottom");
+    expect(menuFace(edge, MIDDLE, (face) => face === "right")).toBe("right");
+    expect(menuFace(edge, MIDDLE, () => false)).toBe("right");
+  });
+
+  it("opens a crowd's list beside the cluster, away from the middle", () => {
+    const crowd = (x: number) => stageTargets([seat("a", x, 100), seat("b", x + 10, 100)], 1)[0]!;
+    expect(menuFace(crowd(60), MIDDLE, always)).toBe("left");
+    expect(menuFace(crowd(300), MIDDLE, always)).toBe("right");
   });
 });

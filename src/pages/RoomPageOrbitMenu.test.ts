@@ -164,10 +164,23 @@ const targetNames = () => targets().map((t) => t.getAttribute("aria-label"));
 const target = (name: string) =>
   document.querySelector<HTMLButtonElement>(`button[aria-label="${name}, actions"]`)!;
 
+/** The open menu and its open submenus, outermost first. */
 const menus = () => [...document.querySelectorAll<HTMLElement>('[role="menu"][data-open]')];
-const items = () => [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]')];
-const labels = () => items().map((i) => i.textContent!.replace(/\s+/g, " ").trim());
-const item = (label: string) => items().find((i) => i.textContent!.trim() === label)!;
+/** The items of the deepest open menu: not those of the levels under it. */
+const items = () => {
+  const menu = menus().at(-1);
+  return [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])].filter(
+    (i) => i.closest('[role="menu"]') === menu,
+  );
+};
+/** What an item reads as: a sheet's opened row reads as Back, not as itself. */
+const reads = (i: Element) =>
+  (i.querySelector(".dr-orbit-menu__row") ?? i).textContent!.replace(/\s+/g, " ").trim();
+const labels = () => items().map(reads);
+const item = (label: string) => items().find((i) => reads(i) === label)!;
+/** The row a sheet's submenu leaves on top: pressing it goes back. */
+const backRow = () =>
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"][data-open]')].at(-1)!;
 
 async function tap(name: string) {
   target(name).focus();
@@ -307,7 +320,7 @@ describe("a person's other actions, behind More…", () => {
     await open(state, host);
     await tap("Ada");
     await choose("More…");
-    expect(labels()).toEqual(["Back", "Rename…", "Make Co-Host", "Remove from Room"]);
+    expect(labels()).toEqual(["Rename…", "Make Co-Host", "Remove from Room"]);
     answer = false;
     await choose("Remove from Room");
     expect(asked.map((q) => q.title)).toEqual(["Remove Ada?"]);
@@ -328,7 +341,7 @@ describe("a person's other actions, behind More…", () => {
     await open(state, grace);
     await tap("Ada");
     await choose("More…");
-    expect(labels()).toEqual(["Back", "Rename…", "Remove from Room"]);
+    expect(labels()).toEqual(["Rename…", "Remove from Room"]);
   });
 
   it("makes someone a Co-Host", async () => {
@@ -373,25 +386,23 @@ describe("a person's other actions, behind More…", () => {
 });
 
 describe("a crowd", () => {
-  it("is one target listing everyone, each with their own actions and a way back", async () => {
+  it("is one target listing everyone, each opening their own actions", async () => {
     const state = spectrumRevealed([0, 0, 0]);
     await open(state, host);
     expect(targetNames()).toEqual(["Ada, Linus and Grace, actions"]);
     await tap("Ada, Linus and Grace");
     expect(labels()).toEqual(["Ada", "Linus", "Grace"].map((n) => expect.stringContaining(n)));
     await choose(labels()[1]!);
-    expect(labels()).toEqual(["Back", "Give the Floor", "More…"]);
-    expect(menus()[0]!.textContent).toContain("Linus");
-    expect(document.activeElement).toBe(item("Give the Floor"));
-    await choose("Back");
-    expect(items()).toHaveLength(3);
-    expect(document.activeElement!.textContent).toContain("Linus");
-    await choose(labels()[0]!);
-    await choose("Give the Floor");
+    expect(labels()).toEqual(["Give the Floor", "More…"]);
+    expect(menus().at(-1)!.textContent).toContain("Linus");
+    await choose("More…");
+    expect(labels()).toEqual(["Rename…", "Make Co-Host", "Remove from Room"]);
+    await choose("Make Co-Host");
     expect(room.send).toHaveBeenLastCalledWith({
-      type: "give-floor",
-      personId: idOf(state, "Ada"),
+      type: "grant-co-host",
+      personIds: [idOf(state, "Linus")],
     });
+    expect(menus()).toEqual([]);
   });
 });
 
@@ -414,7 +425,7 @@ describe("with a keyboard", () => {
     await tap("Ada");
     await press("ArrowDown");
     await press("ArrowRight");
-    expect(labels()).toEqual(["Back", "Rename…", "Make Co-Host", "Remove from Room"]);
+    expect(labels()).toEqual(["Rename…", "Make Co-Host", "Remove from Room"]);
     expect(document.activeElement).toBe(item("Rename…"));
     await press("ArrowLeft");
     expect(document.activeElement).toBe(item("More…"));
@@ -437,7 +448,16 @@ describe("on a phone", () => {
     );
     // jsdom has no Web Animations, which a sheet dims the page with.
     Object.assign(Element.prototype, {
-      animate: () => ({ cancel() {}, finished: Promise.resolve(), addEventListener() {} }),
+      animate: () => ({
+        cancel() {},
+        pause() {},
+        play() {},
+        finish() {},
+        currentTime: 0,
+        finished: Promise.resolve(),
+        addEventListener() {},
+        removeEventListener() {},
+      }),
     });
   });
 
@@ -447,5 +467,20 @@ describe("on a phone", () => {
     const menu = menus()[0]!;
     expect(menu.dataset.presentation).toBe("sheet");
     expect(menu.querySelector(".dr-menu__title")!.textContent).toContain("Ada");
+  });
+
+  // The level below (More…, from a crowd) closes its branch in jsdom, which has no layout; the
+  // capture surfaces step through it in a real browser (35g).
+  it("shows a chosen person from a crowd in the same sheet, with Back", async () => {
+    await open(spectrumRevealed([0, 0, 0]), host);
+    await tap("Ada, Linus and Grace");
+    await choose(labels()[1]!);
+    expect(labels()).toEqual(["Give the Floor", "More…"]);
+    expect(menus().at(-1)!.dataset.presentation).toBe("sheet");
+    expect(backRow().textContent).toContain("Back");
+    backRow().click();
+    await settle();
+    await settle();
+    expect(labels()).toHaveLength(3);
   });
 });

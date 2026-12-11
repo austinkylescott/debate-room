@@ -14,7 +14,7 @@ import { BADGE_MIN_SIZE } from "../design/shapes";
 import type { FloorMarks } from "../lib/electron";
 import { useDrawsRings } from "../lib/floorRings";
 import { pillName } from "../lib/orbit";
-import { useDiagram } from "../lib/useDiagram";
+import { pct, useDiagram } from "../lib/useDiagram";
 import { useTimer } from "../lib/useTimer";
 import type { Mood } from "../room/mood";
 import type { SurroundedView } from "../room/surrounded";
@@ -53,7 +53,6 @@ const LABELS = {
 };
 
 const { unit, scale, vars, isYou } = useDiagram(VIEW.width, () => props.youId);
-const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
 
 const chair = computed(() => props.surrounded.chair);
 const waiting = computed(() =>
@@ -82,7 +81,13 @@ const shell = computed(() => {
  * back: an Exchange's own rules decide who speaks.
  */
 const seats = computed(() => {
-  const held = (group: string, x: number, y: number, radius: number) => ({ group, x, y, radius });
+  const held = (group: string, x: number, y: number, radius: number) => ({
+    group,
+    x,
+    y,
+    radius,
+    hub: CENTER,
+  });
   const { center } = props.surrounded;
   const { electrons, extra, rest } = shell.value;
   return [

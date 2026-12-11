@@ -32,7 +32,7 @@ import {
   markAway,
 } from "../lib/orbit";
 import { useDrawsRings, useRowMarks } from "../lib/floorRings";
-import { useDiagram } from "../lib/useDiagram";
+import { pct, useDiagram } from "../lib/useDiagram";
 import type { Mood } from "../room/mood";
 import { nearestNotch, SPECTRUM_NOTCHES } from "../room/spectrum";
 import PeopleCluster from "./PeopleCluster.vue";
@@ -186,8 +186,10 @@ const listed = computed(() => orbits.value.find((orbit) => orbit.fallback) ?? nu
 const seats = computed(() =>
   orbits.value.flatMap((orbit) => {
     const group = `notch-${orbit.index}`;
+    const hub = orbit.point;
     const at = orbit.electrons.map((e) => ({
       group,
+      hub,
       x: e.x,
       y: e.y,
       radius: ELECTRON_RADIUS,
@@ -195,7 +197,7 @@ const seats = computed(() =>
     }));
     if (!orbit.extra) return at;
     const rest = orbit.people.slice(orbit.electrons.length);
-    return [...at, { group, ...orbit.extra, radius: ELECTRON_RADIUS, people: rest }];
+    return [...at, { group, hub, ...orbit.extra, radius: ELECTRON_RADIUS, people: rest }];
   }),
 );
 
@@ -203,7 +205,6 @@ const seats = computed(() =>
 useDrawsRings(() => orbits.value.flatMap((orbit) => orbit.electrons.map((e) => e.person.personId)));
 const rowMarks = useRowMarks(() => props.marks);
 
-const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
 const poleFill = (notch: number) => (notch < 2 ? "disagree" : notch > 2 ? "agree" : "surface");
 </script>
 

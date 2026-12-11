@@ -1,120 +1,169 @@
 <script setup lang="ts">
-// The orbit menu (#88): one UI SDK Menu for every tap target on a diagram. A person's view has
-// the Floor action first (give, add or take back) and More…, which swaps in their Waiting Room
-// actions; a crowd's lists everyone, each leading to their own view, with Back. Under 420px it's
-// a bottom sheet titled with the name. Wider, a lone electron gets a real orbit: a dashed ring
-// round it with the two actions on it as pills, laid toward the drawing's middle so it stays on
-// the Stage. The views share one menu (not submenus), so there is only ever one Back.
+// The orbit menu (#88): one UI SDK Menu for every tap target on a diagram. A person gets the
+// Floor action first and More…, a submenu of their Waiting Room actions; a crowd lists everyone,
+// each a submenu of the same. Under 420px it's a bottom sheet, where UI SDK's submenus take the
+// level's place with a way back. Wider, a lone electron gets a real orbit: a dashed ring round
+// it with the two actions on it as pills, on the side away from what it goes round (menuFace).
 import {
   Menu,
   MenuContent,
   MenuGroup,
   MenuGroupLabel,
-  MenuItem,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   type MenuController,
 } from "@ui-sdk/vue/menu";
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
+import { afterMenuCloses } from "../lib/afterMenuCloses";
 import { useMenuPresentation } from "../lib/mediaQuery";
 import { confirmRemove } from "../lib/personActions";
 import type { StageActions } from "../lib/stageActions";
-import type { Target } from "../lib/stageTargets";
+import { menuFace, type Face, type Target } from "../lib/stageTargets";
 import ArrowGlyph from "./ArrowGlyph.vue";
 import Electron from "./Electron.vue";
-import PersonMenuItems from "./PersonMenuItems.vue";
+import OrbitPersonItems from "./OrbitPersonItems.vue";
 
 const props = defineProps<{
   controller: MenuController<string>;
   targets: Target[];
   actions: StageActions;
-  /** The drawing's horizontal middle, in its units: the orbit's pills point toward it. */
+  /** The drawing's horizontal middle, in its units. */
   middle: number;
   /** A target's rendered width in CSS px. */
   size: (target: Target) => number;
   scale: number;
+  /** The px free round a target. */
+  room: (target: Target) => { left: number; right: number; above: number; below: number };
 }>();
 const emit = defineEmits<{
   rename: [targetKey: string, personId: string];
+  /** The target the menu is for, which an orbit anchors to. */
+  anchor: [targetKey: string];
   /** The menu has finished closing. */
   closed: [];
 }>();
 
 const presentation = useMenuPresentation();
+const sheet = computed(() => presentation.value === "sheet");
 
 const targetKey = ref<string | null>(null);
 const target = computed(() => props.targets.find((t) => t.key === targetKey.value) ?? null);
-
-type View = "crowd" | "person" | "more";
-/** Where the open menu has got to. Null: where it opens. */
-const step = ref<{ view: View; personId: string | null } | null>(null);
-
-/** The person on show: the target's only one, or the one chosen from a crowd. */
-const person = computed(() => {
-  const t = target.value;
-  if (!t) return null;
-  const id = step.value?.personId ?? (t.people.length === 1 ? t.people[0]!.personId : null);
-  return t.people.find((p) => p.personId === id) ?? null;
-});
 const crowd = computed(() => (target.value?.people.length ?? 0) > 1);
-const view = computed<View>(() => {
-  if (!person.value) return "crowd";
-  return step.value?.view ?? "person";
-});
-
-/** Their Waiting Room entry, which says what their menu may offer. */
-const listed = computed(
-  () => props.actions.people.find((p) => p.id === person.value?.personId) ?? null,
-);
 const holds = (personId: string) => props.actions.holders.includes(personId);
 const floorOnly = computed(() => Boolean(target.value?.floorOnly));
-const floorLabel = computed(() => {
-  if (!person.value) return "";
-  if (holds(person.value.personId)) return "Take it back";
-  return props.actions.holders.length ? "Add to the Floor" : "Give the Floor";
-});
-const hasMore = computed(() => !floorOnly.value && listed.value !== null);
 
 /** A lone electron's own orbit, on anything wider than a phone. */
-const orbit = computed(
-  () => presentation.value === "popover" && !crowd.value && view.value === "person",
-);
-/** The side of the electron the pills go: toward the middle of the drawing. */
-const side = computed<"left" | "right">(() =>
-  target.value && target.value.x > props.middle ? "left" : "right",
-);
-/** Half the name's room beside the ring, so the popup can centre the ring on the electron. */
-const HALF = 72;
-// At least 50, so the Floor pill and its 6px lift stay clear of More… below it.
-const ring = computed(() => Math.max(50, (target.value?.radius ?? 14) * props.scale + 22));
-const placement = computed(() => {
-  if (!orbit.value || !target.value) {
-    return { side: "bottom" as const, align: "center" as const, sideOffset: 8 };
-  }
+const orbit = computed(() => !sheet.value && !crowd.value);
+/**
+ * The dashed ring's radius: at least 50, so the Floor pill's lift stays clear of More…. Round the
+ * Center or the Chair, which have the one pill, it hugs them inside the drawing's own labels.
+ */
+const ring = computed(() => {
+  const electron = (target.value?.radius ?? 14) * props.scale;
+  return floorOnly.value ? electron + 8 : Math.max(50, electron + 22);
+});
+
+/** How far each layout reaches from the target's centre, in px. */
+const reach = computed(() => {
+  const half = target.value ? props.size(target.value) / 2 : 0;
   return {
-    side: side.value,
-    align: "center" as const,
-    sideOffset: -(props.size(target.value) / 2 + HALF),
+    beside: crowd.value ? half + 236 : ring.value * 0.914 + 130,
+    below: crowd.value ? half + 200 : ring.value + 110,
   };
 });
 
-const content = ref<HTMLElement | null>(null);
-const menuElement = () => content.value?.closest<HTMLElement>('[role="menu"]') ?? null;
+/** Bumped at each open, so the side is chosen against the page as it is then. */
+const opens = ref(0);
+const face = computed<Face>(() => {
+  void opens.value;
+  const t = target.value;
+  if (!t) return "right";
+  const free = props.room(t);
+  const { beside, below } = reach.value;
+  return menuFace(
+    t,
+    props.middle,
+    (f) => free[f === "bottom" ? "below" : f] >= (f === "bottom" ? below : beside),
+  );
+});
 
-/** Swaps what the menu shows, keeping focus inside it, and lands on `focus`. */
-async function show(view: View, personId: string | null, focus: string) {
-  menuElement()?.focus();
-  step.value = { view, personId };
-  await nextTick();
-  content.value?.querySelector<HTMLElement>(focus)?.focus();
+/**
+ * The orbit's box, and where in it the electron's centre sits. The stylesheet keeps the centre
+ * on the electron; the same numbers place it for a browser without CSS anchor positioning.
+ */
+const box = computed(() => {
+  const cy = ring.value + 22;
+  if (face.value === "bottom") return { width: 200, height: 2 * ring.value + 110, cx: 100, cy };
+  return { width: 262, height: 2 * ring.value + 44, cx: face.value === "right" ? 72 : 190, cy };
+});
+/**
+ * The ring stays on its electron, so by an edge it's the pills that give way: how far they move
+ * to stay on screen, and inside the card.
+ */
+const nudge = computed(() => {
+  void opens.value;
+  const t = target.value;
+  if (!t) return { x: 0, y: 0 };
+  const free = props.room(t);
+  const shift = (before: number, after: number, needBefore: number, needAfter: number) =>
+    Math.max(needBefore - before, 0) + Math.min(after - needAfter, 0);
+  // Half the widest pill, and a margin, either side of a stack under the ring.
+  if (face.value === "bottom") return { x: shift(free.left, free.right, 82, 82), y: 0 };
+  const { beside } = reach.value;
+  return {
+    x: shift(
+      free.left,
+      free.right,
+      face.value === "left" ? beside : 0,
+      face.value === "right" ? beside : 0,
+    ),
+    // How far the pills beside reach above and below the electron's centre, with a margin.
+    y: shift(
+      free.above,
+      free.below,
+      floorOnly.value ? 30 : ring.value * 0.407 + 30,
+      floorOnly.value ? 30 : ring.value * 0.695 + 30,
+    ),
+  };
+});
+
+const px = (value: number) => `${value.toFixed(1)}px`;
+const orbitStyle = computed(() => ({
+  "--ring": px(ring.value),
+  "--nudge-x": px(nudge.value.x),
+  "--nudge-y": px(nudge.value.y),
+  "--cx": px(box.value.cx),
+  "--cy": px(box.value.cy),
+  width: px(box.value.width),
+  height: px(box.value.height),
+}));
+
+const placement = computed(() => {
+  const side = face.value;
+  if (orbit.value && target.value) {
+    const depth = side === "bottom" ? box.value.cy : 72;
+    const sideOffset = -(props.size(target.value) / 2 + depth);
+    return { side, align: "center" as const, sideOffset };
+  }
+  // A crowd's card opens beside the cluster and runs down from it.
+  return {
+    side: crowd.value ? side : ("bottom" as const),
+    align: crowd.value && side !== "bottom" ? ("start" as const) : ("center" as const),
+    sideOffset: 8,
+  };
+});
+function show(key: unknown) {
+  if (typeof key !== "string") return;
+  targetKey.value = key;
+  emit("anchor", key);
 }
 
-// The first of their actions: Rename.
-const toMore = () =>
-  show("more", person.value!.personId, '.dr-orbit-menu__actions [role="menuitem"]');
-function back() {
-  const id = person.value?.personId ?? null;
-  if (view.value === "more") return show("person", id, '[data-value="more"]');
-  return show("crowd", null, `[data-value="person:${id}"]`);
-}
+/** Submenus carry on the way the pills went. */
+const outward = computed(() => (face.value === "left" ? "left" : "right"));
+
+// Removing asks once the menu has closed and handed focus back; renaming is the targets' job.
+const closing = afterMenuCloses();
 
 async function remove(personId: string, nickname: string) {
   if (await confirmRemove(nickname)) {
@@ -122,55 +171,28 @@ async function remove(personId: string, nickname: string) {
   }
 }
 
-// Removing opens once the menu has closed and handed focus back; renaming is the targets' job.
-let removing: { personId: string; nickname: string } | null = null;
-
+/** Runs an item, whose value is "<personId>:<action>". */
 function act(value: string) {
-  if (value.startsWith("person:")) {
-    void show("person", value.slice("person:".length), '[data-value="floor"]');
-    return;
-  }
-  if (value === "more") return void toMore();
-  if (value === "back") return void back();
-  const who = listed.value;
-  const chosen = person.value;
-  if (!chosen) return;
-  const personId = chosen.personId;
-  if (value === "floor") {
+  const at = value.lastIndexOf(":");
+  const personId = value.slice(0, at);
+  const action = value.slice(at + 1);
+  if (action === "floor") {
     props.actions.send({ type: holds(personId) ? "take-floor" : "give-floor", personId });
-  } else if (value === "rename") {
+  } else if (action === "rename") {
     emit("rename", targetKey.value!, personId);
-  } else if (value === "remove" && who) {
-    removing = { personId, nickname: who.nickname };
-  } else if (value === "grant") {
+  } else if (action === "remove") {
+    const who = props.actions.people.find((p) => p.id === personId);
+    if (who) closing.later(() => void remove(personId, who.nickname));
+  } else if (action === "grant") {
     props.actions.send({ type: "grant-co-host", personIds: [personId] });
-  } else if (value === "revoke") {
+  } else if (action === "revoke") {
     props.actions.send({ type: "revoke-co-host", personId });
   }
 }
 
 function settled(open: boolean) {
-  if (open) return;
-  step.value = null;
-  const gone = removing;
-  removing = null;
-  if (gone) void remove(gone.personId, gone.nickname);
-  emit("closed");
-}
-
-/** The right arrow opens More…, the left goes back, as in a submenu. */
-function arrow(event: KeyboardEvent) {
-  const on = (document.activeElement as HTMLElement | null)?.dataset.value;
-  if (event.key === "ArrowRight" && on === "more") {
-    event.preventDefault();
-    void toMore();
-  } else if (
-    event.key === "ArrowLeft" &&
-    (view.value === "more" || (view.value === "person" && crowd.value))
-  ) {
-    event.preventDefault();
-    void back();
-  }
+  closing.settled(open);
+  if (!open) emit("closed");
 }
 
 // Whoever the menu was about has left the drawing: there's nothing left to offer.
@@ -183,77 +205,59 @@ watch(target, (now) => {
   <Menu
     :controller="controller"
     :presentation="presentation"
-    @payload-change="(key: unknown) => (targetKey = (key as string | undefined) ?? targetKey)"
-    @open-change="(open: boolean) => open && (step = null)"
+    @payload-change="show"
+    @open-change="(open: boolean) => open && opens++"
     @action="act"
     @open-change-complete="settled"
   >
     <MenuContent
       class="dr-menu dr-orbit-menu"
-      :class="[orbit && 'dr-orbit-menu--orbit', orbit && floorOnly && 'dr-orbit-menu--one']"
-      :style="orbit ? { '--ring': `${ring.toFixed(1)}px` } : undefined"
+      :class="[
+        crowd && 'dr-orbit-menu--crowd',
+        orbit && `dr-orbit-menu--orbit dr-orbit-menu--${face}`,
+        orbit && floorOnly && 'dr-orbit-menu--one',
+      ]"
+      :style="orbit ? orbitStyle : undefined"
       :side="placement.side"
       :align="placement.align"
       :side-offset="placement.sideOffset"
       :collision-padding="8"
     >
-      <div ref="content" class="dr-orbit-menu__content" @keydown="arrow">
-        <!-- A crowd: everyone in it -->
-        <MenuGroup v-if="view === 'crowd' && target" class="dr-menu__group">
-          <MenuGroupLabel class="dr-menu__title"
-            >{{ target.people.length }} people here</MenuGroupLabel
-          >
-          <MenuItem
-            v-for="p in target.people"
-            :key="p.personId"
-            class="dr-menu__item dr-orbit-menu__person"
-            :value="`person:${p.personId}`"
-            :data-value="`person:${p.personId}`"
-            :label="p.nickname"
-            :close-on-select="false"
-          >
-            <Electron :name="p.nickname" size="sm" layout="row" />
-            <span v-if="holds(p.personId)" class="dr-orbit-menu__has">Has the Floor</span>
-          </MenuItem>
-        </MenuGroup>
-
-        <template v-else-if="person">
-          <MenuItem
-            v-if="view === 'more' || crowd"
-            class="dr-menu__item dr-orbit-menu__back"
-            value="back"
-            data-value="back"
-            :close-on-select="false"
-          >
-            <ArrowGlyph direction="up" />Back
-          </MenuItem>
-          <MenuGroup class="dr-menu__group dr-orbit-menu__actions">
-            <MenuGroupLabel class="dr-menu__title" :title="person.nickname">{{
-              person.nickname
-            }}</MenuGroupLabel>
-            <template v-if="view === 'person'">
-              <MenuItem class="dr-menu__item dr-orbit-menu__floor" value="floor" data-value="floor">
-                {{ floorLabel }}
-              </MenuItem>
-              <MenuItem
-                v-if="hasMore"
-                class="dr-menu__item dr-orbit-menu__more"
-                value="more"
-                data-value="more"
-                :close-on-select="false"
-              >
-                More…
-              </MenuItem>
-            </template>
-            <PersonMenuItems
-              v-else-if="listed"
-              :person="listed"
-              :is-host="actions.isHost"
-              can-be-co-hosts
+      <!-- A crowd: everyone in it -->
+      <MenuGroup v-if="target && crowd" class="dr-menu__group">
+        <MenuGroupLabel class="dr-menu__title"
+          >{{ target.people.length }} people here</MenuGroupLabel
+        >
+        <MenuSub v-for="p in target.people" :key="p.personId">
+          <MenuSubTrigger class="dr-menu__item dr-orbit-menu__person" :label="p.nickname">
+            <!-- In a sheet, the opened row is the way back -->
+            <span v-if="sheet" class="dr-orbit-menu__back"><ArrowGlyph direction="up" />Back</span>
+            <span class="dr-orbit-menu__row">
+              <Electron :name="p.nickname" size="sm" layout="row" />
+              <span v-if="holds(p.personId)" class="dr-orbit-menu__has">Has the Floor</span>
+            </span>
+          </MenuSubTrigger>
+          <MenuSubContent class="dr-menu dr-orbit-menu__sub" :side="outward">
+            <OrbitPersonItems
+              :person-id="p.personId"
+              :nickname="p.nickname"
+              :actions="actions"
+              :floor-only="floorOnly"
+              :side="outward"
+              :sheet="sheet"
             />
-          </MenuGroup>
-        </template>
-      </div>
+          </MenuSubContent>
+        </MenuSub>
+      </MenuGroup>
+      <OrbitPersonItems
+        v-else-if="target"
+        :person-id="target.people[0]!.personId"
+        :nickname="target.people[0]!.nickname"
+        :actions="actions"
+        :floor-only="floorOnly"
+        :side="outward"
+        :sheet="sheet"
+      />
     </MenuContent>
   </Menu>
 </template>

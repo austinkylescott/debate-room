@@ -5,22 +5,31 @@ import { MenuItem, MenuSeparator } from "@ui-sdk/vue/menu";
 import { canCoHost, canRemove } from "../lib/personActions";
 import type { WaitingRoomPerson } from "../room/room";
 
-defineProps<{
-  person: WaitingRoomPerson;
-  isHost?: boolean;
-  /** False for Spectators. */
-  canBeCoHosts?: boolean;
-}>();
+withDefaults(
+  defineProps<{
+    person: WaitingRoomPerson;
+    isHost?: boolean;
+    /** False for Spectators. */
+    canBeCoHosts?: boolean;
+    /** Goes before each item's value, for a menu that holds more than one person's. */
+    valuePrefix?: string;
+  }>(),
+  { valuePrefix: "" },
+);
 </script>
 
 <template>
-  <MenuItem class="dr-menu__item" value="rename">Rename…</MenuItem>
+  <MenuItem class="dr-menu__item" :value="`${valuePrefix}rename`">Rename…</MenuItem>
   <template v-if="canBeCoHosts && canCoHost(person, Boolean(isHost))">
-    <MenuItem v-if="person.isCoHost" class="dr-menu__item" value="revoke">Revoke Co-Host</MenuItem>
-    <MenuItem v-else class="dr-menu__item" value="grant">Make Co-Host</MenuItem>
+    <MenuItem v-if="person.isCoHost" class="dr-menu__item" :value="`${valuePrefix}revoke`"
+      >Revoke Co-Host</MenuItem
+    >
+    <MenuItem v-else class="dr-menu__item" :value="`${valuePrefix}grant`">Make Co-Host</MenuItem>
   </template>
   <template v-if="canRemove(person, Boolean(isHost))">
     <MenuSeparator class="dr-menu__sep" />
-    <MenuItem class="dr-menu__item dr-menu__item--danger" value="remove">Remove from Room</MenuItem>
+    <MenuItem class="dr-menu__item dr-menu__item--danger" :value="`${valuePrefix}remove`"
+      >Remove from Room</MenuItem
+    >
   </template>
 </template>

@@ -262,6 +262,13 @@ async function openActions(page: Page, target: string | RegExp | Locator) {
   await settled(page, ".dr-orbit-menu");
 }
 
+/** Opens the first row matching `row` in the open menu, and waits for what it shows. */
+async function openSubmenu(page: Page, row: string, shows: string | RegExp) {
+  await page.locator(row).first().click();
+  await expect(page.getByRole("menuitem", { name: shows })).toBeVisible();
+  await settled(page, ".dr-orbit-menu");
+}
+
 const extra: Surface[] = [
   {
     // The shape vocabulary page (dev only): every glyph, the fill rule and an electron's marks.
@@ -992,6 +999,31 @@ const extra: Surface[] = [
     },
   },
   {
+    // A person chosen from a crowd (#88): in the same sheet with Back, or beside the list.
+    id: "35f-spectrum-orbit-menu-person",
+    screenOnly: true,
+    async open(page, baseURL) {
+      const { room } = await crowdOnOneNotch(baseURL);
+      await openRoom(page, room, "host");
+      await openActions(page, page.locator(".dr-targets__target.is-crowd").first());
+      await openSubmenu(page, ".dr-orbit-menu__person", /Give the Floor/);
+      return room;
+    },
+  },
+  {
+    // More…, two levels into a crowd (#88): their Waiting Room actions, with one Back.
+    id: "35g-spectrum-orbit-menu-more",
+    screenOnly: true,
+    async open(page, baseURL) {
+      const { room } = await crowdOnOneNotch(baseURL);
+      await openRoom(page, room, "host");
+      await openActions(page, page.locator(".dr-targets__target.is-crowd").first());
+      await openSubmenu(page, ".dr-orbit-menu__person", /Give the Floor/);
+      await openSubmenu(page, ".dr-orbit-menu__more", "Remove from Room");
+      return room;
+    },
+  },
+  {
     // The orbit menu on a Challenger in Surrounded (#88): the Center holds the Floor, so it adds.
     id: "58-surrounded-orbit-menu",
     screenOnly: true,
@@ -1004,6 +1036,22 @@ const extra: Surface[] = [
       );
       await openRoom(page, room, "host");
       await openActions(page, "Grace, actions");
+      return room;
+    },
+  },
+  {
+    // Surrounded's Center has the Floor by the Format's rules: only to take it back (#88).
+    id: "59-surrounded-orbit-menu-take-back",
+    screenOnly: true,
+    async open(page, baseURL) {
+      const room = await createRoom(baseURL, { hostNickname: "Robin" });
+      const [ada, linus] = await join(room, ["Ada", "Linus", "Grace", "Theo"]);
+      await startRound(room, { format: "surrounded", centerId: linus.personId });
+      await ada.act({ type: "take-chair" }, (v) =>
+        Boolean(v.stage?.format === "surrounded" && v.stage.surrounded.chair),
+      );
+      await openRoom(page, room, "host");
+      await openActions(page, "Linus, actions");
       return room;
     },
   },

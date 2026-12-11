@@ -15,6 +15,7 @@ import {
   type Target,
   type TargetSeat,
 } from "../lib/stageTargets";
+import { pct } from "../lib/useDiagram";
 import OrbitMenu from "./OrbitMenu.vue";
 import RenamePopover from "./RenamePopover.vue";
 
@@ -36,7 +37,6 @@ const offered = computed(() =>
   ),
 );
 
-const pct = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
 const style = (t: Target) => ({
   left: pct(t.x - (props.box.x ?? 0), props.box.width),
   top: pct(t.y - (props.box.y ?? 0), props.box.height),
@@ -47,6 +47,26 @@ const style = (t: Target) => ({
 const root = ref<HTMLElement | null>(null);
 const triggerFor = (key: string) =>
   root.value?.querySelector<HTMLElement>(`[data-target="${CSS.escape(key)}"]`) ?? null;
+
+/** The px free round a target, which says which side of it the menu has room on. */
+function room(t: Target) {
+  const el = triggerFor(t.key);
+  if (!el) return { left: 0, right: 0, above: 0, below: 0 };
+  const at = el.getBoundingClientRect();
+  const x = at.left + at.width / 2;
+  const page = document.documentElement;
+  // An orbit stays on the Stage's card; a crowd's list is a card of its own.
+  const card = t.people.length > 1 ? null : el.closest(".stage")?.getBoundingClientRect();
+  return {
+    left: x - Math.max(card?.left ?? 0, 0),
+    right: Math.min(card?.right ?? page.clientWidth, page.clientWidth) - x,
+    above: at.top + at.height / 2,
+    below: page.clientHeight - (at.top + at.height / 2),
+  };
+}
+
+/** The target an open orbit is centred on, kept while the menu closes. */
+const anchored = ref<string | null>(null);
 
 // Rename opens beside the electron once the menu has closed and handed focus back.
 const renaming = ref<{ personId: string; anchor: () => HTMLElement | null } | null>(null);
@@ -76,21 +96,26 @@ watch(
       v-for="target in offered"
       :key="target.key"
       class="dr-targets__target"
-      :class="{ 'is-crowd': target.people.length > 1 }"
+      :class="{ 'is-crowd': target.people.length > 1, 'is-anchor': anchored === target.key }"
       :controller="menu"
       :payload="target.key"
       :data-target="target.key"
       :aria-label="actionsName(target.people)"
       :style="style(target)"
-    />
+    >
+      <!-- The orbit's own anchor: UI SDK keeps the button's anchor name for itself -->
+      <span class="dr-targets__anchor" />
+    </MenuTrigger>
     <OrbitMenu
       :controller="menu"
       :targets="offered"
       :actions="actions"
       :middle="(box.x ?? 0) + box.width / 2"
       :size="(t: Target) => Math.max(TARGET_SIZE, t.width * scale)"
+      :room="room"
       :scale="scale"
       @rename="rename"
+      @anchor="(key: string) => (anchored = key)"
       @closed="closing.settled(false)"
     />
     <RenamePopover
