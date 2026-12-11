@@ -39,6 +39,7 @@ import { provideFloorRings } from "../lib/floorRings";
 import { plural } from "../lib/plural";
 import { rejectedField } from "../lib/rejectedField";
 import { useMediaQuery } from "../lib/mediaQuery";
+import { provideStageActions } from "../lib/stageActions";
 import { provideMoveState } from "../lib/surviveMove";
 import { inviteUrl, navigate } from "../lib/route";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -375,6 +376,20 @@ const floorProps = computed(() => {
 const floorBetweenRounds = computed(() => {
   const floor = view.value?.floor;
   return Boolean(!view.value?.stage && floor && (floor.holders.length || floor.raisedHands.length));
+});
+
+// The orbit menu (#88): the Host and Co-Hosts act on people from the Stage's diagrams. Null for
+// everyone else, so they get no tap targets.
+provideStageActions(() => {
+  const v = view.value;
+  if (!v?.runsRoom || !v.waitingRoom || !v.floor) return null;
+  return {
+    people: v.waitingRoom.people,
+    holders: v.floor.holders.map((h) => h.personId),
+    isHost: v.you.role === "host",
+    renameError: renameError.value,
+    send,
+  };
 });
 
 function claimHostWithPin(pin: string) {

@@ -25,6 +25,8 @@ export function useDiagram(viewWidth: number, youId: () => string | null | undef
   provide(DIAGRAM_UNIT, unit);
 
   return {
+    /** CSS px one drawing unit renders at; its width at 390 until measured. */
+    scale: computed(() => (width.value > 0 ? width.value / viewWidth : 1 / unit.value)),
     /** Drawing units per CSS px of text: scale a mark that holds text by this. */
     unit,
     /** Custom properties for the diagram's root: --dr-text-unit and --dr-text-<kind>. */
