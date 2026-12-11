@@ -202,7 +202,8 @@ button.dr-targets__target:focus-visible {
 
 /* UI SDK shifts a popup to keep it on screen, which would carry the ring off its electron:
    the box is centred on the electron instead, wherever that takes it, and `--nudge-x/y` bring
-   the pills back on screen. !important beats its inline placement, in pixels or anchored. */
+   the pills back on screen. !important beats its inline placement, in pixels or anchored.
+   This leans on how UI SDK places popups: re-check it on every UI SDK upgrade. */
 .dr-targets__anchor {
   position: absolute;
   inset: 0;
