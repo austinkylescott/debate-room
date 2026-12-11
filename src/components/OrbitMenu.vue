@@ -78,7 +78,9 @@ const orbit = computed(
   () => presentation.value === "popover" && !crowd.value && view.value === "person",
 );
 /** The side of the electron the pills go: toward the middle of the drawing. */
-const side = computed(() => (target.value && target.value.x > props.middle ? "left" : "right"));
+const side = computed<"left" | "right">(() =>
+  target.value && target.value.x > props.middle ? "left" : "right",
+);
 /** Half the name's room beside the ring, so the popup can centre the ring on the electron. */
 const HALF = 72;
 // At least 50, so the Floor pill and its 6px lift stay clear of More… below it.
