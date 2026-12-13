@@ -115,7 +115,25 @@ describe("the Recap's end card", () => {
 });
 
 describe("the Recap, Prompt by Prompt", () => {
-  it("marks your own lines and your notch, and never puts a space before a comma", () => {
+  it("leads each revealed Prompt with an atom of how the room split, in place of the notch row", () => {
+    const log = mount(RecapPanel, { props: { roomId: "room", events: night, youId: "a" } });
+    const [unrevealed, revealed] = log.findAll(".dr-recap__prompt");
+    expect(unrevealed!.find('[role="img"]').exists()).toBe(false);
+    const atom = revealed!.find('[role="img"]');
+    expect(atom.attributes("aria-label")).toMatch(
+      /^1 Neutral, 1 Agree; 1 changed their mind\. Strongly Disagree: 0 locked in, 0 at the end\. Disagree: 1 locked in, 0 at the end\./,
+    );
+    // Under the Prompt's title, ahead of what happened on it.
+    expect(revealed!.element.children[1]).toBe(atom.element.parentElement);
+    // Ada ended nearest Neutral: her electron carries the you star.
+    const electrons = atom.findAll(".dr-atom-electron");
+    expect(electrons.map((e) => e.text())).toEqual(["A", "L"]);
+    expect(electrons.map((e) => e.find(".dr-glyph--you").exists())).toEqual([true, false]);
+    expect(log.find(".dr-notch-row").exists()).toBe(false);
+    log.unmount();
+  });
+
+  it("marks your own lines, and never puts a space before a comma", () => {
     const log = mount(RecapPanel, { props: { roomId: "room", events: night, youId: "a" } });
     const revealed = log.find(".dr-recap__names");
     expect(revealed.findAll(":scope > span").map((s) => s.text())).toEqual([
@@ -124,9 +142,6 @@ describe("the Recap, Prompt by Prompt", () => {
     ]);
     expect(revealed.find(".is-yours").find('[aria-label="You"]').exists()).toBe(true);
     expect(log.text()).not.toMatch(/ ,/);
-    // Ada ended the second Prompt nearest Neutral.
-    const notches = log.findAll(".dr-notch-row")[1]!.findAll("li");
-    expect(notches.find((li) => li.classes("is-yours"))?.text()).toContain("Neutral");
     log.unmount();
   });
 

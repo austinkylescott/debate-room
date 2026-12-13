@@ -7,6 +7,7 @@
  *   .dr-recap               the Recap, Prompt by Prompt
  *   .dr-recap__lines        a list of what happened, one line each; .is-yours on your own
  *   .dr-recap__names        names run together as a sentence, the commas drawn here
+ *   .dr-recap-atom          the atom leading each Prompt: how the room split
  *   .dr-recap-save          "Save the Recap" and "Save as JSON"
  */
 
@@ -304,4 +305,40 @@
    (still well inside the calm centre). */
 .dr-end-card__standout .dr-prompt__text {
   transform: translateY(6px);
+}
+
+/* ---- The atom leading each Prompt (RecapAtom) ------------------------------
+   How the room split, drawn about 240px square and centred in the column. Still: nothing
+   on it moves. Never the spark: once a Prompt has ended nothing on it is your move. */
+
+.dr-recap-atom {
+  width: 100%;
+  max-width: 240px;
+  margin: var(--space-2) auto var(--space-3);
+}
+
+.dr-recap-atom svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The Starburst's spokes, the balls at their tips, and its nucleus: ink. */
+.dr-recap-atom__spoke {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.dr-recap-atom__ink {
+  fill: var(--ink);
+}
+
+/* Changed their mind: a dashed ink ring round the electron, read without colour. */
+.dr-recap-atom__moved {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2.5;
 }

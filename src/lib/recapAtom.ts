@@ -199,8 +199,8 @@ function playingOn(recap: RecapSummary, prompt: RecapPrompt): string[] {
 function spectrumEnds(
   spectrum: NonNullable<RecapPrompt["spectrum"]>,
 ): Record<string, number | null> | null {
-  if (spectrum.positions) return spectrum.positions.after;
   if (!spectrum.revealed) return null;
+  if (spectrum.positions) return spectrum.positions.after;
   const ends: Record<string, number | null> = {};
   for (const p of spectrum.revealed.positions) ends[p.personId] = p.position;
   for (const m of spectrum.moves) ends[m.personId] = m.to;

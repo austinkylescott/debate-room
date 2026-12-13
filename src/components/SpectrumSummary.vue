@@ -3,7 +3,7 @@
 // row of the five notches (leaf poles at the ends in the pole fills, ball starbursts between),
 // each with how many people were nearest it when they locked in and at the end. Your own notch
 // at the end is the you star: in place of its starburst, or on a pole's rim. Counts are words and numbers, so it reads without colour.
-// Shown on the Stage once a Prompt ends, and in the Recap.
+// Shown on the Stage once a Prompt ends. (The Recap leads each Prompt with its atom instead.)
 import { computed } from "vue";
 import { type Distribution, nearestNotch, SPECTRUM_NOTCHES } from "../room/spectrum";
 import AtomShape from "./AtomShape.vue";

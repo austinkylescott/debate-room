@@ -195,6 +195,20 @@ describe("the Starburst's marks", () => {
 
   it("draws no atom for a Prompt that was never revealed", () => {
     expect(atomOf([...joined(["a", "b"]), ...promptStarted("spectrum")])).toBeNull();
+    const endedUnrevealed: RecapEvent[] = [
+      ...joined(["a", "b"]),
+      ...promptStarted("spectrum"),
+      {
+        at: 40,
+        type: "prompt-ended",
+        format: "spectrum",
+        roundId: "r1",
+        promptId: "p1",
+        before: { a: 25, b: 75 },
+        after: { a: 25, b: 75 },
+      },
+    ];
+    expect(atomOf(endedUnrevealed)).toBeNull();
   });
 });
 
