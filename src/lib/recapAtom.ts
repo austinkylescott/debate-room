@@ -54,8 +54,8 @@ export type RecapAtom =
     }
   | {
       format: "middle-ground";
-      /** Each Side's atom: its nucleus (drawn when its inner ring is empty) and orbit. */
-      sides: (Point & { rx: number; ry: number; nucleus: boolean; fill: "disagree" | "agree" })[];
+      /** Each Side's atom: a small ink nucleus (drawn when its inner ring is empty) and orbit. */
+      sides: (Point & { rx: number; ry: number; nucleus: boolean })[];
       bowl: Point & { radius: number };
       electrons: AtomElectron[];
       name: string;
@@ -222,6 +222,8 @@ const STUB = 24;
 const BALL = 3.5;
 /** The ball sits this far past a notch's farthest electron. */
 const TIP_GAP = 8;
+/** A populated spoke reaches at least this far, so even a quiet split reads as a starburst. */
+const REACH = 96;
 /** Electrons, with their "changed their mind" ring, keep this far inside the drawing. */
 const EDGE = ATOM_ELECTRON + MOVED_RING + 1;
 /** How much a seat further out along the spoke costs, against one off to its side. */
@@ -340,7 +342,7 @@ function spokesFor(seats: Point[][]): Spoke[] {
       0,
       ...seats[i]!.map((s) => (s.x - NUCLEUS.x) * d.x + (s.y - NUCLEUS.y) * d.y),
     );
-    let reach = farthest ? farthest + ATOM_ELECTRON + TIP_GAP : STUB;
+    let reach = farthest ? Math.max(farthest + ATOM_ELECTRON + TIP_GAP, REACH) : STUB;
     // Keep the ball inside the drawing.
     while (!insideBox(at(angle, reach), BALL + 1)) reach -= 1;
     return { from: at(angle, NUCLEUS.radius), to: at(angle, reach) };
@@ -511,7 +513,7 @@ function middleGroundAtom(
     const { seats, inner, overflow } = seatSide(center, people, i === 0 ? Math.PI : 0);
     seats.forEach((seat, j) => electrons.push(electronAt(seat, people[j]!, fill, you)));
     if (overflow) electrons.push(electronAt(overflow.at, overflow.count, fill, you));
-    return { ...center, ...SIDE_ORBIT, nucleus: !inner, fill };
+    return { ...center, ...SIDE_ORBIT, nucleus: !inner };
   });
 
   const middle = sides.flatMap((side, i) =>

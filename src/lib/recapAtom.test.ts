@@ -131,7 +131,7 @@ describe("the Starburst with a crowd", () => {
         });
       }
     }
-  });
+  }, 60_000); // Every mix of 2 to 16 people: about 15,000 Starbursts.
 });
 
 describe("the Starburst's marks", () => {

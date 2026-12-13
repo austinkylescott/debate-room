@@ -59,11 +59,10 @@ const bowl = computed(() => {
             />
             <circle
               v-if="side.nucleus"
-              class="dr-atoms__nucleus"
-              :class="`is-${side.fill}`"
+              class="dr-recap-atom__ink"
               :cx="side.x"
               :cy="side.y"
-              r="10"
+              r="6"
             />
           </g>
         </template>

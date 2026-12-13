@@ -183,6 +183,80 @@ async function afterFirstRound(baseURL: string) {
   return { room, ada: participants[0] };
 }
 
+/**
+ * A night ended after two Rounds with eight people Playing (#168): a Spectrum Prompt spread
+ * over every notch, with two people who changed their mind, then a Middle Ground Prompt
+ * where three stepped in and one stepped back. The Recap leads each with its atom.
+ */
+async function atomsNight(baseURL: string) {
+  const room = await createRoom(baseURL, { hostNickname: "Robin" });
+  const people = await join(room, [
+    "Ada",
+    "Linus",
+    "Grace Hopper",
+    "Theo",
+    "Kiki",
+    "Dev",
+    "Sam",
+    "Margaret",
+  ]);
+  const checkIn = async () => {
+    await room.host.act({ type: "advance" }, (v) => v.stage?.checkIn?.status === "open");
+    for (const bot of people) bot.send({ type: "set-mood", mood: "thinking" });
+    await room.host.until((v) => v.stage?.checkIn?.status === "closed", "check-in closed");
+    await room.host.act({ type: "advance" }, (v) => v.stage === null);
+  };
+
+  await startRound(room, { format: "spectrum" }, { prompts: ["Pineapple belongs on pizza"] });
+  const lockedIn = [0, 0, 25, 50, 75, 75, 100, 25];
+  people.forEach((bot, i) => bot.send({ type: "lock-in", position: lockedIn[i] }));
+  await room.host.until(
+    (v) => v.stage?.format === "spectrum" && v.stage.spectrum.step === "revealed",
+    "reveal",
+  );
+  // Grace goes from Disagree to Strongly Disagree; Margaret from Disagree to Agree.
+  for (const [bot, position] of [
+    [people[2]!, 0],
+    [people[7]!, 75],
+  ] as const) {
+    await bot.act({ type: "move-position", position, settled: true }, (v) =>
+      Boolean(
+        v.stage?.format === "spectrum" &&
+        v.stage.spectrum.people.some((p) => p.personId === bot.personId && p.position === position),
+      ),
+    );
+  }
+  await checkIn();
+
+  await startRound(
+    room,
+    { format: "middle-ground", sides: ["Cats", "Dogs"] },
+    { prompts: ["Who makes the better pet"] },
+  );
+  for (const [i, bot] of people.entries()) {
+    const side = i < 4 ? 0 : 1;
+    await bot.act({ type: "pick-side", side }, (v) =>
+      Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.side === side),
+    );
+  }
+  for (const [i, bot] of people.entries()) {
+    await bot.act({ type: "choose-middle", stepIn: [1, 4, 5, 6].includes(i) }, (v) =>
+      Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.inMiddle !== null),
+    );
+  }
+  await room.host.until(
+    (v) => v.stage?.format === "middle-ground" && v.stage.middleGround.step === "revealed",
+    "reveal",
+  );
+  // Sam steps back out of the middle.
+  await people[6]!.act({ type: "choose-middle", stepIn: false }, (v) =>
+    Boolean(v.stage?.format === "middle-ground" && v.stage.middleGround.yours?.inMiddle === false),
+  );
+  await checkIn();
+  await room.host.act({ type: "end-room" }, (v) => v.phase === "ended");
+  return { room, ada: people[0]! };
+}
+
 /** A Waiting Room where Ada is a Co-Host. */
 async function coHostRoom(baseURL: string) {
   const room = await createRoom(baseURL, { hostNickname: "Robin" });
@@ -786,6 +860,17 @@ const extra: Surface[] = [
       const { room, margaret } = await watchedRoom(baseURL);
       await openAs(page, room, margaret.token);
       await expect(page.getByText("Spectators", { exact: true })).toBeVisible();
+      return room;
+    },
+  },
+  {
+    // The Recap's atoms (#168): a Starburst for a spread-out Spectrum Prompt and the Sides
+    // over the bowl for a Middle Ground Prompt, seen by Ada, who ended on Strongly Disagree.
+    id: "74-ended-recap-atoms",
+    async open(page, baseURL) {
+      const { room, ada } = await atomsNight(baseURL);
+      await openAs(page, room, ada.token);
+      await expect(page.getByText("Who makes the better pet")).toBeVisible();
       return room;
     },
   },
