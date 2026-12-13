@@ -7,7 +7,8 @@
  *   .dr-recap               the Recap, Prompt by Prompt
  *   .dr-recap__lines        a list of what happened, one line each; .is-yours on your own
  *   .dr-recap__names        names run together as a sentence, the commas drawn here
- *   .dr-recap-atom          the atom leading each Prompt: how the room split
+ *   .dr-recap-atom          the atom leading each Prompt: how the room split (its orbits,
+ *                           open seats and bowl are the diagrams' .dr-atoms__* in atoms.css)
  *   .dr-recap-save          "Save the Recap" and "Save as JSON"
  */
 

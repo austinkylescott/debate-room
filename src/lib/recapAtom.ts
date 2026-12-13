@@ -8,7 +8,7 @@
 // the drawing is one image to a screen reader. Pure: RecapAtom.vue draws what this returns.
 import { nearestNotch, SPECTRUM_NOTCHES, type Distribution } from "../room/spectrum";
 import type { RecapPrompt, RecapRound, RecapSummary } from "../room/recap";
-import { bowlRows, seatsInRows, seatsOnOrbit, type Point } from "./atoms";
+import { seatsInBowl, seatsOnOrbit, type Point } from "./atoms";
 
 /** The drawing's box, in drawing units; it renders at about this many CSS px. */
 export const ATOM_VIEW = { width: 240, height: 240 } as const;
@@ -216,16 +216,16 @@ const NOTCH_FILLS: AtomFill[] = ["disagree", "disagree", "surface", "agree", "ag
 /** Centre to centre between electrons: clear of each other's "changed their mind" ring. */
 const SPACING = 30;
 /** How far out along its spoke a notch's first electron sits. */
-const FIRST = 30;
+const FIRST_OUT = 30;
 /** An empty notch's short spoke, and the ball at a spoke's tip. */
-const STUB = 24;
-const BALL = 3.5;
+const EMPTY_SPOKE = 24;
+export const BALL = 3.5;
 /** The ball sits this far past a notch's farthest electron. */
 const TIP_GAP = 8;
 /** A populated spoke reaches at least this far, so even a quiet split reads as a starburst. */
 const REACH = 96;
 /** Electrons, with their "changed their mind" ring, keep this far inside the drawing. */
-const EDGE = ATOM_ELECTRON + MOVED_RING + 1;
+const EDGE = ATOM_ELECTRON + MOVED_RING + 2;
 /** How much a seat further out along the spoke costs, against one off to its side. */
 const ALONG_COST = 0.6;
 /** A notch's share of the angle to a populated neighbour, tried in turn till everyone fits. */
@@ -248,33 +248,47 @@ const angleOf = (p: Point) => {
   return ((a + 90 + 360) % 360) - 90;
 };
 
-/**
- * A notch's seats: a hex lattice laid along its spoke, cheapest first. A seat costs its
- * distance off the spoke plus some of its distance out, so a crowd grows as a wedge along
- * its spoke rather than a long single file off the drawing.
- */
-function latticeFor(degrees: number): (Point & { cost: number; out: number })[] {
+type Seat = Point & { out: number };
+
+/** A seat `out` along a spoke and `off` to its side. */
+function seatOn(degrees: number, out: number, off: number): Seat {
   const d = along(degrees);
-  const side = { x: -d.y, y: d.x };
-  const seats: (Point & { cost: number; out: number })[] = [];
+  return {
+    x: NUCLEUS.x + d.x * out - d.y * off,
+    y: NUCLEUS.y + d.y * out + d.x * off,
+    out,
+  };
+}
+
+/**
+ * The ways a notch's people stack along its spoke, tidiest first: single file on the spoke;
+ * two abreast, zigzagging either side of it; and for a crowd, a wedge on a hex lattice laid
+ * along the spoke, cheapest first (a seat costs its distance off the spoke plus some of its
+ * distance out), so it grows wider rather than running off the drawing.
+ */
+function layoutsFor(degrees: number): Seat[][] {
+  // In fine steps, so a file can start a little further out when its first seat is taken.
+  const file = Array.from({ length: 40 }, (_, k) => seatOn(degrees, FIRST_OUT + k * 5, 0));
+  const lane = (SPACING * Math.sqrt(3)) / 4;
+  const pairs = Array.from({ length: 16 }, (_, k) =>
+    seatOn(degrees, FIRST_OUT + (k * SPACING) / 2, k % 2 ? lane : -lane),
+  );
+  const wedge: (Seat & { cost: number })[] = [];
   for (let row = -4; row < 12; row++) {
-    const out = FIRST + row * SPACING * (Math.sqrt(3) / 2);
-    for (let lane = -6; lane <= 6; lane++) {
-      const off = (lane + (row % 2) / 2) * SPACING;
-      seats.push({
-        x: NUCLEUS.x + d.x * out + side.x * off,
-        y: NUCLEUS.y + d.y * out + side.y * off,
+    const out = FIRST_OUT + row * SPACING * (Math.sqrt(3) / 2);
+    for (let column = -6; column <= 6; column++) {
+      const off = (column + (row % 2) / 2) * SPACING;
+      wedge.push({
+        ...seatOn(degrees, out, off),
         cost: Math.abs(off) + ALONG_COST * Math.abs(out),
-        out,
       });
     }
   }
-  return seats.sort((a, b) => a.cost - b.cost);
+  return [file, pairs, wedge.sort((a, b) => a.cost - b.cost)];
 }
-const LATTICES = SPOKE_ANGLES.map(latticeFor);
-
-const insideDrawing = (p: Point) =>
-  p.x >= EDGE && p.x <= ATOM_VIEW.width - EDGE && p.y >= EDGE && p.y <= ATOM_VIEW.height - EDGE;
+const LAYOUTS = SPOKE_ANGLES.map(layoutsFor);
+/** Only the wedge: what every mix falls back to when the tidier stacks can't seat it. */
+const WEDGE_ONLY = 2;
 
 /** The distance from p to the segment ab. */
 export function toSegment(p: Point, a: Point, b: Point): number {
@@ -283,24 +297,28 @@ export function toSegment(p: Point, a: Point, b: Point): number {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
+type NotchSpoke = Spoke & { notch: number };
+
 /**
- * Seats each notch's people, the most crowded notch first. Each notch keeps to its sector:
- * the angles nearer its spoke than a populated neighbour's (a crowded notch gets more of the
- * angle between them), and the Strongly notches may run down to straight below. Null when
- * someone has no seat.
+ * Seats each notch's people, the most crowded notch first, each in the tidiest layout from
+ * `layout` on that holds them all. Each notch keeps to its sector: the angles nearer its
+ * spoke than a populated neighbour's (a crowded notch gets more of the angle between them),
+ * and the Strongly notches may run down to straight below. Nobody sits on another notch's
+ * spoke. Null when someone has no seat.
  */
 function seatNotches(
   counts: number[],
   share: number,
-  /** Populated notches' spokes to keep clear of anyone on another notch. */
-  kept: (Spoke & { notch: number })[],
-): Point[][] | null {
+  layout: number,
+  /** Populated notches' spokes already found running under someone on another notch. */
+  keptClear: NotchSpoke[],
+): Seat[][] | null {
   const populated = counts.flatMap((n, i) => (n > 0 ? [i] : []));
-  const clear = SPOKE_ANGLES.flatMap((a, notch) =>
-    counts[notch] ? [] : [{ notch, from: at(a, 0), to: at(a, STUB + BALL) }],
-  ).concat(kept);
+  const spokesToClear = SPOKE_ANGLES.flatMap((a, notch) =>
+    counts[notch] ? [] : [{ notch, from: at(a, 0), to: at(a, EMPTY_SPOKE + BALL) }],
+  ).concat(keptClear);
   const placed: Point[] = [];
-  const seats: Point[][] = counts.map(() => []);
+  const seats: Seat[][] = counts.map(() => []);
   const last = SPOKE_ANGLES.length - 1;
   for (const i of [...populated].sort((a, b) => counts[b]! - counts[a]!)) {
     const k = populated.indexOf(i);
@@ -317,17 +335,30 @@ function seatNotches(
     let downTo = after !== undefined ? towards(after) : counts[0] ? -90 : -90 - WRAP;
     if (i === 0 && counts[last]) upTo = towards(last, SPOKE_ANGLES[last]! + 360);
     if (i === last && counts[0]) downTo = towards(0, SPOKE_ANGLES[0]! - 360);
-    for (const seat of LATTICES[i]!) {
-      if (seats[i]!.length === counts[i]) break;
+    const free = (seat: Point, taken: Point[]) => {
       const turn = ((angleOf(seat) - spoke + 540) % 360) - 180;
-      if (turn > upTo - spoke || turn < downTo - spoke || !insideDrawing(seat)) continue;
-      if (Math.hypot(seat.x - NUCLEUS.x, seat.y - NUCLEUS.y) < FIRST - 0.01) continue;
-      if (placed.some((p) => Math.hypot(seat.x - p.x, seat.y - p.y) < SPACING - 0.01)) continue;
-      const onSpoke = (s: Spoke & { notch: number }) =>
-        s.notch !== i && toSegment(seat, s.from, s.to) < ATOM_ELECTRON + 1.5;
-      if (clear.some(onSpoke)) continue;
-      placed.push(seat);
-      seats[i]!.push(seat);
+      return (
+        turn <= upTo - spoke &&
+        turn >= downTo - spoke &&
+        insideBox(seat, EDGE) &&
+        Math.hypot(seat.x - NUCLEUS.x, seat.y - NUCLEUS.y) >= FIRST_OUT - 0.01 &&
+        taken.every((p) => Math.hypot(seat.x - p.x, seat.y - p.y) >= SPACING - 0.01) &&
+        spokesToClear.every(
+          (s) => s.notch === i || toSegment(seat, s.from, s.to) >= ATOM_ELECTRON + 1.5,
+        )
+      );
+    };
+    for (const option of LAYOUTS[i]!.slice(layout)) {
+      const mine: Seat[] = [];
+      for (const seat of option) {
+        if (mine.length === counts[i]) break;
+        if (free(seat, [...placed, ...mine])) mine.push(seat);
+      }
+      if (mine.length === counts[i]) {
+        seats[i] = mine;
+        placed.push(...mine);
+        break;
+      }
     }
     if (seats[i]!.length < counts[i]!) return null;
   }
@@ -335,14 +366,10 @@ function seatNotches(
 }
 
 /** Each notch's spoke: out past its farthest electron to the ball, or short when it's empty. */
-function spokesFor(seats: Point[][]): Spoke[] {
+function spokesFor(seats: Seat[][]): Spoke[] {
   return SPOKE_ANGLES.map((angle, i) => {
-    const d = along(angle);
-    const farthest = Math.max(
-      0,
-      ...seats[i]!.map((s) => (s.x - NUCLEUS.x) * d.x + (s.y - NUCLEUS.y) * d.y),
-    );
-    let reach = farthest ? Math.max(farthest + ATOM_ELECTRON + TIP_GAP, REACH) : STUB;
+    const farthest = Math.max(0, ...seats[i]!.map((s) => s.out));
+    let reach = farthest ? Math.max(farthest + ATOM_ELECTRON + TIP_GAP, REACH) : EMPTY_SPOKE;
     // Keep the ball inside the drawing.
     while (!insideBox(at(angle, reach), BALL + 1)) reach -= 1;
     return { from: at(angle, NUCLEUS.radius), to: at(angle, reach) };
@@ -351,45 +378,37 @@ function spokesFor(seats: Point[][]): Spoke[] {
 
 /**
  * Seats everyone, then checks that no spoke runs under someone on another notch; when one
- * does, seats everyone again keeping that spoke clear.
+ * does, seats everyone again keeping that spoke clear. Tidy stacks first, wedges after.
  */
-function seatEveryone(counts: number[]): { seats: Point[][]; spokes: Spoke[] } {
-  for (const share of SHARES) {
-    const kept: (Spoke & { notch: number })[] = [];
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const seats = seatNotches(counts, share, kept);
-      if (!seats) break;
-      const spokes = spokesFor(seats);
-      const crossed = spokes
-        .map((spoke, notch) => ({ ...spoke, notch }))
-        .filter((spoke) =>
-          seats.some(
-            (mine, notch) =>
-              notch !== spoke.notch &&
-              mine.some((seat) => toSegment(seat, spoke.from, spoke.to) <= ATOM_ELECTRON + 1),
-          ),
-        );
-      if (crossed.length === 0) return { seats, spokes };
-      kept.push(...crossed);
+function seatEveryone(counts: number[]): { seats: Seat[][]; spokes: Spoke[] } {
+  for (const layout of [0, WEDGE_ONLY]) {
+    for (const share of SHARES) {
+      const keptClear: NotchSpoke[] = [];
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const seats = seatNotches(counts, share, layout, keptClear);
+        if (!seats) break;
+        const spokes = spokesFor(seats);
+        const crossed = spokes
+          .map((spoke, notch) => ({ ...spoke, notch }))
+          .filter((spoke) =>
+            seats.some(
+              (mine, notch) =>
+                notch !== spoke.notch &&
+                mine.some((seat) => toSegment(seat, spoke.from, spoke.to) <= ATOM_ELECTRON + 1),
+            ),
+          );
+        if (crossed.length === 0) return { seats, spokes };
+        keptClear.push(...crossed);
+      }
     }
   }
   throw new Error(`No room on the Starburst for ${counts.join(", ")}`);
 }
 
 function starburst(notches: Person[][], you: (id: string) => boolean) {
-  const { seats: placed, spokes } = seatEveryone(notches.map((people) => people.length));
-
-  const electrons: AtomElectron[] = notches.flatMap((people, i) =>
-    people.map((p, j) => ({
-      key: p.personId,
-      personId: p.personId,
-      name: p.nickname,
-      ...placed[i]![j]!,
-      fill: NOTCH_FILLS[i]!,
-      radius: ATOM_ELECTRON,
-      moved: p.moved,
-      you: you(p.personId),
-    })),
+  const { seats, spokes } = seatEveryone(notches.map((people) => people.length));
+  const electrons = notches.flatMap((people, i) =>
+    people.map((p, j) => electronAt(seats[i]![j]!, p, NOTCH_FILLS[i]!, you)),
   );
   return { nucleus: NUCLEUS, spokes, electrons };
 }
@@ -434,11 +453,8 @@ const SIDE_INNER = { rx: 15, ry: 23 };
 const SIDE_FILLS = ["disagree", "agree"] as const;
 /** A half-disc hanging from its rim, between and below the Sides, room for all 16 people. */
 const BOWL = { x: ATOM_VIEW.width / 2, y: 140, radius: 96 };
-/** Rows from about 40% down the bowl, or from just under the rim when they don't all fit. */
-const BOWL_ROWS = {
-  low: bowlRows(BOWL, ATOM_ELECTRON, BOWL.radius * 0.4),
-  high: bowlRows(BOWL, ATOM_ELECTRON),
-};
+/** A Side's small ink nucleus. */
+export const SIDE_NUCLEUS = 6;
 
 /** A drawn electron for someone, or a "+N" for the rest when `person` is a count. */
 function electronAt(
@@ -519,10 +535,7 @@ function middleGroundAtom(
   const middle = sides.flatMap((side, i) =>
     side.steppedIn.map((p) => ({ p, fill: SIDE_FILLS[i]! })),
   );
-  const low = seatsInRows(BOWL.x, BOWL_ROWS.low, middle.length, ATOM_ELECTRON);
-  const seating = low.extra
-    ? seatsInRows(BOWL.x, BOWL_ROWS.high, middle.length, ATOM_ELECTRON)
-    : low;
+  const seating = seatsInBowl(BOWL, middle.length, ATOM_ELECTRON);
   seating.seats.forEach((seat, j) =>
     electrons.push(electronAt(seat, middle[j]!.p, middle[j]!.fill, you)),
   );

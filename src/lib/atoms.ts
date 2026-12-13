@@ -116,6 +116,25 @@ export function bowlRows(
   return rows;
 }
 
+/**
+ * Middle Ground's bowl seating: rows from about 40% down the bowl, or from just under the rim
+ * when they don't all fit there; every electron wholly inside it.
+ */
+export function seatsInBowl(
+  bowl: Point & { radius: number },
+  count: number,
+  radius: number,
+): Seating {
+  const low = seatsInRows(bowl.x, bowlRows(bowl, radius, bowl.radius * 0.4), count, radius);
+  return low.extra ? seatsInRows(bowl.x, bowlRows(bowl, radius), count, radius) : low;
+}
+
+/** Where SHAPES.bowl (a half-disc of radius 48 hanging from (0, -12)) sits for a bowl. */
+export function bowlTransform(bowl: Point & { radius: number }): string {
+  const scale = bowl.radius / 48;
+  return `translate(${bowl.x} ${bowl.y + 12 * scale}) scale(${scale})`;
+}
+
 /** The direction (radians) from a cluster's centre to a seat: the free side for its marks. */
 export function awayFrom(center: Point, seat: Point): number {
   return Math.atan2(seat.y - center.y, seat.x - center.x);

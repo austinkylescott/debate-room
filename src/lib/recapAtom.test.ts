@@ -108,6 +108,51 @@ function crowding(electrons: { x: number; y: number; radius: number }[]) {
   return problems;
 }
 
+/** How far someone sits off the line of their own notch's spoke, and how far out along it. */
+function offSpoke(
+  atom: { nucleus: { x: number; y: number } },
+  e: { x: number; y: number },
+  notch: number,
+) {
+  const a = (NOTCH_ANGLES[notch]! * Math.PI) / 180;
+  const [dx, dy] = [Math.cos(a), -Math.sin(a)];
+  const [px, py] = [e.x - atom.nucleus.x, e.y - atom.nucleus.y];
+  return { off: Math.abs(px * dy - py * dx), out: px * dx + py * dy };
+}
+
+describe("the Starburst, stacked along its spokes", () => {
+  it("puts a notch's people in single file on its spoke while there's room", () => {
+    for (let n = 2; n <= 10; n++) {
+      for (const mix of mixes(n)) {
+        if (mix.some((count) => count > 3)) continue;
+        const ends: Record<string, number> = {};
+        let next = 0;
+        mix.forEach((count, notch) => {
+          for (let k = 0; k < count; k++) ends[ids(n)[next++]!] = NOTCH_VALUES[notch]!;
+        });
+        const atom = spectrum(ends);
+        if (atom?.format !== "spectrum") throw new Error("expected a Starburst");
+        for (const e of atom.electrons) {
+          const { off, out } = offSpoke(atom, e, nearestNotchOf(ends[e.personId!]!));
+          expect(off, mix.join(",")).toBeLessThan(1);
+          expect(out).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("stacks a crowded notch two abreast along its spoke", () => {
+    const ends = Object.fromEntries(ids(6).map((id) => [id, 50]));
+    const atom = spectrum(ends);
+    if (atom?.format !== "spectrum") throw new Error("expected a Starburst");
+    for (const e of atom.electrons) {
+      const { off, out } = offSpoke(atom, e, 2);
+      expect(off).toBeLessThanOrEqual(15);
+      expect(out).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe("the Starburst with a crowd", () => {
   it("seats 2 to 16 people at any mix of notches, none touching, all inside the drawing", () => {
     for (let n = 2; n <= 16; n++) {

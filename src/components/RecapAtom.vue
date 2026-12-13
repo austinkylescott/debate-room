@@ -5,23 +5,23 @@
 // Center, Chair and shell. People are AtomElectrons: initials, the you star on yours, and a
 // dashed ink ring on whoever changed their mind. Still (nothing moves), never the spark (the
 // Prompt is over), and one image to a screen reader, named with the split in words.
-import { computed } from "vue";
 import { SHAPES } from "../design/shapes";
-import { ATOM_VIEW, MOVED_RING, type RecapAtom } from "../lib/recapAtom";
+import { bowlTransform } from "../lib/atoms";
+import {
+  ATOM_ELECTRON,
+  ATOM_VIEW,
+  BALL,
+  MOVED_RING,
+  SIDE_NUCLEUS,
+  type RecapAtom,
+} from "../lib/recapAtom";
 import { useDiagram } from "../lib/useDiagram";
 import AtomElectron from "./AtomElectron.vue";
 
-const props = defineProps<{ atom: RecapAtom }>();
+defineProps<{ atom: RecapAtom }>();
 
+// Text sizes only: lib/recapAtom.ts already marks the viewer's electron for the you star.
 const { vars } = useDiagram(ATOM_VIEW.width, () => null);
-
-/** SHAPES.bowl is a half-disc of radius 48 hanging from (0, -12). */
-const bowl = computed(() => {
-  if (props.atom.format !== "middle-ground") return null;
-  const { x, y, radius } = props.atom.bowl;
-  const scale = radius / 48;
-  return `translate(${x} ${y + 12 * scale}) scale(${scale})`;
-});
 </script>
 
 <template>
@@ -37,7 +37,7 @@ const bowl = computed(() => {
               :x2="spoke.to.x"
               :y2="spoke.to.y"
             />
-            <circle class="dr-recap-atom__ink" :cx="spoke.to.x" :cy="spoke.to.y" r="3.5" />
+            <circle class="dr-recap-atom__ink" :cx="spoke.to.x" :cy="spoke.to.y" :r="BALL" />
           </g>
           <circle
             class="dr-recap-atom__ink"
@@ -48,7 +48,7 @@ const bowl = computed(() => {
         </template>
 
         <template v-else-if="atom.format === 'middle-ground'">
-          <path class="dr-atoms__bowl" :d="SHAPES.bowl" :transform="bowl ?? undefined" />
+          <path class="dr-atoms__bowl" :d="SHAPES.bowl" :transform="bowlTransform(atom.bowl)" />
           <g v-for="(side, i) in atom.sides" :key="i">
             <ellipse
               class="dr-atoms__orbit"
@@ -62,7 +62,7 @@ const bowl = computed(() => {
               class="dr-recap-atom__ink"
               :cx="side.x"
               :cy="side.y"
-              r="6"
+              :r="SIDE_NUCLEUS"
             />
           </g>
         </template>
@@ -87,7 +87,7 @@ const bowl = computed(() => {
             class="dr-atoms__seat"
             :cx="atom.chair.x"
             :cy="atom.chair.y"
-            r="12"
+            :r="ATOM_ELECTRON"
           />
         </template>
 
