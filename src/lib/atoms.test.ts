@@ -1,6 +1,13 @@
 // Seating people as electrons: evenly round an orbit, or in rows in Middle Ground's bowl.
 import { describe, expect, it } from "vite-plus/test";
-import { bowlRows, type Point, seatsInRows, seatsOnOrbit } from "./atoms";
+import {
+  bowlRows,
+  bowlTransform,
+  type Point,
+  seatsInBowl,
+  seatsInRows,
+  seatsOnOrbit,
+} from "./atoms";
 
 const R = 13;
 const apart = (seats: Point[]) => {
@@ -125,5 +132,22 @@ describe("rows inside the bowl", () => {
     const { seats, extra } = seatsInRows(bowl.x, bowlRows(bowl, R), 7, R);
     expect(seats).toHaveLength(7);
     expect(extra).toBeNull();
+  });
+});
+
+describe("seats in the bowl", () => {
+  const bowl = { x: 179, y: 196, radius: 80 };
+
+  it("seats a few low in the bowl, and a crowd from just under the rim", () => {
+    const few = seatsInBowl(bowl, 3, R);
+    expect(few.seats.every((s) => s.y === bowl.y + 32)).toBe(true);
+    const crowd = seatsInBowl(bowl, 9, R);
+    expect(crowd.extra).toBeNull();
+    expect(Math.min(...crowd.seats.map((s) => s.y))).toBeLessThan(bowl.y + 32);
+  });
+
+  it("draws the bowl's shape hanging from its rim at its radius", () => {
+    // SHAPES.bowl is a half-disc of radius 48 hanging from (0, -12).
+    expect(bowlTransform({ x: 100, y: 50, radius: 96 })).toBe("translate(100 74) scale(2)");
   });
 });

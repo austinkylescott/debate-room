@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The Recap, Prompt by Prompt: Floor time, then each Round with its Format glyph and each Prompt with what
-// happened on it (the reveal, moves, the summary card in the notch language, Exchanges) and
-// its Moods inline. The viewer's own lines carry the you star. On the Ended screen it follows
+// The Recap, Prompt by Prompt: Floor time, then each Round with its Format glyph and each Prompt
+// led by an atom of how the room split (RecapAtom), then what happened on it (the reveal,
+// moves, step-ins, Exchanges) and its Moods inline. The viewer's own lines carry the you star. On the Ended screen it follows
 // the end card (RecapEndCard), which holds the save actions; while Live it's the "Recap so
 // far" and saves itself.
 import { computed, onBeforeUnmount, ref } from "vue";
@@ -16,15 +16,16 @@ import {
   sideMove,
   spectrumMoves,
 } from "../lib/recapCopy";
+import { recapAtom } from "../lib/recapAtom";
 import { serverClock } from "../lib/serverClock";
 import { FORMAT_GLYPH, shapeFill } from "../design/shapes";
 import { FORMAT_NAMES } from "../room/lineup";
 import { summarizeRecap } from "../room/recap";
 import type { RecapEvent } from "../room/room";
+import RecapAtom from "./RecapAtom.vue";
 import RecapMoods from "./RecapMoods.vue";
 import RecapSave from "./RecapSave.vue";
 import ShapeIcon from "./ShapeIcon.vue";
-import SpectrumSummary from "./SpectrumSummary.vue";
 import YouMark from "./YouMark.vue";
 
 const props = defineProps<{
@@ -46,11 +47,18 @@ const recap = computed(() => summarizeRecap(props.events, now.value));
 const floorMax = computed(() => Math.max(1, ...recap.value.floorTime.map((p) => p.ms)));
 const yours = (personId: string) => !!props.youId && personId === props.youId;
 
-/** Where the viewer ended a Spectrum Prompt, for the you star on its notch row. */
-function yourEnd(positions: { after: Record<string, number | null> } | null): number | null {
-  if (!props.youId || !positions) return null;
-  return positions.after[props.youId] ?? null;
-}
+/** Each Prompt's atom by its id, or none for a Prompt that was never revealed. */
+const atoms = computed(
+  () =>
+    new Map(
+      recap.value.rounds.flatMap((round) =>
+        round.prompts.map((prompt) => [
+          prompt.promptId,
+          recapAtom(recap.value, round, prompt, props.youId),
+        ]),
+      ),
+    ),
+);
 </script>
 
 <template>
@@ -112,6 +120,7 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
 
       <section v-for="prompt in round.prompts" :key="prompt.promptId" class="dr-recap__prompt">
         <h4 class="dr-recap__prompt-text">{{ prompt.text }}</h4>
+        <RecapAtom v-if="atoms.get(prompt.promptId)" :atom="atoms.get(prompt.promptId)!" />
 
         <template v-if="prompt.spectrum">
           <p v-if="!prompt.spectrum.revealed" class="muted">
@@ -141,12 +150,6 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
               </li>
             </ul>
           </template>
-          <SpectrumSummary
-            v-if="prompt.spectrum.summary"
-            :before="prompt.spectrum.summary.before"
-            :after="prompt.spectrum.summary.after"
-            :yours="yourEnd(prompt.spectrum.positions)"
-          />
         </template>
 
         <template v-if="prompt.middleGround">

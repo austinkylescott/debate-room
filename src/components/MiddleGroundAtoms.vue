@@ -10,7 +10,7 @@
 import { Toggle, ToggleGroup } from "@ui-sdk/vue/toggle";
 import { computed, onUnmounted, ref, watch } from "vue";
 import { SHAPES } from "../design/shapes";
-import { awayFrom, bowlRows, seatsInRows, seatsOnOrbit } from "../lib/atoms";
+import { awayFrom, bowlTransform, seatsInBowl, seatsOnOrbit } from "../lib/atoms";
 import type { FloorMarks } from "../lib/electron";
 import { useDrawsRings, useRowMarks } from "../lib/floorRings";
 import { pct, useDiagram } from "../lib/useDiagram";
@@ -41,13 +41,6 @@ const ORBIT = 54;
 const NUCLEUS = 22;
 /** The bowl: a half-disc of radius 80 hanging from its rim at y 200, centred between the atoms. */
 const BOWL = { x: 179, y: 200, radius: 80 };
-/** SHAPES.bowl is a half-disc of radius 48 hanging from (0, -12). */
-const BOWL_SCALE = BOWL.radius / 48;
-/** Rows from about 40% down the bowl, or from just under the rim when they don't all fit. */
-const BOWL_ROWS = {
-  low: bowlRows(BOWL, R, BOWL.radius * 0.4),
-  high: bowlRows(BOWL, R),
-};
 /** While choices are hidden, a dashed lid closes the bowl's flat top, a little above the rim. */
 const LID = { y: BOWL.y - 4, reach: BOWL.radius + 8 };
 /**
@@ -104,8 +97,7 @@ const atoms = computed(() =>
 
 const bowl = computed(() => {
   const people = inMiddle.value;
-  const low = seatsInRows(BOWL.x, BOWL_ROWS.low, people.length, R);
-  const seating = low.extra ? seatsInRows(BOWL.x, BOWL_ROWS.high, people.length, R) : low;
+  const seating = seatsInBowl(BOWL, people.length, R);
   return {
     electrons: seating.seats.map((seat, i) => ({ ...seat, person: people[i] })),
     extra: seating.extra ? { ...seating.extra, overflow: seating.overflow } : null,
@@ -236,11 +228,7 @@ onUnmounted(() => clearTimeout(burstTimer));
   <div class="dr-mg">
     <div ref="diagram" class="dr-atoms dr-atoms--middle" :style="vars">
       <svg :viewBox="`0 0 ${VIEW.width} ${VIEW.height}`" aria-hidden="true">
-        <path
-          class="dr-atoms__bowl"
-          :d="SHAPES.bowl"
-          :transform="`translate(${BOWL.x} ${BOWL.y + 12 * BOWL_SCALE}) scale(${BOWL_SCALE})`"
-        />
+        <path class="dr-atoms__bowl" :d="SHAPES.bowl" :transform="bowlTransform(BOWL)" />
         <g v-if="hidden" class="dr-mg__cover">
           <line
             class="dr-mg__lid"
