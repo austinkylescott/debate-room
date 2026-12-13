@@ -14,6 +14,10 @@ import RoomPage from "./pages/RoomPage.vue";
 const ShapesPage = import.meta.env.DEV
   ? defineAsyncComponent(() => import("./pages/ShapesPage.vue"))
   : null;
+// PROTOTYPE (#89), throwaway: the Recap molecule variants, dev only.
+const RecapMoleculePrototype = import.meta.env.DEV
+  ? defineAsyncComponent(() => import("./prototype/recap-molecule/RecapMoleculePrototypePage.vue"))
+  : null;
 
 // The Host link carries the Host secret in its fragment. Remember it on this
 // device, then drop it from the address bar so it isn't shared by accident.
@@ -42,6 +46,10 @@ watchEffect(() => {
       <HomePage v-if="route.name === 'home'" />
       <RoomPage v-else-if="route.name === 'room'" :key="route.roomId" :room-id="route.roomId" />
       <component :is="ShapesPage" v-else-if="route.name === 'shapes' && ShapesPage" />
+      <component
+        :is="RecapMoleculePrototype"
+        v-else-if="route.name === 'prototype-recap-molecule' && RecapMoleculePrototype"
+      />
       <NotFoundPage v-else />
     </main>
     <div class="dr-app__settings">

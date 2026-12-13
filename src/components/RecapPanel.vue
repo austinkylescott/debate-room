@@ -26,6 +26,10 @@ import RecapSave from "./RecapSave.vue";
 import ShapeIcon from "./ShapeIcon.vue";
 import SpectrumSummary from "./SpectrumSummary.vue";
 import YouMark from "./YouMark.vue";
+// PROTOTYPE (#89), throwaway: the molecule and the large atoms, only on the prototype page.
+import RecapMolecule from "../prototype/recap-molecule/RecapMolecule.vue";
+import SplitAtom from "../prototype/recap-molecule/SplitAtom.vue";
+import { splitOf } from "../prototype/recap-molecule/split";
 
 const props = defineProps<{
   roomId: string;
@@ -34,6 +38,8 @@ const props = defineProps<{
   youId?: string;
   /** Show the save actions here (the live Recap); the Ended screen has them on its end card. */
   saveable?: boolean;
+  /** PROTOTYPE (#89): draw the molecule and each Prompt's atom in this variant. */
+  prototype?: { variant: "A" | "B" | "C"; layout: "snake" | "rounds" };
 }>();
 
 // Floor turns still running count up to now, so keep now moving while the Room is Live.
@@ -65,6 +71,14 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
         :ended-on="null"
       />
     </div>
+
+    <RecapMolecule
+      v-if="prototype"
+      :summary="recap"
+      :variant="prototype.variant"
+      :layout="prototype.layout"
+      :you-id="youId"
+    />
 
     <template v-if="recap.floorTime.length > 0">
       <h3 class="dr-recap__heading">Floor time</h3>
@@ -111,7 +125,22 @@ function yourEnd(positions: { after: Record<string, number | null> } | null): nu
       </ul>
 
       <section v-for="prompt in round.prompts" :key="prompt.promptId" class="dr-recap__prompt">
-        <h4 class="dr-recap__prompt-text">{{ prompt.text }}</h4>
+        <h4
+          :id="prototype ? `proto-prompt-${prompt.promptId}` : undefined"
+          class="dr-recap__prompt-text"
+          :tabindex="prototype ? -1 : undefined"
+        >
+          {{ prompt.text }}
+        </h4>
+        <SplitAtom
+          v-if="prototype"
+          class="proto-large-atom"
+          :split="splitOf(recap, round, prompt)"
+          :variant="prototype.variant"
+          :size="240"
+          large
+          :you-id="youId"
+        />
 
         <template v-if="prompt.spectrum">
           <p v-if="!prompt.spectrum.revealed" class="muted">

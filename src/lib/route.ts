@@ -6,12 +6,16 @@ export type Route =
   | { name: "room"; roomId: string }
   | { name: "host-link"; roomId: string; hostSecret: string }
   | { name: "shapes" }
+  /** PROTOTYPE (#89), throwaway, dev only. */
+  | { name: "prototype-recap-molecule" }
   | { name: "not-found" };
 
 export function parseRoute(pathname: string, hash: string): Route {
   if (pathname === "/") return { name: "home" };
   // The shape vocabulary page, for design work: never in a production build.
   if (import.meta.env.DEV && pathname === "/_shapes") return { name: "shapes" };
+  if (import.meta.env.DEV && pathname === "/_prototype/recap-molecule")
+    return { name: "prototype-recap-molecule" };
   const room = pathname.match(/^\/r\/([a-z0-9]+)\/?$/);
   if (room) return { name: "room", roomId: room[1] };
   const host = pathname.match(/^\/r\/([a-z0-9]+)\/host\/?$/);
