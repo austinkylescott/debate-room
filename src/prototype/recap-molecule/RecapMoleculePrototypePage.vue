@@ -22,7 +22,7 @@ const read = () => {
   const n = Number(p.get("n"));
   return {
     variant: (VARIANTS.some((x) => x.key === v) ? v : "A") as Key,
-    layout: (p.get("layout") === "rounds" ? "rounds" : "snake") as "snake" | "rounds",
+    layout: (p.get("layout") === "snake" ? "snake" : "rounds") as "snake" | "rounds",
     n: (n === 1 || n === 15 ? n : 5) as 1 | 5 | 15,
   };
 };

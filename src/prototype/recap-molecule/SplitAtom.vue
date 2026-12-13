@@ -149,12 +149,12 @@ const geometry = computed(() => {
     } else {
       const cy = 36;
       nucleus = { x: 0, y: cy, r: 12 };
-      const angles = [180, 135, 90, 45, 0];
+      const angles = [205, 147.5, 90, 32.5, -25];
       s.notches.forEach((people, i) => {
         const a = angles[i]!;
         const start = 22 + r;
         const step = 2 * r + px(2);
-        const reach = a === 90 ? 128 : a === 45 || a === 135 ? 110 : 92;
+        const reach = a === 90 ? 128 : a === 32.5 || a === 147.5 ? 104 : 90;
         const perLane = Math.max(1, Math.floor((reach - start) / step) + 1);
         const lanes = people.length > perLane ? 2 : 1;
         people.forEach((person, j) => {
